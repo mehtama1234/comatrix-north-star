@@ -1,4 +1,4 @@
-name: CoMatrix North Star CI (Horizon B · v3.0.0)
+name: CoMatrix North Star CI (Horizon C · v4.0.0)
 
 on:
   push:
@@ -36,8 +36,9 @@ jobs:
           vvp exports/ci_tapeout/supernic_tb.vvp
           yosys -p "read_verilog -sv exports/ci_tapeout/comatrix_supernic_top.sv; synth -top comatrix_supernic_top; stat"
           ngspice -b exports/ci_tapeout/spice/comatrix_pdn_transient.sp
-      - name: Run end-to-end demo, chaos & emulated HIL dry-run
+      - name: Run end-to-end demo, chaos, data-room & emulated HIL dry-run
         run: |
           python cli/comatrix_cli.py demo
           python cli/comatrix_cli.py chaos
+          python cli/comatrix_cli.py data-room --out exports/ci_data_room.zip
           python scripts/hil_collect_linux.py --dry-run-emulated

@@ -1,5 +1,6 @@
 """Layer 4: Hardware Pacer RTL/C99 Emitters, Bit-Exact Co-Verification & HIL Airlock Bridge."""
 
+from .data_room import export_executive_data_room
 from .emitters import (
     emit_c99_nic_pacer,
     emit_c99_test_harness,
@@ -32,6 +33,7 @@ __all__ = [
     "emit_supernic_top_tb_sv",
     "emit_systemverilog_pacer",
     "emit_systemverilog_testbench",
+    "export_executive_data_room",
     "ingest_hil_capture",
     "verify_hardware_bit_exact_parity",
 ]

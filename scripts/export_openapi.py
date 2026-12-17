@@ -10,7 +10,7 @@ OPENAPI_SPEC = {
     "openapi": "3.1.0",
     "info": {
         "title": "CoMatrix North Star — Two-Room Deterministic GPU Fabric OS API",
-        "version": "3.0.0",
+        "version": "4.0.0",
         "description": (
             "Public Room 1 simulation/physics/Pareto/chaos endpoints and Bearer-protected "
             "Room 2 NDA trace replay & signed .zip proof dossier endpoints."
@@ -80,6 +80,12 @@ OPENAPI_SPEC = {
                 "responses": {"200": {"description": "Microsecond naive vs staggered busbar V(t) arrays"}},
             }
         },
+        "/api/grid-bess": {
+            "get": {
+                "summary": "Evaluate 800V DC 600 kW Grid/BESS power smoothing & SuperCap CapEx avoidance",
+                "responses": {"200": {"description": "Grid/BESS FinOps and curtailment report"}},
+            }
+        },
         "/api/stream": {
             "get": {
                 "summary": "Server-Sent Events (SSE) live telemetry snapshot stream",
@@ -125,6 +131,17 @@ OPENAPI_SPEC = {
                 "responses": {
                     "200": {"description": "application/zip proof dossier"},
                     "401": {"description": "Missing or invalid NDA Bearer token"},
+                },
+            }
+        },
+        "/api/nda/cutover-quorum": {
+            "post": {
+                "summary": "Room 2 NDA 4-specialist quorum and canary stage progression state machine",
+                "security": [{"ndaBearer": []}],
+                "responses": {
+                    "200": {"description": "Cutover quorum status"},
+                    "401": {"description": "Missing or invalid NDA Bearer token"},
+                    "409": {"description": "Quorum incomplete or safety halt active"},
                 },
             }
         },

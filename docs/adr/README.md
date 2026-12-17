@@ -29,3 +29,4 @@ Every ADR declares:
 | [ADR-0012](ADR-0012-horizon-a-ebpf-10k-fattree-formal-sva-and-12-attack-critic.md) | Horizon A (`v2.0.0`): Linux eBPF EDT, 10,240-GPU Fat-Tree, Formal SVA & 12-Attack Critic | Accepted | `tests/test_horizon_a_v2.py` |
 | [ADR-0013](ADR-0013-supernic-axistream-openlane2-ihp-sg13g2.md) | 400G/800G AXI-Stream SuperNIC Top, CSR Map & OpenLane 2 IHP SG13G2 Flow | Accepted | `tests/test_horizon_b_v3.py` |
 | [ADR-0014](ADR-0014-coupled-spice-pdn-transient-and-linux-hil-collector.md) | Coupled 48V/800V SPICE PDN Transient Solver & Linux HIL Collector | Accepted | `tests/test_horizon_b_v3.py` |
+| [ADR-0015](ADR-0015-horizon-c-production-cutover-grid-bess-and-dataroom.md) | Horizon C (`v4.0.0`): 4-Specialist Canary Cutover, 800V Grid/BESS & Executive Data Room | Accepted | `tests/test_horizon_c_v4.py` |

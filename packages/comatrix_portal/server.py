@@ -18,9 +18,17 @@ from comatrix_contracts import (
     sha256_canonical,
 )
 from comatrix_engine import parse_collective_trace, parse_kineto_chakra_trace, run_hierarchical_10k_sweep, run_scale_sweep
-from comatrix_kernel import AuditLedger, ExperimentDAGStore, HitlQueue, ReleaseEvalGate, ShadowDiffEngine
+from comatrix_kernel import (
+    AuditLedger,
+    ExperimentDAGStore,
+    HitlQueue,
+    ProductionCutoverOrchestrator,
+    ReleaseEvalGate,
+    ShadowDiffEngine,
+)
 from comatrix_physics import (
     FourTierVerificationPyramid,
+    GridBessCoOrchestrator,
     ParetoCoOptimizer,
     TierDChaosSuite,
     simulate_pdn_transient_waveform,
@@ -82,9 +90,11 @@ class TwoRoomPortalApp:
         self.nda_token = nda_token or os.environ.get("COMATRIX_NDA_TOKEN", "nda-demo-token")
         self.ledger = AuditLedger()
         self.hitl = HitlQueue(self.ledger)
+        self.cutover = ProductionCutoverOrchestrator(self.ledger, self.hitl)
         self.shadow = ShadowDiffEngine()
         self.release_gate = ReleaseEvalGate()
         self.pyramid = FourTierVerificationPyramid()
+        self.grid_bess = GridBessCoOrchestrator()
 
     def build_genome(
         self,
@@ -209,6 +219,10 @@ class TwoRoomPortalApp:
         if method == "GET" and path == "/api/spice-waveform":
             wf = simulate_pdn_transient_waveform(self.default_genome())
             return 200, {"Content-Type": "application/json"}, json.dumps(wf).encode("utf-8")
+
+        if method == "GET" and path == "/api/grid-bess":
+            gb = self.grid_bess.evaluate(self.default_genome())
+            return 200, {"Content-Type": "application/json"}, json.dumps(gb).encode("utf-8")
 
         if method == "GET" and path == "/api/stream":
             res = self.run_pipeline(self.default_genome())
@@ -340,6 +354,36 @@ class TwoRoomPortalApp:
                         "X-Robots-Tag": "noindex, nofollow",
                     },
                     json.dumps(res).encode("utf-8"),
+                )
+
+            if method == "POST" and path == "/api/nda/cutover-quorum":
+                req = json.loads(body.decode("utf-8") or "{}")
+                pod_id = str(req.get("pod_id", "pod-frontier-01"))
+                genome = self.default_genome()
+                self.cutover.register_pod(pod_id, genome.genome_sha256())
+                for disc, signer in (req.get("stamps") or {}).items():
+                    self.cutover.record_specialist_stamp(pod_id, str(disc), str(signer))
+                if req.get("advance", False):
+                    try:
+                        status = self.cutover.advance_stage(
+                            pod_id,
+                            shadow_parity_passed=True,
+                            critic_passed=True,
+                            ptp_offset_ns=float(req.get("ptp_offset_ns", 42.0)),
+                            pdn_droop_pct=float(req.get("pdn_droop_pct", 1.28)),
+                        )
+                    except (PermissionError, ValueError) as exc:
+                        return (
+                            409,
+                            {"Content-Type": "application/json", "X-Robots-Tag": "noindex, nofollow"},
+                            json.dumps({"error": str(exc), "status": self.cutover.get_status(pod_id)}).encode("utf-8"),
+                        )
+                else:
+                    status = self.cutover.get_status(pod_id)
+                return (
+                    200,
+                    {"Content-Type": "application/json", "X-Robots-Tag": "noindex, nofollow"},
+                    json.dumps(status).encode("utf-8"),
                 )
 
             if method == "GET" and path == "/api/nda/dossier.zip":

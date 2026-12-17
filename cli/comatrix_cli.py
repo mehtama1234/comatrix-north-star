@@ -29,6 +29,7 @@ from comatrix_portal import run_portal_server  # noqa: E402
 from comatrix_silicon import (  # noqa: E402
     emit_hardware_bundle,
     emit_supernic_tapeout_pack,
+    export_executive_data_room,
     ingest_hil_capture,
     verify_hardware_bit_exact_parity,
 )
@@ -123,6 +124,18 @@ def cmd_tapeout_pack(out_dir: str) -> int:
     return 0
 
 
+def cmd_data_room(out_zip: str) -> int:
+    genome = FabricCoordinationGenome(
+        genome_id="comatrix-frontier-v4",
+        workload=WorkloadPattern.ALLREDUCE_RING_TREE,
+        topology=ClusterTopologySpec(racks=8, gpus_per_rack=8),
+        physics=PhysicsEnvelopeSpec(),
+    )
+    summary = export_executive_data_room(genome, out_zip)
+    print(json.dumps(summary, indent=2))
+    return 0
+
+
 def cmd_optimize(workload: str) -> int:
     dag = ExperimentDAGStore(":memory:")
     report = ParetoCoOptimizer(dag).optimize(workload=WorkloadPattern(workload))
@@ -174,6 +187,8 @@ def main(argv: list[str] | None = None) -> int:
     hw.add_argument("--out", default="exports/hw_bundle")
     tp = sub.add_parser("tapeout-pack", help="Emit complete Horizon B OpenLane 2 IHP SG13G2 + SPICE + SBY pack")
     tp.add_argument("--out", default="exports/tapeout_pack")
+    dr = sub.add_parser("data-room", help="Export HMAC-signed offline Executive & Foundry Data Room (.zip)")
+    dr.add_argument("--out", default="exports/comatrix_v4_data_room.zip")
     opt = sub.add_parser("optimize", help="Run autonomous MAP-Elites Pareto co-optimizer")
     opt.add_argument("--workload", default="allreduce_ring_tree")
     sub.add_parser("chaos", help="Run Tier-D 4-fault chaos & 800V DC 600kW surge suite")
@@ -196,6 +211,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_emit_hardware(args.out)
     if args.cmd == "tapeout-pack":
         return cmd_tapeout_pack(args.out)
+    if args.cmd == "data-room":
+        return cmd_data_room(args.out)
     if args.cmd == "optimize":
         return cmd_optimize(args.workload)
     if args.cmd == "chaos":
