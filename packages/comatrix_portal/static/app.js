@@ -1,5 +1,5 @@
 /*
- * CoMatrix North Star — 2.5D Architectural Illustration & Interactive Proof Engine
+ * CoMatrix North Star — 2.5D Architectural Cutaway & Interactive Proof Engine (Round 2 WOW Polish)
  * Zero external assets, zero forbidden hues (no green), HiDPI 2x archival ink-and-paper Canvas.
  */
 (function () {
@@ -11,7 +11,8 @@
     topFace: '#f7f1e6', leftFace: '#e4dac9', rightFace: '#d5c8b3',
     rustTop: '#b55c2e', rustLeft: '#9a4a22', rustRight: '#783615',
     steelTop: '#647f8c', steelLeft: '#4a6572', steelRight: '#384e59',
-    grid: 'rgba(43,38,34,0.08)', rule: 'rgba(43,38,34,0.28)', shadow: 'rgba(43,38,34,0.14)'
+    grid: 'rgba(43,38,34,0.075)', rule: 'rgba(43,38,34,0.28)',
+    shadow: 'rgba(43,38,34,0.14)', hatch: 'rgba(90,80,71,0.18)'
   };
   var DARK = {
     paper: '#1c1815', card: '#26211d', sand: '#322b25', studio: '#211c18',
@@ -19,7 +20,8 @@
     topFace: '#342d27', leftFace: '#28221e', rightFace: '#1e1916',
     rustTop: '#e38856', rustLeft: '#d97742', rustRight: '#a85426',
     steelTop: '#7693a1', steelLeft: '#577380', steelRight: '#3d535e',
-    grid: 'rgba(243,237,226,0.07)', rule: 'rgba(243,237,226,0.25)', shadow: 'rgba(0,0,0,0.4)'
+    grid: 'rgba(243,237,226,0.065)', rule: 'rgba(243,237,226,0.24)',
+    shadow: 'rgba(0,0,0,0.42)', hatch: 'rgba(196,184,168,0.18)'
   };
 
   function pal() {
@@ -29,10 +31,11 @@
   var state = {
     step: 1,
     techMode: false,
-    wipePct: 54,
-    explodePct: 62,
+    wipePct: 52,
+    explodePct: 68,
     selectedLayer: 1,
     data: null,
+    layerHitBoxes: [],
     stamps: { fabric: false, power: false, silicon: false, ops: false }
   };
 
@@ -59,6 +62,16 @@
     }
   ];
 
+  var CRITIC_PLAIN = {
+    A1_payload_conservation: 'No dropped or shrunk data',
+    A2_tail_latency_non_regression: 'Slowest chip never slows down',
+    A3_epistemic_ceiling_lock: 'Never fakes a hardware reading',
+    A4_pdn_di_dt_droop_guard: 'Electrical rail dip stays under 5%',
+    A5_rack_thermal_envelope: 'Chip temperature stays under 88°C',
+    A6_nic_slot_sram_capacity: 'Timetable fits in SmartNIC memory',
+    A7_shadow_default_no_unauthorized_cutover: 'No live cutover without sign-off'
+  };
+
   var STEP_TITLES = {
     1: 'Step 1 of 4 · Overview',
     2: 'Step 2 of 4 · Explore the Fabric',
@@ -78,37 +91,67 @@
     return { ctx: ctx, w: w, h: h };
   }
 
-  function isoBox(ctx, cx, cy, wx, wy, hz, topC, leftC, rightC, strokeC) {
-    var dx = wx * 0.866, dy = wx * 0.5;
-    var ex = wy * 0.866, ey = wy * 0.5;
-    // Top face
-    ctx.beginPath();
-    ctx.moveTo(cx, cy - hz);
-    ctx.lineTo(cx + dx, cy - hz + dy);
-    ctx.lineTo(cx + dx - ex, cy - hz + dy + ey);
-    ctx.lineTo(cx - ex, cy - hz + ey);
-    ctx.closePath();
-    ctx.fillStyle = topC; ctx.fill();
-    ctx.strokeStyle = strokeC; ctx.lineWidth = 1; ctx.stroke();
-    // Left face
-    ctx.beginPath();
-    ctx.moveTo(cx - ex, cy - hz + ey);
-    ctx.lineTo(cx + dx - ex, cy - hz + dy + ey);
-    ctx.lineTo(cx + dx - ex, cy + dy + ey);
-    ctx.lineTo(cx - ex, cy + ey);
-    ctx.closePath();
-    ctx.fillStyle = leftC; ctx.fill(); ctx.stroke();
-    // Right face
-    ctx.beginPath();
-    ctx.moveTo(cx + dx - ex, cy - hz + dy + ey);
-    ctx.lineTo(cx + dx, cy - hz + dy);
-    ctx.lineTo(cx + dx, cy + dy);
-    ctx.lineTo(cx + dx - ex, cy + dy + ey);
-    ctx.closePath();
-    ctx.fillStyle = rightC; ctx.fill(); ctx.stroke();
+  // Isometric projection helper from local (u, v) on top face of a box anchored at (cx, cy - hz)
+  function isoPt(cx, cy, u, v) {
+    return [cx + (u - v) * 0.866, cy + (u + v) * 0.5];
   }
 
-  function drawGrid(ctx, w, h, p) {
+  function isoBox(ctx, cx, cy, wx, wy, hz, topC, leftC, rightC, strokeC, drawLouvers) {
+    var p0 = isoPt(cx, cy - hz, 0, 0);
+    var p1 = isoPt(cx, cy - hz, wx, 0);
+    var p2 = isoPt(cx, cy - hz, wx, wy);
+    var p3 = isoPt(cx, cy - hz, 0, wy);
+
+    var b1 = isoPt(cx, cy, wx, 0);
+    var b2 = isoPt(cx, cy, wx, wy);
+    var b3 = isoPt(cx, cy, 0, wy);
+
+    // Soft contact shadow
+    ctx.fillStyle = pal().shadow;
+    ctx.beginPath();
+    ctx.moveTo(b3[0] - 4, b3[1] + 3);
+    ctx.lineTo(b2[0] + 2, b2[1] + 5);
+    ctx.lineTo(b1[0] + 6, b1[1] + 2);
+    ctx.lineTo(b2[0] - wx * 0.4, b2[1] - 2);
+    ctx.closePath();
+    ctx.fill();
+
+    // Left face
+    ctx.beginPath();
+    ctx.moveTo(p3[0], p3[1]); ctx.lineTo(p2[0], p2[1]);
+    ctx.lineTo(b2[0], b2[1]); ctx.lineTo(b3[0], b3[1]);
+    ctx.closePath();
+    ctx.fillStyle = leftC; ctx.fill();
+    ctx.strokeStyle = strokeC; ctx.lineWidth = 1; ctx.stroke();
+
+    // Right face
+    ctx.beginPath();
+    ctx.moveTo(p2[0], p2[1]); ctx.lineTo(p1[0], p1[1]);
+    ctx.lineTo(b1[0], b1[1]); ctx.lineTo(b2[0], b2[1]);
+    ctx.closePath();
+    ctx.fillStyle = rightC; ctx.fill(); ctx.stroke();
+
+    // Top face
+    ctx.beginPath();
+    ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]);
+    ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]);
+    ctx.closePath();
+    ctx.fillStyle = topC; ctx.fill(); ctx.stroke();
+
+    // Architectural 1U server rack louvers on front/left face
+    if (drawLouvers && hz >= 30) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.lineWidth = 0.8;
+      for (var z = 8; z < hz - 6; z += 7) {
+        var lA = isoPt(cx, cy - z, 3, wy);
+        var lB = isoPt(cx, cy - z, wx - 3, wy);
+        ctx.beginPath(); ctx.moveTo(lA[0], lA[1]); ctx.lineTo(lB[0], lB[1]); ctx.stroke();
+      }
+    }
+    return { p0: p0, p1: p1, p2: p2, p3: p3 };
+  }
+
+  function drawGrid(ctx, w, h, p, titleCode) {
     ctx.fillStyle = p.studio;
     ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = p.grid;
@@ -119,6 +162,11 @@
     for (var y = 24; y < h; y += 28) {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
     }
+    if (titleCode) {
+      ctx.fillStyle = p.muted;
+      ctx.font = '500 10px "IBM Plex Mono", monospace';
+      ctx.fillText(titleCode, 18, h - 12);
+    }
   }
 
   function drawWipeCanvas() {
@@ -128,83 +176,190 @@
     var splitX = Math.round(w * (state.wipePct / 100));
 
     function drawClusterSide(coordinated) {
-      drawGrid(ctx, w, h, p);
-      // Isometric base plinth
-      isoBox(ctx, w * 0.52, h * 0.62, w * 0.34, w * 0.20, 12, p.sand, p.leftFace, p.rightFace, p.rule);
-      // 8 isometric racks in 2 rows of 4
+      drawGrid(ctx, w, h, p, 'DWG-01 · 8-RACK / 64-GPU FABRIC CUTAWAY · SCALE 1:50');
+
+      // Properly centered base plinth covering all 8 racks cleanly
+      var plinthX = w * 0.50;
+      var plinthY = h * 0.44;
+      var pw = w * 0.34, pd = w * 0.22;
+      isoBox(ctx, plinthX, plinthY, pw, pd, 12, p.sand, p.leftFace, p.rightFace, p.rule, false);
+
+      // Overhead Spine Switch bus bar
+      var spineY = h * 0.17;
+      ctx.strokeStyle = coordinated ? p.rust : p.muted;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.24, spineY);
+      ctx.lineTo(w * 0.76, spineY);
+      ctx.stroke();
+      ctx.fillStyle = p.card;
+      ctx.strokeStyle = p.ink;
+      ctx.lineWidth = 1;
+      ctx.fillRect(w * 0.43, spineY - 10, w * 0.14, 20);
+      ctx.strokeRect(w * 0.43, spineY - 10, w * 0.14, 20);
+      ctx.fillStyle = p.ink;
+      ctx.font = '600 10px "IBM Plex Sans Condensed", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('400G SPINE FABRIC', w * 0.50, spineY + 4);
+      ctx.textAlign = 'left';
+
+      // 8 isometric server racks placed squarely on the plinth grid (2 rows x 4 cols)
       for (var row = 0; row < 2; row++) {
         for (var col = 0; col < 4; col++) {
           var idx = row * 4 + col;
-          var rx = w * 0.33 + col * (w * 0.10) - row * (w * 0.085);
-          var ry = h * 0.44 + col * (h * 0.068) + row * (h * 0.13);
+          var u = 18 + col * (pw - 52) / 3;
+          var v = 16 + row * (pd - 52);
+          var basePt = isoPt(plinthX, plinthY - 12, u, v);
           var congested = !coordinated && (idx === 1 || idx === 2 || idx === 5);
+
           var topC = coordinated ? p.rustTop : (congested ? p.ink : p.steelTop);
           var leftC = coordinated ? p.rustLeft : (congested ? p.muted : p.steelLeft);
           var rightC = coordinated ? p.rustRight : (congested ? p.ink : p.steelRight);
-          var rackH = coordinated ? 46 : (congested ? 68 : 34);
-          isoBox(ctx, rx, ry, 28, 22, rackH, topC, leftC, rightC, p.ink);
+          var rackH = coordinated ? 48 : (congested ? 66 : 36);
 
-          // Queue indicator dots above congested racks vs clean lockstep beat
+          var box = isoBox(ctx, basePt[0], basePt[1], 24, 18, rackH, topC, leftC, rightC, p.ink, true);
+          var topMidX = (box.p0[0] + box.p2[0]) * 0.5;
+          var topMidY = (box.p0[1] + box.p2[1]) * 0.5;
+
+          // Fiber uplink from rack top to overhead spine bus
+          ctx.strokeStyle = coordinated ? p.rust : (congested ? p.ink : p.rule);
+          ctx.lineWidth = coordinated ? 1.3 : (congested ? 1.8 : 0.9);
+          ctx.setLineDash(coordinated ? [] : [3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(topMidX, topMidY);
+          ctx.lineTo(topMidX, spineY + 10);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Queue buildup stack (uncoordinated) vs rhythmic lockstep packet pulse (CoMatrix)
           if (!coordinated && congested) {
             for (var q = 0; q < 5; q++) {
               ctx.fillStyle = p.ink;
-              ctx.fillRect(rx - 4, ry - rackH - 10 - q * 7, 8, 4);
+              ctx.fillRect(topMidX - 6, topMidY - 12 - q * 7, 12, 4.5);
             }
           } else if (coordinated) {
-            ctx.strokeStyle = p.rust;
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(rx, ry - rackH - 6);
-            ctx.lineTo(rx, ry - rackH - 22);
-            ctx.stroke();
             ctx.fillStyle = p.rust;
             ctx.beginPath();
-            ctx.arc(rx, ry - rackH - 22, 3, 0, Math.PI * 2);
+            ctx.arc(topMidX, (topMidY + spineY + 10) * 0.5, 3.5, 0, Math.PI * 2);
             ctx.fill();
           }
         }
       }
-      // Corner label
-      ctx.font = '600 12px "IBM Plex Sans Condensed", sans-serif';
-      ctx.fillStyle = coordinated ? p.rust : p.ink;
-      var lbl = coordinated ? 'WITH COMATRIX · LOCKSTEP ARRIVAL (MAX Q <= 2)' : 'WITHOUT COMATRIX · INCAST TRAFFIC JAM (MAX Q 24+)';
-      ctx.fillText(lbl, coordinated ? Math.max(splitX + 14, w * 0.46) : 18, 28);
+
+      // Dimension line along lower-right edge of plinth
+      var dA = isoPt(plinthX, plinthY + 14, 0, pd + 8);
+      var dB = isoPt(plinthX, plinthY + 14, pw, pd + 8);
+      ctx.strokeStyle = p.muted; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(dA[0], dA[1]); ctx.lineTo(dB[0], dB[1]); ctx.stroke();
+      ctx.fillStyle = p.muted; ctx.font = '500 10px "IBM Plex Mono", monospace';
+      ctx.fillText('8 RACKS · 64 GPUS', (dA[0] + dB[0]) * 0.5 - 32, (dA[1] + dB[1]) * 0.5 + 14);
+
+      // Top corner banner — left-aligned on left, right-aligned on right so it NEVER clips!
+      ctx.font = '600 11.5px "IBM Plex Sans Condensed", sans-serif';
+      if (!coordinated) {
+        ctx.fillStyle = p.ink;
+        ctx.textAlign = 'left';
+        ctx.fillText('WITHOUT COMATRIX · INCAST TRAFFIC JAM (MAX Q 24+)', 18, 28);
+      } else {
+        ctx.fillStyle = p.rust;
+        ctx.textAlign = 'right';
+        ctx.fillText('WITH COMATRIX · LOCKSTEP ARRIVAL (MAX Q <= 2)', w - 18, 28);
+        ctx.textAlign = 'left';
+      }
     }
 
-    // Left clip: Uncoordinated
-    ctx.save();
-    ctx.beginPath(); ctx.rect(0, 0, splitX, h); ctx.clip();
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, splitX, h); ctx.clip();
     drawClusterSide(false);
     ctx.restore();
 
-    // Right clip: CoMatrix
-    ctx.save();
-    ctx.beginPath(); ctx.rect(splitX, 0, w - splitX, h); ctx.clip();
+    ctx.save(); ctx.beginPath(); ctx.rect(splitX, 0, w - splitX, h); ctx.clip();
     drawClusterSide(true);
     ctx.restore();
 
-    // Vertical wipe divider line + architectural handle
-    ctx.strokeStyle = p.rust;
-    ctx.lineWidth = 2;
+    // Vertical wipe divider + handle
+    ctx.strokeStyle = p.rust; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(splitX, 0); ctx.lineTo(splitX, h); ctx.stroke();
     ctx.fillStyle = p.card;
-    ctx.beginPath(); ctx.arc(splitX, h * 0.5, 13, 0, Math.PI * 2); ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = p.rust;
-    ctx.font = '700 12px monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText('<>', splitX, h * 0.5 + 4);
-    ctx.textAlign = 'left';
+    ctx.beginPath(); ctx.arc(splitX, h * 0.52, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = p.rust; ctx.font = '700 11px monospace'; ctx.textAlign = 'center';
+    ctx.fillText('<>', splitX, h * 0.52 + 4); ctx.textAlign = 'left';
+  }
+
+  function drawPlaneInterior(ctx, layerIdx, cx, topY, wx, wy, p, sel) {
+    var lineC = sel ? 'rgba(255,255,255,0.65)' : p.ink;
+    ctx.strokeStyle = lineC;
+    ctx.lineWidth = 0.9;
+
+    if (layerIdx === 0) {
+      // Spine Switch: 4x4 optical crossbar port grid
+      for (var r = 1; r <= 3; r++) {
+        var a = isoPt(cx, topY, (wx * r) / 4, 8);
+        var b = isoPt(cx, topY, (wx * r) / 4, wy - 8);
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      }
+      for (var c = 1; c <= 3; c++) {
+        var d = isoPt(cx, topY, 8, (wy * c) / 4);
+        var e = isoPt(cx, topY, wx - 8, (wy * c) / 4);
+        ctx.beginPath(); ctx.moveTo(d[0], d[1]); ctx.lineTo(e[0], e[1]); ctx.stroke();
+      }
+    } else if (layerIdx === 1) {
+      // SmartNIC Precision Pacer: 5 parallel deterministic slot lanes + PTP oscillator diamond
+      for (var lane = 1; lane <= 5; lane++) {
+        var yv = (wy * lane) / 6;
+        var sA = isoPt(cx, topY, 12, yv);
+        var sB = isoPt(cx, topY, wx - 12, yv);
+        ctx.beginPath(); ctx.moveTo(sA[0], sA[1]); ctx.lineTo(sB[0], sB[1]); ctx.stroke();
+        var dot = isoPt(cx, topY, wx * 0.55, yv);
+        ctx.fillStyle = lineC;
+        ctx.beginPath(); ctx.arc(dot[0], dot[1], 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (layerIdx === 2) {
+      // 64-GPU Compute Plane: 4x3 array of silicon GPU die tiles
+      for (var gr = 0; gr < 4; gr++) {
+        for (var gc = 0; gc < 3; gc++) {
+          var u0 = 12 + gr * (wx - 28) / 4;
+          var v0 = 10 + gc * (wy - 22) / 3;
+          var tw = (wx - 44) / 4, td = (wy - 34) / 3;
+          var q0 = isoPt(cx, topY, u0, v0);
+          var q1 = isoPt(cx, topY, u0 + tw, v0);
+          var q2 = isoPt(cx, topY, u0 + tw, v0 + td);
+          var q3 = isoPt(cx, topY, u0, v0 + td);
+          ctx.beginPath();
+          ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]);
+          ctx.lineTo(q2[0], q2[1]); ctx.lineTo(q3[0], q3[1]);
+          ctx.closePath();
+          ctx.fillStyle = sel ? 'rgba(255,255,255,0.22)' : p.sand;
+          ctx.fill(); ctx.stroke();
+        }
+      }
+    } else {
+      // 48V Busbar & Liquid Cooling serpentine manifold
+      ctx.lineWidth = 2;
+      var b1a = isoPt(cx, topY, 14, 14), b1b = isoPt(cx, topY, wx - 14, 14);
+      var b2a = isoPt(cx, topY, 14, wy - 14), b2b = isoPt(cx, topY, wx - 14, wy - 14);
+      ctx.beginPath(); ctx.moveTo(b1a[0], b1a[1]); ctx.lineTo(b1b[0], b1b[1]); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(b2a[0], b2a[1]); ctx.lineTo(b2b[0], b2b[1]); ctx.stroke();
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      for (var s = 0; s <= 4; s++) {
+        var su = 22 + s * (wx - 44) / 4;
+        var sv = (s % 2 === 0) ? 24 : wy - 24;
+        var pt = isoPt(cx, topY, su, sv);
+        if (s === 0) ctx.moveTo(pt[0], pt[1]); else ctx.lineTo(pt[0], pt[1]);
+      }
+      ctx.stroke();
+    }
   }
 
   function drawExplodeCanvas() {
     var c = document.getElementById('canvas-explode');
     if (!c) return;
     var s = setupCanvas(c), ctx = s.ctx, w = s.w, h = s.h, p = pal();
-    drawGrid(ctx, w, h, p);
+    drawGrid(ctx, w, h, p, 'DWG-02 · 4-PLANE EXPLODED ARCHITECTURAL STACK · CLICK ANY PLANE');
 
-    var sep = 16 + (state.explodePct / 100) * 58;
-    var cx = w * 0.44;
+    var sep = 22 + (state.explodePct / 100) * 56;
+    var cx = w * 0.36;
+    var wx = w * 0.21, wy = w * 0.14;
     var baseY = h * 0.78;
     var names = [
       '01 · Spine Switch Fabric',
@@ -212,29 +367,54 @@
       '03 · 64-GPU Compute Plane',
       '04 · 48V Busbar & Liquid Cooling'
     ];
+    var subs = [
+      '400G/800G optical crossbar',
+      'Nanosecond PTP slot release',
+      '64 synchronized AI dies',
+      '4-group di/dt staggered rail'
+    ];
 
-    // Draw bottom-to-top (layer 3 -> 0) for proper painter's order
+    // Vertical dashed alignment guides connecting all 4 planes
+    var topPlaneY = baseY - 3 * sep;
+    ctx.strokeStyle = p.rule; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    [[0, 0], [wx, 0], [wx, wy], [0, wy]].forEach(function (corner) {
+      var cTop = isoPt(cx, topPlaneY - 16, corner[0], corner[1]);
+      var cBot = isoPt(cx, baseY, corner[0], corner[1]);
+      ctx.beginPath(); ctx.moveTo(cTop[0], cTop[1]); ctx.lineTo(cBot[0], cBot[1]); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+
+    state.layerHitBoxes = [];
     for (var i = 3; i >= 0; i--) {
       var y = baseY - (3 - i) * sep;
       var sel = (state.selectedLayer === i);
       var topC = sel ? p.rustTop : (i === 1 ? p.steelTop : p.topFace);
       var leftC = sel ? p.rustLeft : (i === 1 ? p.steelLeft : p.leftFace);
       var rightC = sel ? p.rustRight : (i === 1 ? p.steelRight : p.rightFace);
-      isoBox(ctx, cx, y, w * 0.19, w * 0.13, 16, topC, leftC, rightC, p.ink);
 
-      // Leader pin to right side
-      var pinX = cx + w * 0.165;
-      var pinY = y - 8;
+      var box = isoBox(ctx, cx, y, wx, wy, 15, topC, leftC, rightC, p.ink, false);
+      drawPlaneInterior(ctx, i, cx, y - 15, wx, wy, p, sel);
+
+      state.layerHitBoxes.push({ idx: i, yMin: y - 34, yMax: y + 48 });
+
+      // Crisp elbow leader pin
+      var pinX = box.p1[0] + 6;
+      var pinY = box.p1[1];
       ctx.strokeStyle = sel ? p.rust : p.rule;
       ctx.lineWidth = sel ? 1.8 : 1;
       ctx.beginPath();
       ctx.moveTo(pinX, pinY);
-      ctx.lineTo(w * 0.66, pinY);
+      ctx.lineTo(w * 0.62, pinY);
       ctx.stroke();
+      ctx.fillStyle = sel ? p.rust : p.ink;
+      ctx.beginPath(); ctx.arc(pinX, pinY, 3, 0, Math.PI * 2); ctx.fill();
 
       ctx.fillStyle = sel ? p.rust : p.ink;
-      ctx.font = (sel ? '700' : '500') + ' 13px "IBM Plex Sans Condensed", sans-serif';
-      ctx.fillText(names[i], w * 0.675, pinY + 4);
+      ctx.font = (sel ? '700' : '600') + ' 13px "IBM Plex Sans Condensed", sans-serif';
+      ctx.fillText(names[i], w * 0.635, pinY + 3);
+      ctx.fillStyle = p.muted;
+      ctx.font = '400 11.5px "Source Serif 4", Georgia, serif';
+      ctx.fillText(subs[i], w * 0.635, pinY + 18);
     }
   }
 
@@ -244,48 +424,70 @@
     var s = setupCanvas(c), ctx = s.ctx, w = s.w, h = s.h, p = pal();
     ctx.fillStyle = p.card; ctx.fillRect(0, 0, w, h);
 
-    var padL = 42, padR = 16, padT = 18, padB = 28;
+    var padL = 46, padR = 20, padT = 24, padB = 30;
     var cw = w - padL - padR, ch = h - padT - padB;
-    var maxQ = Math.max(30, state.data.outcome.baseline_max_queue_depth + 4);
+    var peakBase = state.data.outcome.baseline_max_queue_depth;
+    var peakCo = state.data.outcome.comatrix_max_queue_depth;
+    var maxQ = Math.max(30, peakBase + 5);
+
+    // Subtle horizontal gridlines
+    ctx.strokeStyle = p.grid; ctx.lineWidth = 1;
+    [0.25, 0.5, 0.75, 1.0].forEach(function (f) {
+      var gy = h - padB - f * ch;
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(w - padR, gy); ctx.stroke();
+    });
 
     // Axes
-    ctx.strokeStyle = p.rule; ctx.lineWidth = 1;
+    ctx.strokeStyle = p.rule; ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.moveTo(padL, padT); ctx.lineTo(padL, h - padB); ctx.lineTo(w - padR, h - padB);
     ctx.stroke();
 
-    // Baseline dashed spike curve
-    var peakBase = state.data.outcome.baseline_max_queue_depth;
+    // Filled shaded region under uncoordinated spike
+    ctx.beginPath();
+    ctx.moveTo(padL, h - padB);
+    for (var i = 0; i <= 32; i++) {
+      var u = i / 32;
+      var qv = Math.max(0, peakBase * Math.exp(-Math.pow((u - 0.34) / 0.17, 2)) + 1.5 * Math.sin(u * 14) * Math.exp(-u * 2));
+      ctx.lineTo(padL + u * cw, h - padB - (qv / maxQ) * ch);
+    }
+    ctx.lineTo(padL + cw, h - padB);
+    ctx.closePath();
+    ctx.fillStyle = p.hatch;
+    ctx.fill();
+
+    // Dashed uncoordinated spike line
     ctx.strokeStyle = p.ink; ctx.lineWidth = 1.8; ctx.setLineDash([5, 4]);
     ctx.beginPath();
-    for (var i = 0; i <= 24; i++) {
-      var u = i / 24;
-      var qv = peakBase * Math.exp(-Math.pow((u - 0.34) / 0.16, 2)) + 2 * Math.sin(u * 12) * Math.exp(-u * 2);
-      qv = Math.max(0, qv);
-      var x = padL + u * cw;
-      var y = h - padB - (qv / maxQ) * ch;
-      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    for (var i2 = 0; i2 <= 32; i2++) {
+      var u1 = i2 / 32;
+      var qv1 = Math.max(0, peakBase * Math.exp(-Math.pow((u1 - 0.34) / 0.17, 2)) + 1.5 * Math.sin(u1 * 14) * Math.exp(-u1 * 2));
+      var x1 = padL + u1 * cw, y1 = h - padB - (qv1 / maxQ) * ch;
+      if (i2 === 0) ctx.moveTo(x1, y1); else ctx.lineTo(x1, y1);
     }
-    ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.stroke(); ctx.setLineDash([]);
 
-    // CoMatrix solid flat rust line
-    var peakCo = state.data.outcome.comatrix_max_queue_depth;
-    ctx.strokeStyle = p.rust; ctx.lineWidth = 2.4;
+    // Solid rust CoMatrix lockstep curve
+    ctx.strokeStyle = p.rust; ctx.lineWidth = 2.6;
     ctx.beginPath();
-    for (var j = 0; j <= 24; j++) {
-      var u2 = j / 24;
-      var q2 = u2 < 0.08 || u2 > 0.72 ? 0.2 : peakCo;
-      var x2 = padL + u2 * cw;
-      var y2 = h - padB - (q2 / maxQ) * ch;
+    for (var j = 0; j <= 32; j++) {
+      var u2 = j / 32;
+      var q2 = u2 < 0.07 || u2 > 0.65 ? 0.2 : peakCo;
+      var x2 = padL + u2 * cw, y2 = h - padB - (q2 / maxQ) * ch;
       if (j === 0) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2);
     }
     ctx.stroke();
 
-    ctx.fillStyle = p.muted; ctx.font = '11px monospace';
-    ctx.fillText(maxQ + ' pkt', 4, padT + 8);
-    ctx.fillText('0', 24, h - padB);
-    ctx.fillText('Time across collective barrier ->', padL, h - 8);
+    // Inline annotations
+    ctx.fillStyle = p.ink; ctx.font = '600 11px "IBM Plex Sans Condensed", sans-serif';
+    ctx.fillText('Uncoordinated spike: ' + peakBase + ' pkts', padL + cw * 0.42, padT + 12);
+    ctx.fillStyle = p.rust;
+    ctx.fillText('CoMatrix lockstep: <= ' + peakCo + ' pkts', padL + cw * 0.42, h - padB - 14);
+
+    ctx.fillStyle = p.muted; ctx.font = '10.5px monospace';
+    ctx.fillText(maxQ + ' pkt', 4, padT + 6);
+    ctx.fillText('0', 28, h - padB);
+    ctx.fillText('Collective barrier timeline ->', padL, h - 9);
   }
 
   function drawDroopChart() {
@@ -295,24 +497,26 @@
     ctx.fillStyle = p.card; ctx.fillRect(0, 0, w, h);
 
     var phys = state.data.physics;
-    var maxV = Math.max(8, phys.naive_lockstep_droop_pct + 1.5, phys.staggered_pdn_droop_pct + 1.5);
-    var padL = 138, padR = 26, padT = 22, padB = 26;
+    var maxV = Math.max(8, phys.naive_lockstep_droop_pct + 2.0, phys.staggered_pdn_droop_pct + 2.0);
+    var padL = 134, padR = 64, padT = 26, padB = 26;
     var cw = w - padL - padR;
 
     // 5% Safety Limit vertical line
     var limX = padL + (phys.max_pdn_droop_pct / maxV) * cw;
     ctx.strokeStyle = p.ink; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
-    ctx.beginPath(); ctx.moveTo(limX, padT - 6); ctx.lineTo(limX, h - padB); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(limX, padT - 4); ctx.lineTo(limX, h - padB); ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle = p.ink; ctx.font = '600 11px "IBM Plex Sans Condensed", sans-serif';
-    ctx.fillText('5.0% SAFE LIMIT', limX - 38, padT - 10);
+    ctx.textAlign = 'center';
+    ctx.fillText('5.0% SAFE LIMIT', limX, padT - 10);
+    ctx.textAlign = 'left';
 
     var rows = [
       { label: 'Naive Lockstep', val: phys.naive_lockstep_droop_pct, fill: p.muted, unsafe: phys.naive_lockstep_droop_pct > phys.max_pdn_droop_pct },
       { label: 'CoMatrix Staggered', val: phys.staggered_pdn_droop_pct, fill: p.rust, unsafe: !phys.pdn_safe }
     ];
     rows.forEach(function (r, idx) {
-      var y = padT + 20 + idx * 60;
+      var y = padT + 18 + idx * 58;
       var bw = Math.min(cw, (r.val / maxV) * cw);
       ctx.fillStyle = p.ink; ctx.font = '600 13px "IBM Plex Sans Condensed", sans-serif';
       ctx.fillText(r.label, 8, y + 18);
@@ -322,8 +526,30 @@
         ctx.strokeStyle = p.rust; ctx.lineWidth = 2;
         ctx.strokeRect(padL - 2, y - 2, bw + 4, 32);
       }
-      ctx.fillStyle = p.ink; ctx.font = '600 12px monospace';
+      ctx.fillStyle = r.unsafe ? p.rust : p.ink;
+      ctx.font = '600 12px monospace';
       ctx.fillText(r.val.toFixed(2) + '%', padL + bw + 8, y + 18);
+    });
+  }
+
+  function renderCriticBoard() {
+    if (!state.data) return;
+    var c = state.data.critic;
+    var grid = document.getElementById('critic-grid');
+    grid.textContent = '';
+    c.details.forEach(function (item) {
+      var div = document.createElement('div');
+      div.className = 'critic-item' + (item.passed ? '' : ' failed');
+      var nameSpan = document.createElement('span');
+      nameSpan.textContent = state.techMode
+        ? item.attack.replace(/_/g, ' ')
+        : (CRITIC_PLAIN[item.attack] || item.attack.replace(/_/g, ' '));
+      var tag = document.createElement('span');
+      tag.className = 'state-tag ' + (item.passed ? 'state-verified' : 'state-conflict');
+      tag.textContent = item.passed ? 'Defended' : 'Conflict';
+      div.appendChild(nameSpan);
+      div.appendChild(tag);
+      grid.appendChild(div);
     });
   }
 
@@ -349,22 +575,7 @@
       ' · Junction Temp: ' + p.junction_temp_c + '°C (max ' + p.max_junction_temp_c + '°C)' +
       ' · Energy/Token Saved: ' + p.energy_per_token_saved_pct + '%';
 
-    // Render 7-attack critic board safely (no innerHTML injection)
-    var grid = document.getElementById('critic-grid');
-    grid.textContent = '';
-    c.details.forEach(function (item) {
-      var div = document.createElement('div');
-      div.className = 'critic-item' + (item.passed ? '' : ' failed');
-      var nameSpan = document.createElement('span');
-      nameSpan.textContent = item.attack.replace(/_/g, ' ');
-      var tag = document.createElement('span');
-      tag.className = 'state-tag ' + (item.passed ? 'state-verified' : 'state-conflict');
-      tag.textContent = item.passed ? 'Defended' : 'Conflict';
-      div.appendChild(nameSpan);
-      div.appendChild(tag);
-      grid.appendChild(div);
-    });
-
+    renderCriticBoard();
     drawWipeCanvas();
     drawExplodeCanvas();
     drawQueueChart();
@@ -416,7 +627,22 @@
     drawExplodeCanvas();
   }
 
-  // Event wiring
+  // Direct-click on Exploded Canvas to pick a plane
+  var explodeCanvas = document.getElementById('canvas-explode');
+  if (explodeCanvas) {
+    explodeCanvas.addEventListener('click', function (e) {
+      var rect = explodeCanvas.getBoundingClientRect();
+      var y = e.clientY - rect.top;
+      for (var k = state.layerHitBoxes.length - 1; k >= 0; k--) {
+        var hb = state.layerHitBoxes[k];
+        if (y >= hb.yMin && y <= hb.yMax) {
+          selectLayer(hb.idx);
+          break;
+        }
+      }
+    });
+  }
+
   document.querySelectorAll('[data-step], [data-step-jump]').forEach(function (b) {
     b.addEventListener('click', function (e) {
       e.preventDefault();
@@ -461,7 +687,6 @@
     runInteractiveEval({ phase_stagger_groups: 4, phase_stagger_step_us: 20, pdn_inductance_nh: 18.0, physical_execution_authorized: false });
   });
 
-  // Plain words <-> Technical codes toggle (Law 1)
   document.getElementById('btn-jargon').addEventListener('click', function (e) {
     state.techMode = !state.techMode;
     e.target.setAttribute('aria-pressed', String(state.techMode));
@@ -469,9 +694,9 @@
     document.querySelectorAll('[data-plain][data-tech]').forEach(function (el) {
       el.textContent = el.getAttribute(state.techMode ? 'data-tech' : 'data-plain');
     });
+    renderCriticBoard();
   });
 
-  // Warm Dark Mode toggle (Law 3)
   document.getElementById('btn-theme').addEventListener('click', function (e) {
     var dark = document.documentElement.getAttribute('data-theme') !== 'dark';
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
@@ -480,7 +705,6 @@
     drawWipeCanvas(); drawExplodeCanvas(); drawQueueChart(); drawDroopChart();
   });
 
-  // 4-Specialist Circular Stamp Seals (Law 5)
   document.querySelectorAll('[data-seal]').forEach(function (btn) {
     btn.addEventListener('click', function () {
       var key = btn.getAttribute('data-seal');
@@ -494,7 +718,6 @@
     });
   });
 
-  // Cmd/Ctrl+K + 1-4 keyboard navigation
   var dlg = document.getElementById('cmdk-dialog');
   document.getElementById('btn-cmdk').addEventListener('click', function () { dlg.showModal(); });
   document.getElementById('cmdk-close').addEventListener('click', function () { dlg.close(); });
@@ -511,6 +734,5 @@
 
   window.addEventListener('resize', function () { drawWipeCanvas(); drawExplodeCanvas(); drawQueueChart(); drawDroopChart(); });
 
-  // Initial load from live backend
   runInteractiveEval();
 })();

@@ -160,7 +160,7 @@ body {
 .wrap {
   max-width: 1240px;
   margin: 0 auto;
-  padding: 16px 24px 80px;
+  padding: 10px 24px 64px;
 }
 
 .step-panel { display: none; }
@@ -180,10 +180,10 @@ body {
 h1.display {
   font-family: var(--sd-font-display);
   font-weight: 500;
-  font-size: clamp(28px, 3.6vw, 44px);
-  line-height: 1.1;
+  font-size: clamp(26px, 3.2vw, 38px);
+  line-height: 1.08;
   letter-spacing: -0.02em;
-  margin: 0 0 12px;
+  margin: 0 0 8px;
   color: var(--sd-ink);
 }
 h1.display em {
@@ -194,17 +194,17 @@ h1.display em {
 h2.sec-title {
   font-family: var(--sd-font-display);
   font-weight: 500;
-  font-size: 24px;
+  font-size: 21px;
   line-height: 1.2;
-  margin: 0 0 8px;
+  margin: 0 0 6px;
 }
 
 .lede {
-  font-size: 17px;
-  line-height: 1.55;
+  font-size: 15.5px;
+  line-height: 1.48;
   color: var(--sd-muted);
-  max-width: 72ch;
-  margin: 0 0 18px;
+  max-width: 78ch;
+  margin: 0 0 14px;
 }
 
 /* Double-hairline editorial divider */
@@ -234,12 +234,12 @@ h2.sec-title {
   border: 1px solid var(--sd-rule);
   border-top: 2px solid var(--sd-ink);
   border-radius: 3px;
-  padding: 14px 16px;
+  padding: 11px 14px;
 }
 .kpi-card.focal { border-top-color: var(--sd-rust); }
 .kpi-label {
   font-family: var(--sd-font-sans);
-  font-size: 12px;
+  font-size: 11.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--sd-muted);
@@ -249,13 +249,13 @@ h2.sec-title {
 }
 .kpi-val {
   font-family: var(--sd-font-mono);
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 600;
-  margin: 6px 0 4px;
+  margin: 4px 0 2px;
   color: var(--sd-ink);
 }
 .kpi-card.focal .kpi-val { color: var(--sd-rust); }
-.kpi-sub { font-size: 14px; color: var(--sd-muted); margin: 0; }
+.kpi-sub { font-size: 13.5px; color: var(--sd-muted); margin: 0; }
 
 /* 2.5D Warm Studio Frame with Drafting Corner Ticks */
 .sd-25d-widget {
@@ -349,17 +349,17 @@ h2.sec-title {
 /* Sense-to-Silicon 5-Rung Evidence Certainty Ladder */
 .ladder {
   list-style: none;
-  margin: 12px 0 0;
+  margin: 8px 0 0;
   padding: 0;
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 .ladder li {
   display: grid;
-  grid-template-columns: 32px minmax(0, 1fr) auto;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
   gap: 10px;
   align-items: center;
-  padding: 9px 12px;
+  padding: 7px 10px;
   border: 1px solid var(--sd-rule);
   border-radius: 3px;
   background: var(--sd-paper);
