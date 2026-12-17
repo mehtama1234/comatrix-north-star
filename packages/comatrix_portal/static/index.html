@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CoMatrix North Star — Signal Desk Editorial Workbench</title>
+<link rel="stylesheet" href="/static/editorial.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#step-1" data-step-jump="1">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+      <path d="M10 6.5h4M6.5 10v4M17.5 10v4M10 17.5h4"/>
+    </svg>
+    <span>CoMatrix North Star</span>
+  </a>
+
+  <nav class="step-nav" aria-label="Workbench steps">
+    <button class="step-btn active" type="button" data-step="1"><span class="step-num">1</span> <span data-plain="Overview" data-tech="Context & Airlock">Overview</span></button>
+    <button class="step-btn" type="button" data-step="2"><span class="step-num">2</span> <span data-plain="Explore Fabric" data-tech="2.5D Topology">Explore Fabric</span></button>
+    <button class="step-btn" type="button" data-step="3"><span class="step-num">3</span> <span data-plain="Physics & Proof" data-tech="di/dt & Critic">Physics &amp; Proof</span></button>
+    <button class="step-btn" type="button" data-step="4"><span class="step-num">4</span> <span data-plain="Sign-Off" data-tech="HITL & Artifacts">Sign-Off</span></button>
+  </nav>
+
+  <div class="top-tools">
+    <button class="tool-pill" id="btn-jargon" type="button" aria-pressed="false" title="Switch between plain words and technical codes">Plain words</button>
+    <button class="tool-pill" id="btn-theme" type="button" aria-pressed="false" title="Toggle warm dark mode">Dark paper</button>
+    <button class="tool-pill" id="btn-cmdk" type="button" title="Quick jump (Ctrl+K / Cmd+K)">⌘K</button>
+    <a class="tool-pill" href="/deck">16:9 Deck</a>
+  </div>
+</header>
+
+<div class="step-strip">
+  <span id="step-indicator">Step 1 of 4 · Overview</span>
+  <span class="state-tag state-waiting" id="global-posture">Simulated · Not yet measured on rack</span>
+</div>
+
+<main class="wrap">
+  <!-- ================= STEP 1: OVERVIEW ================= -->
+  <section class="step-panel active" id="step-1" data-step-panel="1">
+    <p class="eyebrow" data-plain="Room 1 · Public Architectural Brief" data-tech="Room 1 · Public Surface · eligible_for_measured=False">Room 1 · Public Architectural Brief</p>
+    <h1 class="display">The smartest chip is the one <em>that never waits in traffic.</em></h1>
+    <p class="lede" data-plain="Inside a giant AI data center, thousands of chips spend nearly half their time waiting in digital traffic jams. CoMatrix schedules every message like a precision railway timetable so all chips finish together—while gently staggering rack power draw by millionths of a second so electrical rails never dip." data-tech="Deterministic time-slotted collective coordination (AllReduce, MoE All-to-All, Disaggregated KV-Cache) coupled with Sense-to-Silicon rack-phase di/dt micro-staggering and Day-0 SmartNIC RTL/C99 emission.">Inside a giant AI data center, thousands of chips spend nearly half their time waiting in digital traffic jams. CoMatrix schedules every message like a precision railway timetable so all chips finish together—while gently staggering rack power draw by millionths of a second so electrical rails never dip.</p>
+
+    <div class="grid-4" style="margin-bottom:20px">
+      <div class="kpi-card focal">
+        <div class="kpi-label">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span data-plain="Training Time Saved" data-tech="Step Time Reduction">Training Time Saved</span>
+        </div>
+        <div class="kpi-val" id="kpi-train">--</div>
+        <p class="kpi-sub" data-plain="Less idle waiting at each sync point" data-tech="Simulated · 64-GPU AllReduce">Less idle waiting at each sync point</p>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 18L10 12l4 4 6-8"/><path d="M16 8h4v4"/></svg>
+          <span data-plain="Faster AI Answers" data-tech="Inference Tokens/s Gain">Faster AI Answers</span>
+        </div>
+        <div class="kpi-val" id="kpi-infer">--</div>
+        <p class="kpi-sub" data-plain="More tokens from the same hardware" data-tech="Zero GPU software changes">More tokens from the same hardware</p>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+          <span data-plain="Electrical Rail Dip" data-tech="Staggered 48V PDN Droop">Electrical Rail Dip</span>
+        </div>
+        <div class="kpi-val" id="kpi-droop">--</div>
+        <p class="kpi-sub" id="kpi-droop-sub" data-plain="Safe below 5% rack limit" data-tech="4-group 20us phase stagger">Safe below 5% rack limit</p>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/></svg>
+          <span data-plain="Red-Team Safety Checks" data-tech="7-Attack Adversarial Critic">Red-Team Safety Checks</span>
+        </div>
+        <div class="kpi-val" id="kpi-critic">--</div>
+        <p class="kpi-sub" data-plain="Computer checks passed; 0 of 4 specialists signed" data-tech="ReleaseEvalGate: HOLD (HITL pending)">Computer checks passed; 0 of 4 specialists signed</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Before <-> After Wipe 2.5D Canvas -->
+      <div class="sd-25d-widget">
+        <div class="sd-25d-frame">
+          <canvas id="canvas-wipe" class="sd-25d-canvas" width="760" height="400" aria-label="Interactive Before and After Wipe comparing uncoordinated GPU traffic jam with CoMatrix precision timetable across 8 racks"></canvas>
+        </div>
+        <div class="sd-25d-toolbar">
+          <div class="wipe-wrap">
+            <span data-plain="Traffic Jam" data-tech="Uncoordinated ECMP">Traffic Jam</span>
+            <input id="wipe-slider" type="range" min="0" max="100" value="54" aria-label="Before and after comparison wipe">
+            <span style="color:var(--sd-rust);font-weight:600" data-plain="CoMatrix Timetable" data-tech="Deterministic Lockstep">CoMatrix Timetable</span>
+          </div>
+          <span class="mono" id="wipe-readout">Wipe 54%</span>
+        </div>
+        <div style="padding:14px 16px;font-size:14px;color:var(--sd-muted)">
+          <strong style="color:var(--sd-ink)">2-Second Aha:</strong> Drag the wipe bar across the 8-rack cutaway. On the left, messages pile up at busy endpoints (tall dark queues) while neighboring chips stall. On the right, packets arrive in rhythmic lockstep so every rack stays productive.
+        </div>
+      </div>
+
+      <!-- Sense-to-Silicon 5-Rung Evidence Certainty Ladder -->
+      <div class="card">
+        <p class="eyebrow" data-plain="How Sure Are These Numbers?" data-tech="Epistemic Certainty Ladder (ADR-0005)">How Sure Are These Numbers?</p>
+        <h2 class="sec-title" data-plain="Five rungs from idea to physical rack" data-tech="Fail-Closed Measured Airlock">Five rungs from idea to physical rack</h2>
+        <ol class="ladder" aria-label="Evidence certainty ladder">
+          <li>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="7" height="7"/><rect x="14" y="13" width="7" height="7"/><path d="M10 7.5h4v5.5"/></svg>
+            <div><b>Benchmark reference</b><span>Published 400G/800G cluster specs</span></div>
+            <em>1</em>
+          </li>
+          <li>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19h16M6 15l4-6 4 3 4-7"/></svg>
+            <div><b>Worked out by formula</b><span>Roofline &amp; 48V busbar physics</span></div>
+            <em>2</em>
+          </li>
+          <li class="rung-here">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--sd-rust)" stroke-width="1.8"><rect x="3" y="4" width="18" height="12"/><path d="M8 20h8M12 16v4M6 10q2-3 4 0t4 0 4 0"/></svg>
+            <div><b style="color:var(--sd-rust)">Simulated on a computer · HERE</b><span>Discrete-event 64-GPU &amp; PDN runs</span></div>
+            <em>3</em>
+          </li>
+          <li class="rung-empty">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2.5"><circle cx="12" cy="12" r="9"/></svg>
+            <div><b>Timed on a SmartNIC board</b><span>FPGA/DPU hardware-in-loop capture</span></div>
+            <em>0</em>
+          </li>
+          <li class="rung-empty">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 2.5"><circle cx="12" cy="12" r="9"/></svg>
+            <div><b>Measured on a physical rack</b><span>Requires 6-mark signed airlock receipt</span></div>
+            <em>0</em>
+          </li>
+        </ol>
+        <div class="boundary-note">
+          <strong>What this does not show</strong>
+          No physical GPU rack has been switched over yet. Dashed rungs above remain empty until a 6-mark hardware telemetry capture passes the fail-closed airlock.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STEP 2: EXPLORE FABRIC (2.5D EXPLODED CUTAWAY) ================= -->
+  <section class="step-panel" id="step-2" data-step-panel="2">
+    <p class="eyebrow" data-plain="Step 2 · Interactive Architectural Cutaway" data-tech="Step 2 · 4-Plane Sense-to-Fabric-to-Silicon Stack">Step 2 · Interactive Architectural Cutaway</p>
+    <h1 class="display">Slide apart the stack <em>to inspect every layer.</em></h1>
+    <p class="lede">Use the exploded-view slider to separate the four physical planes of a coordinated AI pod, or click any layer directly to read why it exists in plain language.</p>
+
+    <div class="grid-2">
+      <div class="sd-25d-widget">
+        <div class="sd-25d-frame">
+          <canvas id="canvas-explode" class="sd-25d-canvas" width="760" height="440" aria-label="2.5D exploded architectural cutaway of Spine Switch, SmartNIC Pacer, GPU Compute, and 48V Power Rail"></canvas>
+        </div>
+        <div class="sd-25d-toolbar">
+          <div class="wipe-wrap">
+            <span>Assembled Pod</span>
+            <input id="explode-slider" type="range" min="0" max="100" value="62" aria-label="Explode architectural layers">
+            <span>Exploded Planes</span>
+          </div>
+          <span class="mono" id="explode-readout">Separation 62%</span>
+        </div>
+      </div>
+
+      <div style="display:grid;gap:16px">
+        <div class="card" id="inspector-card">
+          <p class="eyebrow">Direct-Click Layer Inspector</p>
+          <h2 class="sec-title" id="insp-title">Layer 2 · SmartNIC Precision Pacer</h2>
+          <p id="insp-plain" style="margin:0 0 10px">Releases each chip's messages on an exact nanosecond beat so two packets never collide at the same receiving port.</p>
+          <p class="mono" id="insp-tech" style="color:var(--sd-muted);margin:0 0 12px">C99 zero-malloc table + comatrix_slot_pacer.sv (750 MHz @ 0.9 V)</p>
+          <div class="btn-row" style="margin-top:0">
+            <button class="action-btn" type="button" data-select-layer="0">Spine Switch</button>
+            <button class="action-btn focal" type="button" data-select-layer="1">SmartNIC Pacer</button>
+            <button class="action-btn" type="button" data-select-layer="2">GPU Compute</button>
+            <button class="action-btn" type="button" data-select-layer="3">48V Rail &amp; Cooling</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <p class="eyebrow" data-plain="Endpoint Queue Comparison" data-tech="Packet Arrival & Max Queue Depth">Endpoint Queue Comparison</p>
+          <canvas id="canvas-queue-chart" width="480" height="190" style="width:100%;height:auto;display:block" aria-label="Archival line chart comparing endpoint queue buildup without and with CoMatrix"></canvas>
+          <p style="font-size:13px;color:var(--sd-muted);margin:8px 0 0">Dashed line: uncoordinated bursts spike to 24+ queued packets. Solid rust line: CoMatrix caps endpoint queues at ≤ 2.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STEP 3: PHYSICS & PROOF ================= -->
+  <section class="step-panel" id="step-3" data-step-panel="3">
+    <p class="eyebrow" data-plain="Step 3 · Live Backend Physics & Red-Team Proof" data-tech="Step 3 · FourTierVerificationPyramid + SenseToSiliconPhysicsGuard">Step 3 · Live Backend Physics &amp; Red-Team Proof</p>
+    <h1 class="display">Pull the physical levers <em>and try to break it.</em></h1>
+    <p class="lede">Every slider below runs the live Python verification pyramid on the server. Click <strong>Test a failure</strong> to prove the guardrails fail closed instead of hiding electrical danger.</p>
+
+    <div class="grid-2">
+      <div class="card">
+        <p class="eyebrow">Physical &amp; Workload Levers (Live Server Math)</p>
+        <div class="lever-group">
+          <div class="lever">
+            <div class="lever-head"><label for="lv-workload">AI Workload Pattern</label><span class="lever-val" id="val-workload">Shared Training</span></div>
+            <select id="lv-workload" style="padding:10px;font-family:var(--sd-font-sans);font-size:15px;background:var(--sd-paper);color:var(--sd-ink);border:1px solid var(--sd-rule-strong);border-radius:3px">
+              <option value="allreduce_ring_tree">Shared Training Step (AllReduce Ring/Tree)</option>
+              <option value="moe_all_to_all">Specialist Expert Routing (MoE All-to-All)</option>
+              <option value="disaggregated_kv_cache">Split Memory-to-Answer (Disaggregated KV-Cache)</option>
+            </select>
+          </div>
+          <div class="lever">
+            <div class="lever-head"><label for="lv-racks" data-plain="Number of Server Racks" data-tech="Cluster Racks (×8 GPUs)">Number of Server Racks</label><span class="lever-val" id="val-racks">8 racks (64 GPUs)</span></div>
+            <input id="lv-racks" type="range" min="2" max="16" step="2" value="8">
+          </div>
+          <div class="lever">
+            <div class="lever-head"><label for="lv-groups" data-plain="Power Stagger Groups" data-tech="phase_stagger_groups">Power Stagger Groups</label><span class="lever-val" id="val-groups">4 groups</span></div>
+            <input id="lv-groups" type="range" min="1" max="8" step="1" value="4">
+          </div>
+          <div class="lever">
+            <div class="lever-head"><label for="lv-step" data-plain="Micro-Stagger Delay" data-tech="phase_stagger_step_us">Micro-Stagger Delay</label><span class="lever-val" id="val-step">20 µs</span></div>
+            <input id="lv-step" type="range" min="0" max="40" step="5" value="20">
+          </div>
+        </div>
+
+        <hr class="sd-double-rule">
+        <p class="eyebrow">Honesty Proof · One-Click Failure Tests</p>
+        <div class="btn-row">
+          <button class="action-btn conflict-trigger" id="btn-fail-pdn" type="button">Test a failure: Power-Dip Surge</button>
+          <button class="action-btn conflict-trigger" id="btn-fail-cutover" type="button">Test a failure: Unapproved Cutover</button>
+          <button class="action-btn" id="btn-reset-safe" type="button">Restore Safe Envelope</button>
+        </div>
+      </div>
+
+      <div style="display:grid;gap:16px">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+            <p class="eyebrow" style="margin:0">48V Electrical Rail Voltage-Dip Proof</p>
+            <span class="state-tag state-verified" id="physics-badge">Safe Envelope</span>
+          </div>
+          <canvas id="canvas-droop-chart" width="520" height="190" style="width:100%;height:auto;display:block;margin-top:10px" aria-label="Bar and limit chart comparing naive lockstep voltage dip versus staggered CoMatrix voltage dip"></canvas>
+          <p class="mono" id="finops-line" style="margin:10px 0 0;color:var(--sd-muted)">Fleet CapEx Avoided: -- · Junction Temp: --</p>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <p class="eyebrow" style="margin:0">7-Attack Adversarial Critic Board</p>
+            <span class="state-tag state-verified" id="critic-badge">7 / 7 Defended</span>
+          </div>
+          <div class="critic-grid" id="critic-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= STEP 4: SPECIALISTS & SIGN-OFF ================= -->
+  <section class="step-panel" id="step-4" data-step-panel="4">
+    <p class="eyebrow" data-plain="Step 4 · Human Specialist Accountability & Outputs" data-tech="Step 4 · Multi-Discipline HITL & Artifact Manifest">Step 4 · Human Specialist Accountability &amp; Outputs</p>
+    <h1 class="display">Four specialists must stamp <em>before any live rack changes.</em></h1>
+    <p class="lede">Computer verification is never enough to change a live data center. Each specialist discipline reviews its own domain and stamps below before physical cutover is unlocked.</p>
+
+    <div class="specialist-grid" id="specialist-grid">
+      <div class="specialist-card">
+        <div>
+          <p class="eyebrow">Discipline 01</p>
+          <h2 class="sec-title" style="font-size:19px">Network Fabric Architect</h2>
+          <p style="margin:0;font-size:14px;color:var(--sd-muted)">Checks zero packet loss, switch buffer limits, and zero tail-latency regression in shadow parity.</p>
+        </div>
+        <button class="seal-btn" type="button" data-seal="fabric">Not yet<br>stamped</button>
+      </div>
+      <div class="specialist-card">
+        <div>
+          <p class="eyebrow">Discipline 02</p>
+          <h2 class="sec-title" style="font-size:19px">Rack Power &amp; Thermal Engineer</h2>
+          <p style="margin:0;font-size:14px;color:var(--sd-muted)">Checks 48V busbar di/dt voltage dip under 5% and liquid-cooled chip temperature below 88°C.</p>
+        </div>
+        <button class="seal-btn" type="button" data-seal="power">Not yet<br>stamped</button>
+      </div>
+      <div class="specialist-card">
+        <div>
+          <p class="eyebrow">Discipline 03</p>
+          <h2 class="sec-title" style="font-size:19px">Silicon &amp; SmartNIC Lead</h2>
+          <p style="margin:0;font-size:14px;color:var(--sd-muted)">Checks zero-malloc C99 schedule fit, SystemVerilog timing closure at 750 MHz, and SSF dossier seal.</p>
+        </div>
+        <button class="seal-btn" type="button" data-seal="silicon">Not yet<br>stamped</button>
+      </div>
+      <div class="specialist-card">
+        <div>
+          <p class="eyebrow">Discipline 04</p>
+          <h2 class="sec-title" style="font-size:19px">Cluster Operations Lead</h2>
+          <p style="margin:0;font-size:14px;color:var(--sd-muted)">Owns maintenance window, 409 emergency halt switch, and 6-mark physical Measured airlock sign-off.</p>
+        </div>
+        <button class="seal-btn" type="button" data-seal="ops">Not yet<br>stamped</button>
+      </div>
+    </div>
+
+    <hr class="sd-double-rule">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <div>
+          <p class="eyebrow" style="margin:0">Generated Hardware &amp; Governance Outputs</p>
+          <h2 class="sec-title" style="margin:4px 0 0">Plain-English File Manifest</h2>
+        </div>
+        <span class="state-tag state-waiting" id="stamp-summary">0 of 4 specialists stamped</span>
+      </div>
+      <table class="manifest-table">
+        <thead>
+          <tr><th>Output File</th><th>What It Does in Plain Words</th><th>Evidence Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono">comatrix_slot_pacer.sv</td><td>Hardware circuit blueprint for nanosecond packet pacing on a SmartNIC or FPGA.</td><td><span class="state-tag state-verified">Emitted · Simulated</span></td></tr>
+          <tr><td class="mono">comatrix_pacer.c / .h</td><td>Zero-memory-allocation timetable code ready for network card firmware.</td><td><span class="state-tag state-verified">Emitted · Simulated</span></td></tr>
+          <tr><td class="mono">venture_spec.json</td><td>Verified optical SuperNIC chiplet package handed off to Silicon Startup Factory.</td><td><span class="state-tag state-verified">SSF 4/4 Verified</span></td></tr>
+          <tr><td class="mono">comatrix-proof-dossier.zip</td><td>NDA Room 2 cryptographically signed proof bundle (Bearer token required).</td><td><span class="state-tag state-waiting">NDA Room 2 Enclave</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- Mobile 390px Sticky Step Bar -->
+<nav class="mobile-bar" aria-label="Mobile step navigation">
+  <button type="button" class="active" data-step="1">1. Overview</button>
+  <button type="button" data-step="2">2. Fabric</button>
+  <button type="button" data-step="3">3. Proof</button>
+  <button type="button" data-step="4">4. Sign-Off</button>
+</nav>
+
+<!-- Cmd/Ctrl+K Command Palette -->
+<dialog class="cmdk" id="cmdk-dialog" aria-label="Quick navigation">
+  <div style="padding:12px 16px;border-bottom:1px solid var(--sd-rule);display:flex;justify-content:space-between;align-items:center">
+    <strong style="font-family:var(--sd-font-sans);text-transform:uppercase;letter-spacing:.06em;font-size:13px">Quick Jump · CoMatrix North Star</strong>
+    <button type="button" id="cmdk-close" class="tool-pill">Esc</button>
+  </div>
+  <ul class="cmdk-list">
+    <li><button type="button" data-cmd-step="1"><span>Step 1 · Overview &amp; Before/After Wipe</span><span class="mono">1</span></button></li>
+    <li><button type="button" data-cmd-step="2"><span>Step 2 · 2.5D Exploded Architectural Cutaway</span><span class="mono">2</span></button></li>
+    <li><button type="button" data-cmd-step="3"><span>Step 3 · Live Physics Levers &amp; Test a Failure</span><span class="mono">3</span></button></li>
+    <li><button type="button" data-cmd-step="4"><span>Step 4 · 4-Specialist Stamp Seals &amp; Outputs</span><span class="mono">4</span></button></li>
+    <li><button type="button" id="cmdk-deck"><span>Open 16:9 Executive Deck</span><span class="mono">/deck</span></button></li>
+  </ul>
+</dialog>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
