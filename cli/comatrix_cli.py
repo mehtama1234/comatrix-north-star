@@ -19,10 +19,16 @@ from comatrix_contracts import (  # noqa: E402
 from comatrix_engine import load_collective_trace, run_scale_sweep  # noqa: E402
 from comatrix_kernel import AuditLedger, ExperimentDAGStore, ReleaseEvalGate, ShadowDiffEngine  # noqa: E402
 from comatrix_mcp import CoMatrixMCPServer  # noqa: E402
-from comatrix_physics import FourTierVerificationPyramid, ParetoCoOptimizer, TierDChaosSuite  # noqa: E402
+from comatrix_physics import (  # noqa: E402
+    FourTierVerificationPyramid,
+    ParetoCoOptimizer,
+    TierDChaosSuite,
+    emit_ngspice_pdn_netlist,
+)
 from comatrix_portal import run_portal_server  # noqa: E402
 from comatrix_silicon import (  # noqa: E402
     emit_hardware_bundle,
+    emit_supernic_tapeout_pack,
     ingest_hil_capture,
     verify_hardware_bit_exact_parity,
 )
@@ -99,6 +105,24 @@ def cmd_emit_hardware(out_dir: str) -> int:
     return 0
 
 
+def cmd_tapeout_pack(out_dir: str) -> int:
+    genome = FabricCoordinationGenome(
+        genome_id="comatrix-supernic-ihp-v3",
+        workload=WorkloadPattern.ALLREDUCE_RING_TREE,
+        topology=ClusterTopologySpec(racks=8, gpus_per_rack=8),
+        physics=PhysicsEnvelopeSpec(),
+    )
+    res = FourTierVerificationPyramid().run(genome)
+    hw_paths = emit_hardware_bundle(genome, res["schedule"], out_dir)
+    tp_paths = emit_supernic_tapeout_pack(genome, out_dir)
+    spice_path = Path(out_dir) / "spice" / "comatrix_pdn_transient.sp"
+    spice_path.parent.mkdir(parents=True, exist_ok=True)
+    spice_path.write_text(emit_ngspice_pdn_netlist(genome), encoding="utf-8")
+    all_files = {**hw_paths, **tp_paths, "spice/comatrix_pdn_transient.sp": str(spice_path)}
+    print(json.dumps({"genome_sha256": genome.genome_sha256(), "file_count": len(all_files), "files": all_files}, indent=2))
+    return 0
+
+
 def cmd_optimize(workload: str) -> int:
     dag = ExperimentDAGStore(":memory:")
     report = ParetoCoOptimizer(dag).optimize(workload=WorkloadPattern(workload))
@@ -148,6 +172,8 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("demo", help="Run full 3-workload end-to-end verification & FinOps demo")
     hw = sub.add_parser("emit-hardware", help="Emit C99, SystemVerilog RTL, testbenches & SSF venture spec")
     hw.add_argument("--out", default="exports/hw_bundle")
+    tp = sub.add_parser("tapeout-pack", help="Emit complete Horizon B OpenLane 2 IHP SG13G2 + SPICE + SBY pack")
+    tp.add_argument("--out", default="exports/tapeout_pack")
     opt = sub.add_parser("optimize", help="Run autonomous MAP-Elites Pareto co-optimizer")
     opt.add_argument("--workload", default="allreduce_ring_tree")
     sub.add_parser("chaos", help="Run Tier-D 4-fault chaos & 800V DC 600kW surge suite")
@@ -168,6 +194,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_demo()
     if args.cmd == "emit-hardware":
         return cmd_emit_hardware(args.out)
+    if args.cmd == "tapeout-pack":
+        return cmd_tapeout_pack(args.out)
     if args.cmd == "optimize":
         return cmd_optimize(args.workload)
     if args.cmd == "chaos":

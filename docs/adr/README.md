@@ -27,3 +27,5 @@ Every ADR declares:
 | [ADR-0010](ADR-0010-cluster-scale-out-openapi-and-container-deployment.md) | 64-to-1,024 GPU Scale-Out Benchmarking, OpenAPI 3.1.0 & Container Deployment | Accepted | `scripts/export_openapi.py --check` |
 | [ADR-0011](ADR-0011-observability-prometheus-metrics-and-release-v1.md) | Prometheus Observability, Multi-Workload Matrix & v1.0.0 Release Standard | Accepted | `tests/test_milestone2_pareto_chaos_hil.py` |
 | [ADR-0012](ADR-0012-horizon-a-ebpf-10k-fattree-formal-sva-and-12-attack-critic.md) | Horizon A (`v2.0.0`): Linux eBPF EDT, 10,240-GPU Fat-Tree, Formal SVA & 12-Attack Critic | Accepted | `tests/test_horizon_a_v2.py` |
+| [ADR-0013](ADR-0013-supernic-axistream-openlane2-ihp-sg13g2.md) | 400G/800G AXI-Stream SuperNIC Top, CSR Map & OpenLane 2 IHP SG13G2 Flow | Accepted | `tests/test_horizon_b_v3.py` |
+| [ADR-0014](ADR-0014-coupled-spice-pdn-transient-and-linux-hil-collector.md) | Coupled 48V/800V SPICE PDN Transient Solver & Linux HIL Collector | Accepted | `tests/test_horizon_b_v3.py` |

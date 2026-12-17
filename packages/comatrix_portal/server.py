@@ -19,8 +19,18 @@ from comatrix_contracts import (
 )
 from comatrix_engine import parse_collective_trace, parse_kineto_chakra_trace, run_hierarchical_10k_sweep, run_scale_sweep
 from comatrix_kernel import AuditLedger, ExperimentDAGStore, HitlQueue, ReleaseEvalGate, ShadowDiffEngine
-from comatrix_physics import FourTierVerificationPyramid, ParetoCoOptimizer, TierDChaosSuite
-from comatrix_silicon import emit_c99_nic_pacer, emit_silicon_venture_genome, emit_systemverilog_pacer
+from comatrix_physics import (
+    FourTierVerificationPyramid,
+    ParetoCoOptimizer,
+    TierDChaosSuite,
+    simulate_pdn_transient_waveform,
+)
+from comatrix_silicon import (
+    build_silicon_floorplan,
+    emit_c99_nic_pacer,
+    emit_silicon_venture_genome,
+    emit_systemverilog_pacer,
+)
 
 _STATIC_DIR = Path(__file__).resolve().parent / "static"
 
@@ -191,6 +201,14 @@ class TwoRoomPortalApp:
         if method == "GET" and path == "/api/scale-10k":
             report = run_hierarchical_10k_sweep(workload=WorkloadPattern.ALLREDUCE_RING_TREE)
             return 200, {"Content-Type": "application/json"}, json.dumps(report).encode("utf-8")
+
+        if method == "GET" and path == "/api/silicon-floorplan":
+            fp = build_silicon_floorplan(self.default_genome())
+            return 200, {"Content-Type": "application/json"}, json.dumps(fp).encode("utf-8")
+
+        if method == "GET" and path == "/api/spice-waveform":
+            wf = simulate_pdn_transient_waveform(self.default_genome())
+            return 200, {"Content-Type": "application/json"}, json.dumps(wf).encode("utf-8")
 
         if method == "GET" and path == "/api/stream":
             res = self.run_pipeline(self.default_genome())

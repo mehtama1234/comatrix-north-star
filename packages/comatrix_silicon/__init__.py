@@ -10,12 +10,26 @@ from .emitters import (
     verify_hardware_bit_exact_parity,
 )
 from .hil_bridge import ingest_hil_capture
+from .supernic_tapeout import (
+    build_csr_map,
+    build_silicon_floorplan,
+    emit_openlane2_ihp_pack,
+    emit_supernic_tapeout_pack,
+    emit_supernic_top_sv,
+    emit_supernic_top_tb_sv,
+)
 
 __all__ = [
+    "build_csr_map",
+    "build_silicon_floorplan",
     "emit_c99_nic_pacer",
     "emit_c99_test_harness",
     "emit_hardware_bundle",
+    "emit_openlane2_ihp_pack",
     "emit_silicon_venture_genome",
+    "emit_supernic_tapeout_pack",
+    "emit_supernic_top_sv",
+    "emit_supernic_top_tb_sv",
     "emit_systemverilog_pacer",
     "emit_systemverilog_testbench",
     "ingest_hil_capture",

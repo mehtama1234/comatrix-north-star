@@ -38,6 +38,8 @@
     pareto: null,
     chaos: null,
     scaleSweep: null,
+    floorplan: null,
+    spiceWaveform: null,
     flowRunning: false,
     flowPhase: 0.5,
     flowRaf: 0,
@@ -594,6 +596,76 @@
     drawDroopChart();
     drawParetoChart();
     drawScaleChart();
+    drawFloorplan();
+    drawSpiceChart();
+  }
+
+  function drawFloorplan() {
+    var c = document.getElementById('canvas-floorplan');
+    if (!c || !state.floorplan) return;
+    var s = setupCanvas(c), ctx = s.ctx, w = s.w, h = s.h, p = pal();
+    drawGrid(ctx, w, h, p, 'DIE 7.0 x 6.0 mm (42 mm2) · IHP SG13G2 / 28nm PHOTONICS');
+    var padX = 22, padY = 18, dw = w - 44, dh = h - 42;
+    ctx.strokeStyle = p.ink; ctx.lineWidth = 1.6;
+    ctx.strokeRect(padX, padY, dw, dh);
+    (state.floorplan.macros || []).forEach(function (m) {
+      var mx = padX + m.x * dw, my = padY + m.y * dh, mw = m.w * dw, mh = m.h * dh;
+      ctx.fillStyle = m.focal ? p.rustTop : p.topFace;
+      ctx.fillRect(mx, my, mw, mh);
+      ctx.strokeStyle = m.focal ? p.rust : p.ink;
+      ctx.lineWidth = m.focal ? 1.8 : 1.1;
+      ctx.strokeRect(mx, my, mw, mh);
+      ctx.fillStyle = m.focal ? '#ffffff' : p.ink;
+      ctx.font = '600 11.5px "IBM Plex Sans Condensed", sans-serif';
+      ctx.fillText(m.id + ' · ' + m.name, mx + 8, my + mh * 0.54);
+    });
+  }
+
+  function drawSpiceChart() {
+    var c = document.getElementById('canvas-spice-chart');
+    if (!c || !state.spiceWaveform) return;
+    var s = setupCanvas(c), ctx = s.ctx, w = s.w, h = s.h, p = pal();
+    ctx.fillStyle = p.card; ctx.fillRect(0, 0, w, h);
+
+    var wf = state.spiceWaveform;
+    var tArr = wf.time_us || [], nArr = wf.naive_voltage_v || [], sArr = wf.staggered_voltage_v || [];
+    if (!tArr.length) return;
+    var padL = 58, padR = 26, padT = 22, padB = 30;
+    var cw = w - padL - padR, ch = h - padT - padB;
+    var vMax = wf.nominal_bus_voltage_v + 0.4;
+    var vMin = Math.min(wf.safe_floor_v - 1.2, wf.naive_min_v - 0.5);
+
+    ctx.strokeStyle = p.rule; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, h - padB); ctx.lineTo(w - padR, h - padB); ctx.stroke();
+
+    function xAt(i) { return padL + (i / (tArr.length - 1)) * cw; }
+    function yAt(v) { return h - padB - ((v - vMin) / Math.max(vMax - vMin, 0.1)) * ch; }
+
+    // 5% Safe Floor horizontal dashed line
+    var fy = yAt(wf.safe_floor_v);
+    ctx.strokeStyle = p.ink; ctx.lineWidth = 1.2; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(padL, fy); ctx.lineTo(w - padR, fy); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = p.ink; ctx.font = '600 10.5px "IBM Plex Sans Condensed", sans-serif';
+    ctx.fillText('5% SAFE RAIL FLOOR (' + wf.safe_floor_v.toFixed(1) + ' V)', padL + 8, fy - 6);
+
+    // Naive dashed waveform
+    ctx.strokeStyle = p.muted; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    nArr.forEach(function (v, i) { if (i === 0) ctx.moveTo(xAt(i), yAt(v)); else ctx.lineTo(xAt(i), yAt(v)); });
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // Staggered solid rust waveform
+    ctx.strokeStyle = p.rust; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    sArr.forEach(function (v, i) { if (i === 0) ctx.moveTo(xAt(i), yAt(v)); else ctx.lineTo(xAt(i), yAt(v)); });
+    ctx.stroke();
+
+    ctx.fillStyle = p.muted; ctx.font = '10.5px monospace';
+    ctx.fillText(wf.nominal_bus_voltage_v.toFixed(0) + ' V', 10, yAt(wf.nominal_bus_voltage_v) + 4);
+    ctx.fillText(vMin.toFixed(1) + ' V', 6, h - padB);
+    ctx.fillText('0 us', padL, h - 10);
+    ctx.fillText('160 us (RLC Transient)', w - padR - 140, h - 10);
   }
 
   function drawScaleChart() {
@@ -751,6 +823,28 @@
       state.scaleSweep = rep;
       drawScaleChart();
     });
+    fetch('/api/silicon-floorplan').then(function (r) { return r.json(); }).then(function (fp) {
+      state.floorplan = fp;
+      drawFloorplan();
+      var tbody = document.getElementById('csr-tbody');
+      if (tbody && fp.csr_map && fp.csr_map.registers) {
+        tbody.textContent = '';
+        fp.csr_map.registers.forEach(function (reg) {
+          var tr = document.createElement('tr');
+          var td1 = document.createElement('td'); td1.className = 'mono'; td1.textContent = reg.offset;
+          var td2 = document.createElement('td'); td2.className = 'mono'; td2.textContent = reg.name;
+          var td3 = document.createElement('td'); td3.textContent = reg.plain_desc;
+          tr.appendChild(td1); tr.appendChild(td2); tr.appendChild(td3);
+          tbody.appendChild(tr);
+        });
+      }
+    });
+    fetch('/api/spice-waveform').then(function (r) { return r.json(); }).then(function (wf) {
+      state.spiceWaveform = wf;
+      var sb = document.getElementById('spice-badge');
+      if (sb) sb.textContent = 'Naive ' + wf.naive_min_v + 'V vs Staggered ' + wf.staggered_min_v + 'V';
+      drawSpiceChart();
+    });
   }
 
   function runInteractiveEval(overrides) {
@@ -783,7 +877,7 @@
       btn.classList.toggle('active', parseInt(btn.getAttribute('data-step'), 10) === n);
     });
     document.getElementById('step-indicator').textContent = STEP_TITLES[n] || '';
-    drawWipeCanvas(); drawExplodeCanvas(); drawQueueChart(); drawDroopChart(); drawParetoChart(); drawScaleChart();
+    drawWipeCanvas(); drawExplodeCanvas(); drawQueueChart(); drawDroopChart(); drawParetoChart(); drawScaleChart(); drawFloorplan(); drawSpiceChart();
   }
 
   function selectLayer(idx) {
@@ -940,7 +1034,7 @@
     if (['1', '2', '3', '4'].indexOf(e.key) >= 0) setStep(parseInt(e.key, 10));
   });
 
-  window.addEventListener('resize', function () { drawWipeCanvas(); drawExplodeCanvas(); drawQueueChart(); drawDroopChart(); drawParetoChart(); drawScaleChart(); });
+  window.addEventListener('resize', function () { drawWipeCanvas(); drawExplodeCanvas(); drawQueueChart(); drawDroopChart(); drawParetoChart(); drawScaleChart(); drawFloorplan(); drawSpiceChart(); });
 
   // Room 2 NDA Enclave interactive trace replay + signed .zip dossier download
   var btnNdaReplay = document.getElementById('btn-nda-replay');

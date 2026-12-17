@@ -1,4 +1,4 @@
-name: CoMatrix North Star CI (Horizon A · v2.0.0)
+name: CoMatrix North Star CI (Horizon B · v3.0.0)
 
 on:
   push:
@@ -13,27 +13,31 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install Python dev & Open-Source EDA Toolchains (gcc, iverilog, yosys)
+      - name: Install Python dev & Open-Source EDA + SPICE Toolchains (gcc, iverilog, yosys, ngspice)
         run: |
           pip install pytest
           sudo apt-get update
-          sudo apt-get install -y gcc iverilog yosys
+          sudo apt-get install -y gcc iverilog yosys ngspice
       - name: Check strict 6-layer AST package boundaries (ADR-0001)
         run: python scripts/check_layer_boundaries.py
       - name: Check OpenAPI 3.1.0 contract freshness (ADR-0010)
         run: python scripts/export_openapi.py --check
-      - name: Run full test suite (ADRs 0001-0012)
+      - name: Run full test suite (ADRs 0001-0014)
         run: python -m pytest tests -v
-      - name: Emit hardware bundle & execute real gcc + iverilog + yosys EDA verification
+      - name: Emit Horizon B tapeout pack & execute live gcc + iverilog + yosys + ngspice
         run: |
-          python cli/comatrix_cli.py emit-hardware --out exports/ci_hw
-          gcc -std=c99 -Wall -Wextra -Werror exports/ci_hw/comatrix_pacer.c exports/ci_hw/test_comatrix_pacer.c -o exports/ci_hw/test_pacer
-          ./exports/ci_hw/test_pacer
-          gcc -std=c99 -Wall -Wextra -Werror -c nccl-plugin/comatrix_nccl_shim.c -o exports/ci_hw/comatrix_nccl_shim.o
-          iverilog -g2012 -o exports/ci_hw/pacer_tb.vvp exports/ci_hw/comatrix_slot_pacer.sv exports/ci_hw/comatrix_slot_pacer_tb.sv
-          vvp exports/ci_hw/pacer_tb.vvp
-          yosys -p "read_verilog -sv exports/ci_hw/comatrix_slot_pacer.sv; synth -top comatrix_slot_pacer; stat"
-      - name: Run end-to-end 3-workload demo & 10k-GPU hierarchical scale check
+          python cli/comatrix_cli.py tapeout-pack --out exports/ci_tapeout
+          gcc -std=c99 -Wall -Wextra -Werror exports/ci_tapeout/comatrix_pacer.c exports/ci_tapeout/test_comatrix_pacer.c -o exports/ci_tapeout/test_pacer
+          ./exports/ci_tapeout/test_pacer
+          gcc -std=c99 -Wall -Wextra -Werror -c nccl-plugin/comatrix_nccl_shim.c -o exports/ci_tapeout/comatrix_nccl_shim.o
+          iverilog -g2012 -o exports/ci_tapeout/pacer_tb.vvp exports/ci_tapeout/comatrix_slot_pacer.sv exports/ci_tapeout/comatrix_slot_pacer_tb.sv
+          vvp exports/ci_tapeout/pacer_tb.vvp
+          iverilog -g2012 -o exports/ci_tapeout/supernic_tb.vvp exports/ci_tapeout/comatrix_supernic_top.sv exports/ci_tapeout/comatrix_supernic_top_tb.sv
+          vvp exports/ci_tapeout/supernic_tb.vvp
+          yosys -p "read_verilog -sv exports/ci_tapeout/comatrix_supernic_top.sv; synth -top comatrix_supernic_top; stat"
+          ngspice -b exports/ci_tapeout/spice/comatrix_pdn_transient.sp
+      - name: Run end-to-end demo, chaos & emulated HIL dry-run
         run: |
           python cli/comatrix_cli.py demo
           python cli/comatrix_cli.py chaos
+          python scripts/hil_collect_linux.py --dry-run-emulated

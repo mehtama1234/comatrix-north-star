@@ -198,8 +198,26 @@
         </div>
         <span class="state-tag state-verified" id="scale-badge">Simulated · 64 to 10,240 GPUs</span>
       </div>
-      <canvas id="canvas-scale-chart" width="1120" height="220" style="width:100%;height:auto;display:block;margin-top:12px" aria-label="Scale-out barrier latency chart from 64 to 1,024 GPUs comparing baseline ECMP and CoMatrix"></canvas>
-      <p style="font-size:13px;color:var(--sd-muted);margin:8px 0 0">Dashed ink curve: uncoordinated barrier stall time climbs sharply with cluster fan-in. Solid rust curve: deterministic lockstep pacing keeps barrier overhead bounded across 1,024 GPUs.</p>
+      <canvas id="canvas-scale-chart" width="1120" height="220" style="width:100%;height:auto;display:block;margin-top:12px" aria-label="Scale-out barrier latency chart from 64 to 10,240 GPUs comparing baseline ECMP and CoMatrix"></canvas>
+      <p style="font-size:13px;color:var(--sd-muted);margin:8px 0 0">Dashed ink curve: uncoordinated barrier stall time climbs sharply with cluster fan-in. Solid rust curve: deterministic lockstep pacing keeps barrier overhead bounded across 10,240 GPUs.</p>
+    </div>
+
+    <hr class="sd-double-rule">
+    <div class="grid-equal">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <p class="eyebrow" style="margin:0" data-plain="Custom SuperNIC Chip Floorplan" data-tech="comatrix-coord-nic · IHP SG13G2 / 28nm Photonics (42 mm2)">Custom SuperNIC Chip Floorplan</p>
+          <span class="state-tag state-verified">750 MHz · 0.9 V</span>
+        </div>
+        <canvas id="canvas-floorplan" width="520" height="240" style="width:100%;height:auto;display:block;margin-top:10px" aria-label="Archival silicon die floorplan showing 800G MAC, PTP Slot Pacer Core, 16 MB SRAM, di/dt CSR, and UCIe Optical PHY"></canvas>
+      </div>
+      <div class="card">
+        <p class="eyebrow" style="margin:0" data-plain="Hardware Safety &amp; Control Registers" data-tech="comatrix_supernic_top APB/CSR Map (0x4000_0000)">Hardware Safety &amp; Control Registers</p>
+        <table class="manifest-table" style="margin-top:8px">
+          <thead><tr><th>Offset</th><th>Register</th><th>Role</th></tr></thead>
+          <tbody id="csr-tbody"></tbody>
+        </table>
+      </div>
     </div>
   </section>
 
@@ -282,6 +300,18 @@
         </div>
         <div id="chaos-list" style="display:grid;gap:8px;margin-top:12px"></div>
       </div>
+    </div>
+
+    <hr class="sd-double-rule">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <div>
+          <p class="eyebrow" style="margin:0" data-plain="Circuit-Level Electrical Transient Waveform" data-tech="Coupled 48V RLC PDN Transient Solver (ngspice Cross-Validated)">Circuit-Level Electrical Transient Waveform</p>
+          <h2 class="sec-title" style="margin:4px 0 0">Microsecond-by-microsecond 48V busbar voltage during compute resumption</h2>
+        </div>
+        <span class="state-tag state-verified" id="spice-badge">Loading...</span>
+      </div>
+      <canvas id="canvas-spice-chart" width="1120" height="210" style="width:100%;height:auto;display:block;margin-top:10px" aria-label="RLC PDN transient voltage waveform comparing naive lockstep voltage dip versus staggered CoMatrix rail"></canvas>
     </div>
   </section>
 
