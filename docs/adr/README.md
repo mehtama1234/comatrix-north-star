@@ -40,3 +40,4 @@ Every ADR declares:
 | [ADR-0023](ADR-0023-horizon-k-recursive-silicon-evolution.md) | Horizon K (`v12.0`): Self-Driving Fab-to-Rack Recursive Silicon Evolution | Accepted | `tests/test_horizons_d_to_m.py` |
 | [ADR-0024](ADR-0024-horizon-l-gpu-spv-financialization.md) | Horizon L (`v13.0`): SLA-Backed GPU-SPV Financialization & Compute Derivatives | Accepted | `tests/test_horizons_d_to_m.py` |
 | [ADR-0025](ADR-0025-horizon-m-comatrixbench-open-standard.md) | Horizon M (`v14.0`): Open Deterministic Compute Standard (`ComatrixBench`) | Accepted | `tests/test_horizons_d_to_m.py` |
+| [ADR-0026](ADR-0026-horizons-n-to-z-planetary-deterministic-compute-os.md) | Horizons N → Z (`v15.0–v27.0`): Full 26-Horizon Planetary Deterministic Compute OS | Accepted | `tests/test_horizons_n_to_z.py` |

@@ -10,7 +10,7 @@ OPENAPI_SPEC = {
     "openapi": "3.1.0",
     "info": {
         "title": "CoMatrix North Star — Two-Room Deterministic GPU Fabric OS API",
-        "version": "14.0.0",
+        "version": "27.0.0",
         "description": (
             "Public Room 1 simulation/physics/Pareto/chaos endpoints and Bearer-protected "
             "Room 2 NDA trace replay & signed .zip proof dossier endpoints."
@@ -90,6 +90,12 @@ OPENAPI_SPEC = {
             "get": {
                 "summary": "Execute Horizons D->M (v5.0->v14.0) ComatrixBench planetary conformance suite",
                 "responses": {"200": {"description": "Ten-horizon conformance and simulation report"}},
+            }
+        },
+        "/api/horizons-n-to-z": {
+            "get": {
+                "summary": "Execute Horizons N->Z (v15.0->v27.0) full 26-horizon A->Z Planetary Compute OS conformance suite",
+                "responses": {"200": {"description": "Thirteen-horizon N->Z and 26-horizon A->Z conformance report"}},
             }
         },
         "/api/stream": {

@@ -12,6 +12,12 @@ from .emitters import (
 )
 from .hil_bridge import ingest_hil_capture
 from .horizons_evolution import ComatrixBenchConformanceSuite, RecursiveSiliconEvolver
+from .horizons_n_to_z_civilization import (
+    AutonomousComputeClearinghouse,
+    CircularSiliconCarbonLedger,
+    PlanetaryDeterministicComputeOS,
+    SelfHealingSiliconFleet,
+)
 from .supernic_tapeout import (
     build_csr_map,
     build_silicon_floorplan,
@@ -22,8 +28,12 @@ from .supernic_tapeout import (
 )
 
 __all__ = [
+    "AutonomousComputeClearinghouse",
+    "CircularSiliconCarbonLedger",
     "ComatrixBenchConformanceSuite",
+    "PlanetaryDeterministicComputeOS",
     "RecursiveSiliconEvolver",
+    "SelfHealingSiliconFleet",
     "build_csr_map",
     "build_silicon_floorplan",
     "emit_c99_nic_pacer",

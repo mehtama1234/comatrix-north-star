@@ -1,4 +1,4 @@
-name: CoMatrix North Star CI (Horizons A-M · v14.0.0)
+name: CoMatrix North Star CI (Horizons A-Z · v27.0.0)
 
 on:
   push:
@@ -42,4 +42,5 @@ jobs:
           python cli/comatrix_cli.py chaos
           python cli/comatrix_cli.py data-room --out exports/ci_data_room.zip
           python cli/comatrix_cli.py horizons-d-to-m
+          python cli/comatrix_cli.py horizons-n-to-z
           python scripts/hil_collect_linux.py --dry-run-emulated

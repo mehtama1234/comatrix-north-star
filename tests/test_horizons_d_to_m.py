@@ -137,4 +137,4 @@ def test_all_horizons_strict_epistemic_lock() -> None:
 def test_25_canonical_adrs_exist() -> None:
     adr_dir = REPO_ROOT / "docs" / "adr"
     adrs = sorted(adr_dir.glob("ADR-*.md"))
-    assert len(adrs) == 25
+    assert len(adrs) >= 25
