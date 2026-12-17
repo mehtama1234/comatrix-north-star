@@ -1,4 +1,4 @@
-name: CoMatrix North Star CI
+name: CoMatrix North Star CI (Horizon A · v2.0.0)
 
 on:
   push:
@@ -13,13 +13,27 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install dev dependencies
-        run: pip install pytest
+      - name: Install Python dev & Open-Source EDA Toolchains (gcc, iverilog, yosys)
+        run: |
+          pip install pytest
+          sudo apt-get update
+          sudo apt-get install -y gcc iverilog yosys
       - name: Check strict 6-layer AST package boundaries (ADR-0001)
         run: python scripts/check_layer_boundaries.py
       - name: Check OpenAPI 3.1.0 contract freshness (ADR-0010)
         run: python scripts/export_openapi.py --check
-      - name: Run full test suite (ADRs 0001-0010)
+      - name: Run full test suite (ADRs 0001-0012)
         run: python -m pytest tests -v
-      - name: Run end-to-end 3-workload demo
-        run: python cli/comatrix_cli.py demo
+      - name: Emit hardware bundle & execute real gcc + iverilog + yosys EDA verification
+        run: |
+          python cli/comatrix_cli.py emit-hardware --out exports/ci_hw
+          gcc -std=c99 -Wall -Wextra -Werror exports/ci_hw/comatrix_pacer.c exports/ci_hw/test_comatrix_pacer.c -o exports/ci_hw/test_pacer
+          ./exports/ci_hw/test_pacer
+          gcc -std=c99 -Wall -Wextra -Werror -c nccl-plugin/comatrix_nccl_shim.c -o exports/ci_hw/comatrix_nccl_shim.o
+          iverilog -g2012 -o exports/ci_hw/pacer_tb.vvp exports/ci_hw/comatrix_slot_pacer.sv exports/ci_hw/comatrix_slot_pacer_tb.sv
+          vvp exports/ci_hw/pacer_tb.vvp
+          yosys -p "read_verilog -sv exports/ci_hw/comatrix_slot_pacer.sv; synth -top comatrix_slot_pacer; stat"
+      - name: Run end-to-end 3-workload demo & 10k-GPU hierarchical scale check
+        run: |
+          python cli/comatrix_cli.py demo
+          python cli/comatrix_cli.py chaos

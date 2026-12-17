@@ -193,10 +193,10 @@
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
         <div>
-          <p class="eyebrow" style="margin:0" data-plain="Scale-Out Proof · 64 to 1,024 GPUs" data-tech="Multi-Pod Barrier Scaling (64 -> 1,024 GPUs)">Scale-Out Proof · 64 to 1,024 GPUs</p>
+          <p class="eyebrow" style="margin:0" data-plain="Scale-Out Proof · 64 to 10,240 GPUs" data-tech="3-Tier Rail-Optimized Fat-Tree (64 -> 10,240 GPUs)">Scale-Out Proof · 64 to 10,240 GPUs</p>
           <h2 class="sec-title" style="margin:4px 0 0">Traffic jams grow faster than your cluster—CoMatrix stays flat</h2>
         </div>
-        <span class="state-tag state-verified" id="scale-badge">Simulated · 64 to 1,024 GPUs</span>
+        <span class="state-tag state-verified" id="scale-badge">Simulated · 64 to 10,240 GPUs</span>
       </div>
       <canvas id="canvas-scale-chart" width="1120" height="220" style="width:100%;height:auto;display:block;margin-top:12px" aria-label="Scale-out barrier latency chart from 64 to 1,024 GPUs comparing baseline ECMP and CoMatrix"></canvas>
       <p style="font-size:13px;color:var(--sd-muted);margin:8px 0 0">Dashed ink curve: uncoordinated barrier stall time climbs sharply with cluster fan-in. Solid rust curve: deterministic lockstep pacing keeps barrier overhead bounded across 1,024 GPUs.</p>
@@ -256,8 +256,8 @@
 
         <div class="card">
           <div style="display:flex;justify-content:space-between;align-items:center">
-            <p class="eyebrow" style="margin:0">7-Attack Adversarial Critic Board</p>
-            <span class="state-tag state-verified" id="critic-badge">7 / 7 Defended</span>
+            <p class="eyebrow" style="margin:0" data-plain="12-Attack Red-Team Safety Board" data-tech="12-Attack Adversarial Critic + Formal SVA">12-Attack Red-Team Safety Board</p>
+            <span class="state-tag state-verified" id="critic-badge">12 / 12 Defended</span>
           </div>
           <div class="critic-grid" id="critic-grid"></div>
         </div>

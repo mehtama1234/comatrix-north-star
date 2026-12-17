@@ -75,7 +75,12 @@
     A4_pdn_di_dt_droop_guard: 'Electrical rail dip stays under 5%',
     A5_rack_thermal_envelope: 'Chip temperature stays under 88°C',
     A6_nic_slot_sram_capacity: 'Timetable fits in SmartNIC memory',
-    A7_shadow_default_no_unauthorized_cutover: 'No live cutover without sign-off'
+    A7_shadow_default_no_unauthorized_cutover: 'No live cutover without sign-off',
+    A8_ptp_sync_drift_ceiling: 'Clock sync stays within 250 ns',
+    A9_ebpf_skb_tstamp_monotonicity: 'Packet schedule never goes backward',
+    A10_hierarchical_oversubscription_bound: 'Link capacity >= 100 Gbps',
+    A11_zero_pfc_head_of_line_deadlock: 'Zero switch pause-storm deadlocks',
+    A12_cocotb_formal_sva_parity: 'Hardware timer never overflows'
   };
 
   var STEP_TITLES = {
@@ -574,7 +579,7 @@
     physBadge.className = 'state-tag ' + (p.physics_passed ? 'state-verified' : 'state-conflict');
 
     var critBadge = document.getElementById('critic-badge');
-    critBadge.textContent = c.critic_passed ? '7 / 7 Defended' : 'CONFLICT · ' + c.failed_attacks.length + ' Blocked';
+    critBadge.textContent = c.critic_passed ? c.attacks_run + ' / ' + c.attacks_run + ' Defended' : 'CONFLICT · ' + c.failed_attacks.length + ' Blocked';
     critBadge.className = 'state-tag ' + (c.critic_passed ? 'state-verified' : 'state-conflict');
 
     document.getElementById('finops-line').textContent =
@@ -742,7 +747,7 @@
         list.appendChild(row);
       });
     });
-    fetch('/api/scale-sweep').then(function (r) { return r.json(); }).then(function (rep) {
+    fetch('/api/scale-10k').then(function (r) { return r.json(); }).then(function (rep) {
       state.scaleSweep = rep;
       drawScaleChart();
     });

@@ -1,0 +1,12 @@
+{
+  "trace_id": "pytorch-kineto-moe-8rack-v2",
+  "racks": 8,
+  "gpus_per_rack": 8,
+  "link_bandwidths_gbps": [400.0, 800.0],
+  "traceEvents": [
+    {"name": "ncclKernel_AllToAll_MoE_Dispatch", "cat": "kernel", "dur": 420, "args": {"bytes": 4194304}},
+    {"name": "ncclKernel_AllToAll_MoE_Combine", "cat": "kernel", "dur": 390, "args": {"bytes": 4194304}},
+    {"name": "aten::mm", "cat": "kernel", "dur": 180, "args": {"bytes": 0}},
+    {"name": "ncclKernel_AllReduce_GradSync", "cat": "kernel", "dur": 310, "args": {"bytes": 8388608}}
+  ]
+}

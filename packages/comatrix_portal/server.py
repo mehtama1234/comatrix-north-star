@@ -17,7 +17,7 @@ from comatrix_contracts import (
     WorkloadPattern,
     sha256_canonical,
 )
-from comatrix_engine import parse_collective_trace, run_scale_sweep
+from comatrix_engine import parse_collective_trace, parse_kineto_chakra_trace, run_hierarchical_10k_sweep, run_scale_sweep
 from comatrix_kernel import AuditLedger, ExperimentDAGStore, HitlQueue, ReleaseEvalGate, ShadowDiffEngine
 from comatrix_physics import FourTierVerificationPyramid, ParetoCoOptimizer, TierDChaosSuite
 from comatrix_silicon import emit_c99_nic_pacer, emit_silicon_venture_genome, emit_systemverilog_pacer
@@ -188,6 +188,25 @@ class TwoRoomPortalApp:
             report = run_scale_sweep(workload=WorkloadPattern.ALLREDUCE_RING_TREE)
             return 200, {"Content-Type": "application/json"}, json.dumps(report).encode("utf-8")
 
+        if method == "GET" and path == "/api/scale-10k":
+            report = run_hierarchical_10k_sweep(workload=WorkloadPattern.ALLREDUCE_RING_TREE)
+            return 200, {"Content-Type": "application/json"}, json.dumps(report).encode("utf-8")
+
+        if method == "GET" and path == "/api/stream":
+            res = self.run_pipeline(self.default_genome())
+            event_payload = {
+                "event": "telemetry_snapshot",
+                "genome_sha256": res["genome_sha256"],
+                "barrier_us": res["outcome"]["comatrix_barrier_us"],
+                "pdn_droop_pct": res["physics"]["staggered_pdn_droop_pct"],
+                "critic_passed": res["critic"]["critic_passed"],
+                "attacks_run": res["critic"]["attacks_run"],
+                "evidence_label": "Simulated",
+                "eligible_for_measured": False,
+            }
+            sse = f"event: telemetry\ndata: {json.dumps(event_payload)}\n\n"
+            return 200, {"Content-Type": "text/event-stream", "Cache-Control": "no-cache"}, sse.encode("utf-8")
+
         if method == "GET" and path == "/api/workloads":
             rows = []
             for wl in (
@@ -288,7 +307,10 @@ class TwoRoomPortalApp:
 
             if method == "POST" and path == "/api/nda/trace-replay":
                 trace_req = json.loads(body.decode("utf-8") or "{}")
-                ingested = parse_collective_trace(trace_req)
+                if "traceEvents" in trace_req or "nodes" in trace_req:
+                    ingested = parse_kineto_chakra_trace(trace_req)
+                else:
+                    ingested = parse_collective_trace(trace_req)
                 res = self.run_pipeline(ingested["genome"])
                 res.pop("_raw_verification", None)
                 res["trace_sha256"] = ingested["trace_sha256"]

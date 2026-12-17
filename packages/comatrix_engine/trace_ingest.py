@@ -63,6 +63,44 @@ def parse_collective_trace(trace_data: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def parse_kineto_chakra_trace(kineto_payload: dict[str, Any]) -> dict[str, Any]:
+    """Normalize PyTorch Kineto (`traceEvents`) or Chakra ET collective records into a replayable run."""
+    events = kineto_payload.get("traceEvents") or kineto_payload.get("nodes") or []
+    comm_events = [
+        ev for ev in events
+        if any(
+            tok in str(ev.get("name", "")).lower()
+            for tok in ("nccl", "allreduce", "alltoall", "all_to_all", "nixl", "kv_transfer", "comm")
+        )
+    ]
+    total_comm_bytes = sum(int(ev.get("args", {}).get("bytes", ev.get("bytes", 65536))) for ev in comm_events)
+    op_hint = "allreduce"
+    for ev in comm_events:
+        nm = str(ev.get("name", "")).lower()
+        if "alltoall" in nm or "moe" in nm:
+            op_hint = "moe_all_to_all"
+            break
+        if "nixl" in nm or "kv" in nm:
+            op_hint = "nixl_kv_cache"
+            break
+
+    normalized = {
+        "trace_id": str(kineto_payload.get("trace_id", "kineto-chakra-import")),
+        "collective_op": op_hint,
+        "racks": int(kineto_payload.get("racks", 8)),
+        "gpus_per_rack": int(kineto_payload.get("gpus_per_rack", 8)),
+        "link_bandwidths_gbps": kineto_payload.get("link_bandwidths_gbps") or [400.0, 800.0],
+        "packet_size_kb": 64,
+        "packets_per_gpu_step": max(2, min(8, len(comm_events) or 4)),
+    }
+    res = parse_collective_trace(normalized)
+    res["kineto_comm_events"] = len(comm_events)
+    res["kineto_total_comm_bytes"] = total_comm_bytes
+    return res
+
+
 def load_collective_trace(path: str | Path) -> dict[str, Any]:
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    if "traceEvents" in raw or "nodes" in raw:
+        return parse_kineto_chakra_trace(raw)
     return parse_collective_trace(raw)

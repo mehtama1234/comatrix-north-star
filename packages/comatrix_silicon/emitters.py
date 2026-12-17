@@ -187,6 +187,79 @@ endmodule
 """
 
 
+def emit_systemverilog_sva(genome: FabricCoordinationGenome) -> str:
+    """Emit SymbiYosys-compatible SystemVerilog Formal Assertions (SVA) proving zero early-fire."""
+    return f"""// Auto-generated Formal SVA Properties for comatrix_slot_pacer (Horizon A / v2.0.0)
+// Genome SHA-256: {genome.genome_sha256()}
+module comatrix_slot_pacer_sva (
+    input logic        clk,
+    input logic        rst_n,
+    input logic [63:0] ptp_time_ns,
+    input logic [63:0] target_release_ns,
+    input logic        slot_valid,
+    input logic        tx_fire_valid
+);
+    // Property 1: Reset clears tx_fire_valid
+    assert property (@(posedge clk) !rst_n |=> !tx_fire_valid);
+
+    // Property 2: Never fire before PTP reaches target_release_ns (zero early release)
+    assert property (@(posedge clk) disable iff (!rst_n)
+        (slot_valid && (ptp_time_ns < target_release_ns)) |=> !tx_fire_valid
+    );
+
+    // Property 3: Fire deterministically when PTP >= target_release_ns and slot is valid
+    assert property (@(posedge clk) disable iff (!rst_n)
+        (slot_valid && (ptp_time_ns >= target_release_ns)) |=> tx_fire_valid
+    );
+endmodule
+"""
+
+
+def emit_cocotb_testbench(
+    genome: FabricCoordinationGenome, schedule: list[ScheduledPacket]
+) -> str:
+    """Emit Cocotb fuzz verification testbench for comatrix_slot_pacer."""
+    groups = genome.physics.phase_stagger_groups
+    stagger_ns = int(round(genome.physics.phase_stagger_step_us * 1000.0))
+    sample = [(p.src_rack, p.dst_gpu, int(round(p.release_us * 1000.0))) for p in schedule[:32]]
+    return f'''"""Auto-generated Cocotb Verification Suite for comatrix_slot_pacer (Horizon A / v2.0.0)."""
+import cocotb
+from cocotb.clock import Clock
+from cocotb.triggers import RisingEdge
+
+GOLDEN_SLOTS = {sample!r}
+PHASE_GROUPS = {groups}
+PHASE_STAGGER_NS = {stagger_ns}
+
+
+@cocotb.test()
+async def test_slot_pacer_exact_ptp_release(dut):
+    cocotb.start_soon(Clock(dut.clk, 2, units="ns").start())
+    dut.rst_n.value = 0
+    dut.slot_valid.value = 0
+    await RisingEdge(dut.clk)
+    dut.rst_n.value = 1
+
+    epoch = 1_000_000
+    for rack_id, dst_gpu, rel_ns in GOLDEN_SLOTS:
+        expected = epoch + rel_ns + (rack_id % PHASE_GROUPS) * PHASE_STAGGER_NS
+        dut.epoch_start_ns.value = epoch
+        dut.rack_id.value = rack_id
+        dut.slot_dst_gpu.value = dst_gpu
+        dut.slot_release_ns.value = rel_ns
+        dut.slot_valid.value = 1
+        dut.ptp_time_ns.value = expected - 1
+        await RisingEdge(dut.clk)
+        await RisingEdge(dut.clk)
+        assert int(dut.tx_fire_valid.value) == 0
+        dut.ptp_time_ns.value = expected
+        await RisingEdge(dut.clk)
+        await RisingEdge(dut.clk)
+        assert int(dut.tx_fire_valid.value) == 1
+        assert int(dut.tx_dst_gpu.value) == dst_gpu
+'''
+
+
 def verify_hardware_bit_exact_parity(
     genome: FabricCoordinationGenome, schedule: list[ScheduledPacket]
 ) -> dict[str, Any]:
@@ -346,6 +419,8 @@ def emit_hardware_bundle(
         "test_comatrix_pacer.c": c99_tb,
         "comatrix_slot_pacer.sv": sv,
         "comatrix_slot_pacer_tb.sv": sv_tb,
+        "comatrix_slot_pacer_sva.sv": emit_systemverilog_sva(genome),
+        "test_comatrix_pacer_cocotb.py": emit_cocotb_testbench(genome, schedule),
         "venture_spec.json": json.dumps(venture, indent=2) + "\n",
     }
     for fname, content in files_extra.items():

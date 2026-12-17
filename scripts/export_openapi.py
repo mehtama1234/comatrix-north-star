@@ -10,7 +10,7 @@ OPENAPI_SPEC = {
     "openapi": "3.1.0",
     "info": {
         "title": "CoMatrix North Star — Two-Room Deterministic GPU Fabric OS API",
-        "version": "1.0.0",
+        "version": "2.0.0",
         "description": (
             "Public Room 1 simulation/physics/Pareto/chaos endpoints and Bearer-protected "
             "Room 2 NDA trace replay & signed .zip proof dossier endpoints."
@@ -60,6 +60,18 @@ OPENAPI_SPEC = {
             "get": {
                 "summary": "Run 64-to-1,024 GPU scale-out benchmark sweep",
                 "responses": {"200": {"description": "Barrier time and queue depth scaling curve"}},
+            }
+        },
+        "/api/scale-10k": {
+            "get": {
+                "summary": "Run 64-to-10,240 GPU 3-tier Rail-Optimized Fat-Tree scale-out sweep",
+                "responses": {"200": {"description": "10,240-GPU hierarchical scaling curve"}},
+            }
+        },
+        "/api/stream": {
+            "get": {
+                "summary": "Server-Sent Events (SSE) live telemetry snapshot stream",
+                "responses": {"200": {"description": "text/event-stream telemetry payload"}},
             }
         },
         "/api/workloads": {

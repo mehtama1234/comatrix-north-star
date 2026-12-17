@@ -19,7 +19,7 @@ def test_four_tier_verification_and_staggered_pdn_safety() -> None:
     res = FourTierVerificationPyramid().run(genome)
     assert res["overall_passed"] is True
     assert res["critic"]["critic_passed"] is True
-    assert res["critic"]["attacks_run"] == 7
+    assert res["critic"]["attacks_run"] == 12
     assert res["physics"]["staggered_pdn_droop_pct"] < res["physics"]["naive_lockstep_droop_pct"]
     assert res["physics"]["pdn_safe"] is True
     assert res["physics"]["thermal_safe"] is True

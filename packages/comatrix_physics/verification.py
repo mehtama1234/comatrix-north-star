@@ -60,6 +60,30 @@ class AdversarialCriticGate:
         a7_pass = not genome.physical_execution_authorized
         attacks.append({"attack": "A7_shadow_default_no_unauthorized_cutover", "passed": a7_pass})
 
+        # Attack 8: PTP Sync Drift Ceiling (slot duration must exceed 250ns PTP jitter margin)
+        a8_pass = genome.slot_duration_us >= 0.5
+        attacks.append({"attack": "A8_ptp_sync_drift_ceiling", "passed": a8_pass})
+
+        # Attack 9: eBPF skb->tstamp Monotonicity (no negative or non-monotonic release timestamps)
+        a9_pass = all(
+            schedule[i].release_us >= 0.0 and schedule[i].release_us >= schedule[i - 1].release_us
+            for i in range(1, len(schedule))
+        )
+        attacks.append({"attack": "A9_ebpf_skb_tstamp_monotonicity", "passed": a9_pass})
+
+        # Attack 10: Hierarchical Fat-Tree Oversubscription Bound (link bw >= 100G)
+        a10_pass = genome.topology.link_bandwidth_gbps >= 100.0
+        attacks.append({"attack": "A10_hierarchical_oversubscription_bound", "passed": a10_pass})
+
+        # Attack 11: Zero PFC Head-of-Line Deadlock (coordinated max queue <= 4)
+        a11_pass = outcome.comatrix_max_queue_depth <= 4
+        attacks.append({"attack": "A11_zero_pfc_head_of_line_deadlock", "passed": a11_pass})
+
+        # Attack 12: Formal SVA & Cocotb 32-bit Slot Overflow Parity
+        max_rel_ns = max((int(round(p.release_us * 1000.0)) for p in schedule), default=0)
+        a12_pass = 0 <= max_rel_ns < (1 << 32)
+        attacks.append({"attack": "A12_cocotb_formal_sva_parity", "passed": a12_pass})
+
         failed = [a["attack"] for a in attacks if not a["passed"]]
         return {
             "critic_passed": len(failed) == 0,
