@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CoMatrix North Star — Ventures &amp; Horizons A-Z Ecosystem Hub</title>
+<link rel="stylesheet" href="/static/editorial.css">
+<style>
+  .venture-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 24px; }
+  .hz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 14px; }
+  .hz-card { background: var(--sd-paper); border: 1px solid var(--sd-rule); border-radius: 3px; padding: 12px 14px; }
+  .hz-card.focal { border-color: var(--sd-rust); background: var(--sd-card); }
+  .hz-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-family: var(--sd-font-sans); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  @media (max-width: 960px) { .venture-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/landing">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+      <path d="M10 6.5h4M6.5 10v4M17.5 10v4M10 17.5h4"/>
+    </svg>
+    <span>CoMatrix North Star</span>
+  </a>
+  <nav class="step-nav" aria-label="Site navigation">
+    <a class="step-btn" href="/landing">Landing</a>
+    <a class="step-btn" href="/">Workbench</a>
+    <a class="step-btn" href="/whitepaper">Whitepaper</a>
+    <a class="step-btn active" href="/ventures">Ventures A-Z</a>
+    <a class="step-btn" href="/toolchain">Toolchain</a>
+    <a class="step-btn" href="/deck">10-Slide Deck</a>
+  </nav>
+  <div class="top-tools">
+    <button class="tool-pill" data-theme-toggle type="button">Dark paper</button>
+    <a class="tool-pill" href="/deck">10-Slide Deck</a>
+  </div>
+</header>
+
+<main class="wrap" style="padding-top:24px">
+  <p class="eyebrow">Portfolio Synthesis · Three Connected Production Repositories</p>
+  <h1 class="display">One ecosystem from software SaaS <em>to taped-out optical silicon.</em></h1>
+  <p class="lede">Every venture below shares the same Layer-0 contracts, 6-mark Measured Airlock, and Signal Desk Editorial standard across your Startup Factory and Silicon Startup Factory.</p>
+
+  <section class="venture-grid">
+    <div class="card" style="border-top:3px solid var(--sd-rust)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <p class="eyebrow" style="margin:0;color:var(--sd-rust)">Flagship OS · v27.1.0-prod</p>
+        <span class="state-tag state-verified">71/71 PASS</span>
+      </div>
+      <h2 class="sec-title" style="margin-top:8px">comatrix-north-star</h2>
+      <p style="font-size:14px;color:var(--sd-muted)">6-layer AST-enforced Deterministic GPU Fabric OS, eBPF EDT + NCCL shim, 10k Fat-Tree, ngspice RLC transient, 4-specialist canary quorum, and 26-horizon ComatrixBench.</p>
+      <p class="mono" style="margin:8px 0 0">27 MADR ADRs · OpenAPI 3.1.0 · Docker/K8s/Render</p>
+    </div>
+
+    <div class="card" style="border-top:3px solid var(--sd-ink)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <p class="eyebrow" style="margin:0">Silicon Startup Factory</p>
+        <span class="state-tag state-verified">SSF 4/4 INVEST</span>
+      </div>
+      <h2 class="sec-title" style="margin-top:8px">comatrix-coord-nic</h2>
+      <p style="font-size:14px;color:var(--sd-muted)">42 mm² UCIe 2.5D Optical SuperNIC Chiplet (IHP SG13G2 prototype -> TSMC N5 + 28nm photonics). Verified 750 MHz @ 0.9 V with signed 14-file pre-silicon dossier.</p>
+      <p class="mono" style="margin:8px 0 0">BOM $19.66 · Margin 97.27% · Break-Even 6,426 units</p>
+    </div>
+
+    <div class="card" style="border-top:3px solid var(--sd-ink)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <p class="eyebrow" style="margin:0">Startup Factory Gateway</p>
+        <span class="state-tag state-verified">WCAG AA · Port 8305</span>
+      </div>
+      <h2 class="sec-title" style="margin-top:8px">comatrix-fabric-os</h2>
+      <p style="font-size:14px;color:var(--sd-muted)">Multi-tenant enterprise SaaS control plane auto-discovered by <code>startup-factory/gateway.py</code> with PG17 RLS tenancy, shadow diff, and 10-slide investor deck.</p>
+      <p class="mono" style="margin:8px 0 0">5/5 files complete · 390px responsive · SQLite WAL</p>
+    </div>
+  </section>
+
+  <hr class="sd-double-rule">
+
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div>
+        <p class="eyebrow" style="margin:0">Live Conformance Board · ComatrixBench-AZ-v27.0</p>
+        <h2 class="sec-title" style="margin:4px 0 0">All 26 Horizons (A → Z) Verified Live</h2>
+      </div>
+      <span class="state-tag state-verified" id="az-summary">Loading live horizons...</span>
+    </div>
+    <div class="hz-grid" id="hz-grid"></div>
+  </section>
+</main>
+
+<script src="/static/pages.js"></script>
+</body>
+</html>

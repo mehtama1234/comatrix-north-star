@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CoMatrix North Star — Toolchain, EDA, HIL &amp; MCP Worktools Console</title>
+<link rel="stylesheet" href="/static/editorial.css">
+<style>
+  .code-block { background: var(--sd-studio); border: 1px solid var(--sd-rule-strong); border-radius: 3px; padding: 14px 16px; font-family: var(--sd-font-mono); font-size: 11.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--sd-ink); margin: 10px 0 0; }
+  .tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 900px) { .tool-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/landing">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+      <path d="M10 6.5h4M6.5 10v4M17.5 10v4M10 17.5h4"/>
+    </svg>
+    <span>CoMatrix North Star</span>
+  </a>
+  <nav class="step-nav" aria-label="Site navigation">
+    <a class="step-btn" href="/landing">Landing</a>
+    <a class="step-btn" href="/">Workbench</a>
+    <a class="step-btn" href="/whitepaper">Whitepaper</a>
+    <a class="step-btn" href="/ventures">Ventures A-Z</a>
+    <a class="step-btn active" href="/toolchain">Toolchain</a>
+    <a class="step-btn" href="/deck">10-Slide Deck</a>
+  </nav>
+  <div class="top-tools">
+    <button class="tool-pill" data-theme-toggle type="button">Dark paper</button>
+    <a class="tool-pill" href="/metrics">Prometheus /metrics</a>
+  </div>
+</header>
+
+<main class="wrap" style="padding-top:24px">
+  <p class="eyebrow">Developer &amp; Silicon Architect Worktools · Zero External PyPI Deps</p>
+  <h1 class="display">End-to-end toolchain from eBPF <em>to OpenLane 2 GDSII &amp; MCP.</em></h1>
+  <p class="lede">Every stage below is wired into automated GitHub Actions Linux CI (<code>gcc</code>, <code>iverilog</code>, <code>yosys</code>, <code>ngspice</code>) and exposed to both human engineers via CLI and AI coding agents via JSON-RPC 2.0 MCP.</p>
+
+  <section class="tool-grid">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <p class="eyebrow" style="margin:0">01 · Open-Source EDA &amp; SPICE CI Pipeline</p>
+        <span class="state-tag state-verified">Ubuntu CI · Passing</span>
+      </div>
+      <h2 class="sec-title" style="margin-top:6px">Real C99, SystemVerilog, Yosys &amp; ngspice</h2>
+      <div class="code-block">python cli/comatrix_cli.py tapeout-pack --out exports/ci_tapeout
+gcc -std=c99 -Wall -Wextra -Werror comatrix_pacer.c test_comatrix_pacer.c -o test_pacer
+iverilog -g2012 -o supernic_tb.vvp comatrix_supernic_top.sv comatrix_supernic_top_tb.sv
+vvp supernic_tb.vvp
+yosys -p "read_verilog -sv comatrix_supernic_top.sv; synth -top comatrix_supernic_top; stat"
+ngspice -b spice/comatrix_pdn_transient.sp</div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <p class="eyebrow" style="margin:0">02 · Linux Kernel eBPF EDT &amp; NCCL Shim</p>
+        <span class="state-tag state-verified">Shadow Default = 1</span>
+      </div>
+      <h2 class="sec-title" style="margin-top:6px">Zero-Forklift Host Pacing</h2>
+      <div class="code-block"># Compile &amp; attach Earliest Departure Time TC hook (Linux &gt;= 5.10)
+clang -O2 -target bpf -c ebpf/comatrix_edt_pacer.bpf.c -o comatrix_edt_pacer.o
+tc qdisc replace dev eth0 root fq
+tc filter add dev eth0 egress bpf da obj comatrix_edt_pacer.o sec tc
+
+# Compile zero-malloc libcomatrix_nccl collective shim
+gcc -std=c99 -Wall -Wextra -Werror -c nccl-plugin/comatrix_nccl_shim.c</div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <p class="eyebrow" style="margin:0">03 · Hardware-in-Loop (HIL) 6-Mark Airlock</p>
+        <span class="state-tag state-waiting">Fail-Closed Gate</span>
+      </div>
+      <h2 class="sec-title" style="margin-top:6px">ptp4l + SmartNIC RDMA Counter Collector</h2>
+      <div class="code-block"># Dry-run emulated capture (hard-locked eligible_for_measured=false)
+python scripts/hil_collect_linux.py --dry-run-emulated --out capture.json
+
+# Run fail-closed 6-mark airlock verification
+python cli/comatrix_cli.py hil-ingest capture.json --secret "$COMATRIX_HMAC_SECRET"</div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <p class="eyebrow" style="margin:0">04 · Production SRE &amp; Executive Data Room</p>
+        <span class="state-tag state-verified">SQLite WAL + HMAC</span>
+      </div>
+      <h2 class="sec-title" style="margin-top:6px">Backup, Config-Check &amp; Data Room CLI</h2>
+      <div class="code-block">python cli/comatrix_cli.py config-check
+python cli/comatrix_cli.py backup --db /data/comatrix_state.db --out /backups/state.db
+python cli/comatrix_cli.py data-room --out exports/comatrix_v4_data_room.zip
+python cli/comatrix_cli.py horizons-n-to-z</div>
+    </div>
+  </section>
+
+  <hr class="sd-double-rule">
+
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div>
+        <p class="eyebrow" style="margin:0">Live Agent &amp; Cloud Control Plane Surfaces</p>
+        <h2 class="sec-title" style="margin:4px 0 0">JSON-RPC 2.0 MCP Server &amp; OpenAPI 3.1.0 Endpoints</h2>
+      </div>
+      <span class="state-tag state-verified">8 MCP Tools · 16 HTTP Routes</span>
+    </div>
+    <table class="manifest-table">
+      <thead><tr><th>Surface</th><th>Endpoint / Tool</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>Probes</td><td class="mono">GET /livez · /readyz · /metrics</td><td>Kubernetes/Render probes, SQLite WAL check &amp; Prometheus gauges</td></tr>
+        <tr><td>Simulation</td><td class="mono">POST /api/interactive-eval · GET /api/scale-10k</td><td>Live 4-tier verification pyramid &amp; 10,240-GPU Fat-Tree sweep</td></tr>
+        <tr><td>Physics &amp; Silicon</td><td class="mono">GET /api/spice-waveform · /api/silicon-floorplan</td><td>48V/800V RLC transient V(t) &amp; 42 mm² die floorplan + CSR map</td></tr>
+        <tr><td>Horizons A-Z</td><td class="mono">GET /api/horizons-d-to-m · /api/horizons-n-to-z</td><td>Live 26-horizon ComatrixBench planetary conformance</td></tr>
+        <tr><td>Room 2 NDA</td><td class="mono">POST /api/nda/cutover-quorum · GET /api/nda/dossier.zip</td><td>4-specialist canary quorum &amp; signed SHA-256 customer dossier</td></tr>
+        <tr><td>MCP Agent</td><td class="mono">python cli/comatrix_cli.py mcp</td><td>8 JSON-RPC 2.0 tools + 3 resources over stdio for coding agents</td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+
+<script src="/static/pages.js"></script>
+</body>
+</html>

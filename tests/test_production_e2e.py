@@ -202,6 +202,72 @@ def test_live_playwright_browser_full_4step_journey_zero_console_errors(tmp_path
         app.close()
 
 
+def test_editorial_suite_routes_csp_and_no_green(tmp_path: Path) -> None:
+    app = TwoRoomPortalApp(data_dir=tmp_path, nda_token=STRONG_TOKEN, hmac_secret=STRONG_HMAC)
+    forbidden_greens = ("#34e5b8", "#22c55e", "#00ff00", "#10b981")
+    try:
+        st_js, hdrs_js, body_js = app.handle_request("GET", "/static/pages.js", {})
+        assert st_js == 200
+        assert "javascript" in hdrs_js["Content-Type"]
+        assert b"hydrateVenturesHorizons" in body_js
+
+        for route in ("/", "/landing", "/whitepaper", "/ventures", "/toolchain", "/deck"):
+            st, hdrs, body = app.handle_request("GET", route, {})
+            assert st == 200, f"{route} returned {st}"
+            assert "text/html" in hdrs["Content-Type"]
+            assert "script-src 'self'" in hdrs["Content-Security-Policy"]
+            text = body.decode("utf-8")
+            assert "<script>" not in text, f"Inline <script> found in {route}"
+            assert "onclick=" not in text, f"Inline onclick= found in {route}"
+            lower = text.lower()
+            for hue in forbidden_greens:
+                assert hue not in lower, f"Forbidden green hue {hue} found in {route}"
+    finally:
+        app.close()
+
+
+def test_live_playwright_editorial_suite_hydrates_zero_errors(tmp_path: Path) -> None:
+    playwright_sync = pytest.importorskip("playwright.sync_api")
+    app = TwoRoomPortalApp(data_dir=tmp_path, nda_token=STRONG_TOKEN, hmac_secret=STRONG_HMAC)
+    srv = create_http_server(app, host="127.0.0.1", port=0, structured_logs=False)
+    port = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    errors: list[str] = []
+    try:
+        with playwright_sync.sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page(viewport={"width": 1440, "height": 900})
+            page.on("pageerror", lambda err: errors.append(f"pageerror: {err}"))
+            page.on("console", lambda msg: errors.append(f"console.{msg.type}: {msg.text}") if msg.type == "error" else None)
+
+            # 1. /landing hydrates 3 live workloads
+            page.goto(f"http://127.0.0.1:{port}/landing", wait_until="networkidle")
+            page.wait_for_selector("#landing-wl-tbody tr")
+            assert page.locator("#landing-wl-tbody tr").count() == 3
+
+            # 2. /ventures hydrates all 26 Horizons A-Z
+            page.goto(f"http://127.0.0.1:{port}/ventures", wait_until="networkidle")
+            page.wait_for_selector("#hz-grid .hz-card")
+            assert page.locator("#hz-grid .hz-card").count() == 26
+            assert "26 / 26" in page.locator("#az-summary").inner_text()
+
+            # 3. /whitepaper, /toolchain, /deck load cleanly
+            for route, selector in (
+                ("/whitepaper", "article.article"),
+                ("/toolchain", ".tool-grid"),
+                ("/deck", "section.slide"),
+            ):
+                page.goto(f"http://127.0.0.1:{port}{route}", wait_until="networkidle")
+                assert page.locator(selector).count() >= 1
+            assert page.locator("section.slide").count() == 10
+            browser.close()
+        assert errors == [], f"Browser errors: {errors}"
+    finally:
+        srv.shutdown()
+        srv.server_close()
+        app.close()
+
+
 def test_deployment_blueprints_and_runbook_exist() -> None:
     for rel in (
         "Dockerfile",

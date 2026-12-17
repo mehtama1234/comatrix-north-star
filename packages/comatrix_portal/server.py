@@ -310,16 +310,18 @@ class TwoRoomPortalApp:
             html = (_STATIC_DIR / "index.html").read_text(encoding="utf-8")
             return self._finalize(200, {"Content-Type": "text/html; charset=utf-8"}, html.encode("utf-8"), req_id)
 
-        if method == "GET" and path == "/deck":
-            html = (_STATIC_DIR / "deck.html").read_text(encoding="utf-8")
+        if method == "GET" and path in {"/landing", "/whitepaper", "/ventures", "/toolchain", "/deck"}:
+            fname = path.lstrip("/") + ".html"
+            html = (_STATIC_DIR / fname).read_text(encoding="utf-8")
             return self._finalize(200, {"Content-Type": "text/html; charset=utf-8"}, html.encode("utf-8"), req_id)
 
         if method == "GET" and path == "/static/editorial.css":
             css = (_STATIC_DIR / "editorial.css").read_text(encoding="utf-8")
             return self._finalize(200, {"Content-Type": "text/css; charset=utf-8"}, css.encode("utf-8"), req_id)
 
-        if method == "GET" and path == "/static/app.js":
-            js = (_STATIC_DIR / "app.js").read_text(encoding="utf-8")
+        if method == "GET" and path in {"/static/app.js", "/static/pages.js"}:
+            fname = path.split("/")[-1]
+            js = (_STATIC_DIR / fname).read_text(encoding="utf-8")
             return self._finalize(200, {"Content-Type": "application/javascript; charset=utf-8"}, js.encode("utf-8"), req_id)
 
         if method == "GET" and path == "/api/simulate":
