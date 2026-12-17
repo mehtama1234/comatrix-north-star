@@ -567,6 +567,8 @@ dialog.cmdk::backdrop { background: rgba(28, 24, 21, 0.55); }
   .mobile-bar button.active { color: var(--sd-rust); font-weight: 600; }
   .wrap { padding: 14px 16px 88px; }
   .topbar { padding: 0 12px; }
+  #btn-cmdk, .top-tools a.tool-pill { display: none; }
+  .tool-pill { padding: 5px 8px; font-size: 11px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
