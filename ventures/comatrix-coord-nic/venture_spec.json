@@ -1,0 +1,55 @@
+{
+  "schema_version": "chip-venture-genome.v1",
+  "venture_slug": "comatrix-coord-nic",
+  "venture_name": "CoMatrix Deterministic Coordination SuperNIC Chiplet",
+  "tagline": "Sub-100ns PTP-synchronized deterministic GPU fabric pacer & di/dt-aware optical SuperNIC chiplet eliminating collective stragglers across 100k-GPU clusters.",
+  "paradigm": "silicon_photonics",
+  "target_market": "Frontier Labs, Hyperscalers, and Neoclouds running 400G/800G RoCEv2 & Ultra-Ethernet AI clusters",
+  "target_workloads": [
+    "allreduce_ring_tree",
+    "moe_all_to_all",
+    "disaggregated_kv_cache",
+    "ultra_ethernet_deterministic_pacing"
+  ],
+  "silicon": {
+    "process_node_prototype": "ihp_sg13g2",
+    "process_node_production": "tsmc_n5_plus_28nm_photonics",
+    "die_area_mm2": 42.0,
+    "clock_mhz": 1000.0,
+    "supply_voltage_v": 0.85,
+    "mac_units": 512,
+    "sram_mb": 16.0,
+    "precision_bits": 8,
+    "analog_frontend_channels": 32,
+    "thermal_limit_c": 88.0,
+    "packaging": {
+      "package_type": "ucie_2p5d_optical_supernic",
+      "chiplets": 2,
+      "interconnect": "optical_cpp",
+      "kgd_test_overhead_pct": 16.0,
+      "hbm_stacks": 0
+    }
+  },
+  "compiler": {
+    "ir_dialect": "comatrix_slot_schedule_mlir",
+    "runtime_targets": [
+      "c99_zero_malloc",
+      "nccl_deterministic_plugin",
+      "ebpf_pacing_shim"
+    ],
+    "bit_exact_tolerance_lsb": 0,
+    "framework_frontend": "pytorch"
+  },
+  "economics": {
+    "target_nre_usd": 11500000,
+    "target_asp_usd": 720.0,
+    "target_annual_units": 120000,
+    "max_bom_usd": 195.0,
+    "funding_runway_months": 24
+  },
+  "epistemic": {
+    "label": "Simulated",
+    "eligible_for_measured": false,
+    "nda_room": "internal_enclave"
+  }
+}

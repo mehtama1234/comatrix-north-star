@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+exports/
+*.db
+*.db-shm
+*.db-wal

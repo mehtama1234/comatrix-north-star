@@ -1,0 +1,25 @@
+# Canonical Architecture Decision Records (ADRs)
+
+This directory contains the **8 canonical active MADR Architecture Decision Records** governing the **CoMatrix North Star** end-to-end platform.
+
+## MADR Standard
+
+Every ADR declares:
+- **Status** (`Accepted` / `Superseded` / `Deprecated`)
+- **Date** (`YYYY-MM-DD`)
+- **Deciders**
+- **Enforcing CI Check** (exact script or pytest test)
+- **Context**, **Decision**, **Alternatives Considered**, **Consequences**, and **Verification**
+
+## Active ADR Index
+
+| ADR | Title | Status | Enforcing CI Check |
+| --- | --- | --- | --- |
+| [ADR-0001](ADR-0001-strict-six-layer-dag-and-zero-dep-contracts.md) | Strict 6-Layer Package DAG & Zero-Dependency `comatrix_contracts` | Accepted | `scripts/check_layer_boundaries.py` |
+| [ADR-0002](ADR-0002-deterministic-lockstep-coordination-engine.md) | Deterministic Lockstep GPU Fabric Coordination Engine | Accepted | `tests/test_coordination_engine.py` |
+| [ADR-0003](ADR-0003-sense-to-silicon-di-dt-thermal-power-co-pacing.md) | Sense-to-Silicon `di/dt` PDN Droop & Rack Thermal Co-Pacing | Accepted | `tests/test_physics_and_verification.py` |
+| [ADR-0004](ADR-0004-four-tier-verification-and-adversarial-critic.md) | Four-Tier Verification Pyramid & 7-Attack Adversarial Critic Gate | Accepted | `tests/test_physics_and_verification.py` |
+| [ADR-0005](ADR-0005-epistemic-airlock-and-two-room-nda-portal.md) | Fail-Closed `Measured` Airlock & Two-Room Public/NDA Customer Portal | Accepted | `tests/test_contracts_and_airlock.py` |
+| [ADR-0006](ADR-0006-hardware-offload-rtl-and-chip-factory-handoff.md) | Hardware Pacer RTL/C99 Emitters & Silicon Startup Factory Handoff | Accepted | `tests/test_silicon_emitters.py` |
+| [ADR-0007](ADR-0007-shadow-diff-hitl-and-tamper-evident-ledger.md) | Shadow-Diff Parity, HITL 409 Halt Guards & Hash-Chained Audit Ledger | Accepted | `tests/test_kernel_and_shadow_diff.py` |
+| [ADR-0008](ADR-0008-agentic-surfaces-cli-mcp-and-eval-receipts.md) | Agentic Surfaces: Unified CLI, JSON-RPC 2.0 MCP & 3-Channel `EvalReceipt` | Accepted | `tests/test_portal_and_mcp.py` |
