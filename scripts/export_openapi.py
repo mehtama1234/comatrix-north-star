@@ -10,7 +10,7 @@ OPENAPI_SPEC = {
     "openapi": "3.1.0",
     "info": {
         "title": "CoMatrix North Star — Two-Room Deterministic GPU Fabric OS API",
-        "version": "27.0.0",
+        "version": "27.1.0",
         "description": (
             "Public Room 1 simulation/physics/Pareto/chaos endpoints and Bearer-protected "
             "Room 2 NDA trace replay & signed .zip proof dossier endpoints."
@@ -26,6 +26,21 @@ OPENAPI_SPEC = {
         }
     },
     "paths": {
+        "/livez": {
+            "get": {
+                "summary": "Kubernetes/Render liveness probe (bypasses rate limiter)",
+                "responses": {"200": {"description": "Process alive"}},
+            }
+        },
+        "/readyz": {
+            "get": {
+                "summary": "Kubernetes/Render readiness probe verifying SQLite WAL writability & AuditLedger chain",
+                "responses": {
+                    "200": {"description": "Ready"},
+                    "503": {"description": "Degraded storage or audit chain"},
+                },
+            }
+        },
         "/health": {
             "get": {
                 "summary": "Liveness, AuditLedger chain integrity & HITL halt status",

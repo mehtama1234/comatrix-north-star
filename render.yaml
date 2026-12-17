@@ -3,10 +3,18 @@ services:
     name: comatrix-north-star
     runtime: docker
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /health
+    healthCheckPath: /readyz
     autoDeploy: true
     envVars:
+      - key: COMATRIX_ENV
+        value: production
+      - key: COMATRIX_DATA_DIR
+        value: /tmp/comatrix-data
       - key: COMATRIX_NDA_TOKEN
         generateValue: true
+      - key: COMATRIX_HMAC_SECRET
+        generateValue: true
+      - key: COMATRIX_RATE_LIMIT_RPM
+        value: "120"
       - key: PORT
         value: "8090"

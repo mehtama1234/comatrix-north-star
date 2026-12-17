@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: comatrix-north-star
+  labels:
+    app: comatrix-north-star
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: comatrix-north-star
+  template:
+    metadata:
+      labels:
+        app: comatrix-north-star
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+        - name: comatrix
+          image: ghcr.io/mehtama1234/comatrix-north-star:latest
+          ports:
+            - containerPort: 8090
+          env:
+            - name: COMATRIX_ENV
+              value: "production"
+            - name: COMATRIX_DATA_DIR
+              value: "/data"
+            - name: COMATRIX_NDA_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: comatrix-secrets
+                  key: nda-token
+            - name: COMATRIX_HMAC_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: comatrix-secrets
+                  key: hmac-secret
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          livenessProbe:
+            httpGet:
+              path: /livez
+              port: 8090
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8090
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: comatrix-data-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: comatrix-north-star
+spec:
+  selector:
+    app: comatrix-north-star
+  ports:
+    - port: 80
+      targetPort: 8090

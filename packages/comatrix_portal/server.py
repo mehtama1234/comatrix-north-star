@@ -1,13 +1,17 @@
-"""Two-Room Public/NDA HTTP Portal, Live Interactive Eval API & Signed .zip Dossier (Layer 5)."""
+"""Production-Hardened Two-Room Public/NDA HTTP Portal, Live Eval API & Signed .zip Dossier (Layer 5)."""
 
 from __future__ import annotations
 
+import hmac
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
 import json
-import os
 from pathlib import Path
+import signal
+import sys
+import time
 from typing import Any
+import uuid
 import zipfile
 
 from comatrix_contracts import (
@@ -17,13 +21,19 @@ from comatrix_contracts import (
     WorkloadPattern,
     sha256_canonical,
 )
-from comatrix_engine import parse_collective_trace, parse_kineto_chakra_trace, run_hierarchical_10k_sweep, run_scale_sweep
+from comatrix_engine import (
+    parse_collective_trace,
+    parse_kineto_chakra_trace,
+    run_hierarchical_10k_sweep,
+    run_scale_sweep,
+)
 from comatrix_kernel import (
-    AuditLedger,
-    ExperimentDAGStore,
+    DurableStateStore,
     HitlQueue,
+    PersistentAuditLedger,
     ProductionCutoverOrchestrator,
     ReleaseEvalGate,
+    RuntimeConfig,
     ShadowDiffEngine,
 )
 from comatrix_physics import (
@@ -43,6 +53,35 @@ from comatrix_silicon import (
 )
 
 _STATIC_DIR = Path(__file__).resolve().parent / "static"
+
+_SECURITY_HEADERS: dict[str, str] = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": (
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'"
+    ),
+}
+
+
+class _TokenBucketLimiter:
+    """In-process per-IP token-bucket rate limiter."""
+
+    def __init__(self, rpm: int) -> None:
+        self._capacity = max(1.0, float(rpm))
+        self._refill_per_sec = self._capacity / 60.0
+        self._buckets: dict[str, tuple[float, float]] = {}
+
+    def allow(self, client_ip: str) -> bool:
+        now = time.monotonic()
+        tokens, last = self._buckets.get(client_ip, (self._capacity, now))
+        tokens = min(self._capacity, tokens + (now - last) * self._refill_per_sec)
+        if tokens < 1.0:
+            self._buckets[client_ip] = (tokens, now)
+            return False
+        self._buckets[client_ip] = (tokens - 1.0, now)
+        return True
 
 
 def build_signed_dossier_zip(
@@ -86,17 +125,40 @@ def build_signed_dossier_zip(
 
 
 class TwoRoomPortalApp:
-    """Testable Two-Room Portal core (Public Room 1 + NDA Bearer Room 2 + Interactive Eval)."""
+    """Production-hardened Two-Room Portal core (SQLite WAL, CSP, rate limit, fail-closed prod config)."""
 
-    def __init__(self, nda_token: str | None = None) -> None:
-        self.nda_token = nda_token or os.environ.get("COMATRIX_NDA_TOKEN", "nda-demo-token")
-        self.ledger = AuditLedger()
+    def __init__(
+        self,
+        nda_token: str | None = None,
+        *,
+        data_dir: str | Path | None = None,
+        env: str | None = None,
+        hmac_secret: str | None = None,
+        max_body_bytes: int | None = None,
+        rate_limit_rpm: int | None = None,
+    ) -> None:
+        self.config = RuntimeConfig.from_env(
+            env=env,
+            data_dir=data_dir,
+            nda_token=nda_token,
+            hmac_secret=hmac_secret,
+            max_body_bytes=max_body_bytes,
+            rate_limit_rpm=rate_limit_rpm,
+        )
+        self.nda_token = self.config.nda_token
+        db_path = (self.config.data_dir / "comatrix_state.db") if self.config.data_dir else ":memory:"
+        self.state_store = DurableStateStore(db_path)
+        self.ledger = PersistentAuditLedger(self.state_store, hmac_secret=self.config.hmac_secret)
         self.hitl = HitlQueue(self.ledger)
-        self.cutover = ProductionCutoverOrchestrator(self.ledger, self.hitl)
+        self.cutover = ProductionCutoverOrchestrator(self.ledger, self.hitl, store=self.state_store)
         self.shadow = ShadowDiffEngine()
-        self.release_gate = ReleaseEvalGate()
+        self.release_gate = ReleaseEvalGate(hmac_secret=self.config.hmac_secret)
         self.pyramid = FourTierVerificationPyramid()
         self.grid_bess = GridBessCoOrchestrator()
+        self._limiter = _TokenBucketLimiter(self.config.rate_limit_rpm)
+
+    def close(self) -> None:
+        self.state_store.close()
 
     def build_genome(
         self,
@@ -141,7 +203,6 @@ class TwoRoomPortalApp:
             "pipeline.verified",
             {"genome_sha256": genome.genome_sha256(), "verdict": verdict.verdict},
         )
-        # Compact schedule sample for 2.5D visualization (first 96 packets)
         sched_preview = [p.to_dict() for p in ver["schedule"][:96]]
         return {
             "genome": genome.to_dict(),
@@ -157,82 +218,150 @@ class TwoRoomPortalApp:
             "_raw_verification": ver,
         }
 
+    def _finalize(
+        self,
+        status: int,
+        extra_headers: dict[str, str],
+        body: bytes,
+        request_id: str,
+    ) -> tuple[int, dict[str, str], bytes]:
+        headers = {**_SECURITY_HEADERS, "X-Request-ID": request_id, **extra_headers}
+        return status, headers, body
+
+    def _parse_json_body(self, body: bytes) -> dict[str, Any]:
+        if not body:
+            return {}
+        parsed = json.loads(body.decode("utf-8"))
+        if not isinstance(parsed, dict):
+            raise ValueError("JSON request body must be an object")
+        return parsed
+
     def handle_request(
         self,
         method: str,
         path: str,
         headers: dict[str, str] | None = None,
         body: bytes = b"",
+        client_ip: str = "127.0.0.1",
     ) -> tuple[int, dict[str, str], bytes]:
         hdrs = {k.lower(): v for k, v in (headers or {}).items()}
+        req_id = hdrs.get("x-request-id") or uuid.uuid4().hex[:16]
 
-        if method == "GET" and path == "/health":
+        # Body size guard (413)
+        if len(body) > self.config.max_body_bytes:
+            return self._finalize(
+                413,
+                {"Content-Type": "application/json"},
+                json.dumps({"error": "payload_too_large", "max_bytes": self.config.max_body_bytes}).encode("utf-8"),
+                req_id,
+            )
+
+        # Probes bypass rate limiter
+        if method == "GET" and path == "/livez":
+            return self._finalize(200, {"Content-Type": "application/json"}, b'{"status":"alive"}', req_id)
+
+        if method == "GET" and path in {"/health", "/readyz"}:
+            db_ok = self.state_store.ping_writable()
+            chain_ok = self.ledger.verify_chain()
+            ready = db_ok and chain_ok
             payload = {
-                "status": "ok",
-                "ledger_valid": self.ledger.verify_chain(),
+                "status": "ok" if ready else "degraded",
+                "db_writable": db_ok,
+                "ledger_valid": chain_ok,
                 "physical_execution_authorized": False,
                 "halted": self.hitl.is_halted,
+                "env": self.config.env,
             }
-            return 200, {"Content-Type": "application/json"}, json.dumps(payload).encode("utf-8")
+            return self._finalize(
+                200 if ready else 503,
+                {"Content-Type": "application/json"},
+                json.dumps(payload).encode("utf-8"),
+                req_id,
+            )
 
+        # Per-IP rate limit (429)
+        if not self._limiter.allow(client_ip):
+            return self._finalize(
+                429,
+                {"Content-Type": "application/json", "Retry-After": "60"},
+                json.dumps({"error": "rate_limit_exceeded"}).encode("utf-8"),
+                req_id,
+            )
+
+        try:
+            return self._route(method, path, hdrs, body, req_id)
+        except (json.JSONDecodeError, UnicodeDecodeError, ValueError, KeyError) as exc:
+            return self._finalize(
+                400,
+                {"Content-Type": "application/json"},
+                json.dumps({"error": "bad_request", "detail": str(exc)}).encode("utf-8"),
+                req_id,
+            )
+
+    def _route(
+        self,
+        method: str,
+        path: str,
+        hdrs: dict[str, str],
+        body: bytes,
+        req_id: str,
+    ) -> tuple[int, dict[str, str], bytes]:
         if method == "GET" and path == "/":
             html = (_STATIC_DIR / "index.html").read_text(encoding="utf-8")
-            return 200, {"Content-Type": "text/html; charset=utf-8"}, html.encode("utf-8")
+            return self._finalize(200, {"Content-Type": "text/html; charset=utf-8"}, html.encode("utf-8"), req_id)
 
         if method == "GET" and path == "/deck":
             html = (_STATIC_DIR / "deck.html").read_text(encoding="utf-8")
-            return 200, {"Content-Type": "text/html; charset=utf-8"}, html.encode("utf-8")
+            return self._finalize(200, {"Content-Type": "text/html; charset=utf-8"}, html.encode("utf-8"), req_id)
 
         if method == "GET" and path == "/static/editorial.css":
             css = (_STATIC_DIR / "editorial.css").read_text(encoding="utf-8")
-            return 200, {"Content-Type": "text/css; charset=utf-8"}, css.encode("utf-8")
+            return self._finalize(200, {"Content-Type": "text/css; charset=utf-8"}, css.encode("utf-8"), req_id)
 
         if method == "GET" and path == "/static/app.js":
             js = (_STATIC_DIR / "app.js").read_text(encoding="utf-8")
-            return 200, {"Content-Type": "application/javascript; charset=utf-8"}, js.encode("utf-8")
+            return self._finalize(200, {"Content-Type": "application/javascript; charset=utf-8"}, js.encode("utf-8"), req_id)
 
         if method == "GET" and path == "/api/simulate":
             res = self.run_pipeline(self.default_genome())
             res.pop("_raw_verification", None)
-            return 200, {"Content-Type": "application/json"}, json.dumps(res).encode("utf-8")
+            return self._finalize(200, {"Content-Type": "application/json"}, json.dumps(res).encode("utf-8"), req_id)
 
         if method == "GET" and path == "/api/pareto":
-            dag = ExperimentDAGStore(":memory:")
-            report = ParetoCoOptimizer(dag).optimize(workload=WorkloadPattern.ALLREDUCE_RING_TREE)
-            dag.close()
-            return 200, {"Content-Type": "application/json"}, json.dumps(report).encode("utf-8")
+            report = ParetoCoOptimizer().optimize(workload=WorkloadPattern.ALLREDUCE_RING_TREE)
+            return self._finalize(200, {"Content-Type": "application/json"}, json.dumps(report).encode("utf-8"), req_id)
 
         if method == "GET" and path == "/api/chaos":
             report = TierDChaosSuite().run_all(ledger=self.ledger)
-            return 200, {"Content-Type": "application/json"}, json.dumps(report).encode("utf-8")
+            return self._finalize(200, {"Content-Type": "application/json"}, json.dumps(report).encode("utf-8"), req_id)
 
         if method == "GET" and path == "/api/scale-sweep":
             report = run_scale_sweep(workload=WorkloadPattern.ALLREDUCE_RING_TREE)
-            return 200, {"Content-Type": "application/json"}, json.dumps(report).encode("utf-8")
+            return self._finalize(200, {"Content-Type": "application/json"}, json.dumps(report).encode("utf-8"), req_id)
 
         if method == "GET" and path == "/api/scale-10k":
             report = run_hierarchical_10k_sweep(workload=WorkloadPattern.ALLREDUCE_RING_TREE)
-            return 200, {"Content-Type": "application/json"}, json.dumps(report).encode("utf-8")
+            return self._finalize(200, {"Content-Type": "application/json"}, json.dumps(report).encode("utf-8"), req_id)
 
         if method == "GET" and path == "/api/silicon-floorplan":
             fp = build_silicon_floorplan(self.default_genome())
-            return 200, {"Content-Type": "application/json"}, json.dumps(fp).encode("utf-8")
+            return self._finalize(200, {"Content-Type": "application/json"}, json.dumps(fp).encode("utf-8"), req_id)
 
         if method == "GET" and path == "/api/spice-waveform":
             wf = simulate_pdn_transient_waveform(self.default_genome())
-            return 200, {"Content-Type": "application/json"}, json.dumps(wf).encode("utf-8")
+            return self._finalize(200, {"Content-Type": "application/json"}, json.dumps(wf).encode("utf-8"), req_id)
 
         if method == "GET" and path == "/api/grid-bess":
             gb = self.grid_bess.evaluate(self.default_genome())
-            return 200, {"Content-Type": "application/json"}, json.dumps(gb).encode("utf-8")
+            return self._finalize(200, {"Content-Type": "application/json"}, json.dumps(gb).encode("utf-8"), req_id)
 
         if method == "GET" and path == "/api/horizons-d-to-m":
             rep = ComatrixBenchConformanceSuite().run_all_horizons(self.default_genome())
-            return 200, {"Content-Type": "application/json"}, json.dumps(rep).encode("utf-8")
+            return self._finalize(200, {"Content-Type": "application/json"}, json.dumps(rep).encode("utf-8"), req_id)
 
         if method == "GET" and path == "/api/horizons-n-to-z":
             rep = PlanetaryDeterministicComputeOS().run_n_to_z(self.default_genome())
-            return 200, {"Content-Type": "application/json"}, json.dumps(rep).encode("utf-8")
+            return self._finalize(200, {"Content-Type": "application/json"}, json.dumps(rep).encode("utf-8"), req_id)
 
         if method == "GET" and path == "/api/stream":
             res = self.run_pipeline(self.default_genome())
@@ -247,7 +376,9 @@ class TwoRoomPortalApp:
                 "eligible_for_measured": False,
             }
             sse = f"event: telemetry\ndata: {json.dumps(event_payload)}\n\n"
-            return 200, {"Content-Type": "text/event-stream", "Cache-Control": "no-cache"}, sse.encode("utf-8")
+            return self._finalize(
+                200, {"Content-Type": "text/event-stream", "Cache-Control": "no-cache"}, sse.encode("utf-8"), req_id
+            )
 
         if method == "GET" and path == "/api/workloads":
             rows = []
@@ -269,10 +400,11 @@ class TwoRoomPortalApp:
                         "critic_passed": res["critic"]["critic_passed"],
                     }
                 )
-            return (
+            return self._finalize(
                 200,
                 {"Content-Type": "application/json"},
                 json.dumps({"workloads": rows, "evidence_label": "Simulated", "eligible_for_measured": False}).encode("utf-8"),
+                req_id,
             )
 
         if method == "GET" and path == "/metrics":
@@ -303,10 +435,12 @@ class TwoRoomPortalApp:
                 "comatrix_physical_execution_authorized 0",
                 "",
             ]
-            return 200, {"Content-Type": "text/plain; version=0.0.4; charset=utf-8"}, "\n".join(lines).encode("utf-8")
+            return self._finalize(
+                200, {"Content-Type": "text/plain; version=0.0.4; charset=utf-8"}, "\n".join(lines).encode("utf-8"), req_id
+            )
 
         if method == "POST" and path == "/api/interactive-eval":
-            req = json.loads(body.decode("utf-8") or "{}")
+            req = self._parse_json_body(body)
             genome = self.build_genome(
                 workload=req.get("workload", "allreduce_ring_tree"),
                 racks=int(req.get("racks", 8)),
@@ -317,38 +451,35 @@ class TwoRoomPortalApp:
             )
             res = self.run_pipeline(genome)
             res.pop("_raw_verification", None)
-            return 200, {"Content-Type": "application/json"}, json.dumps(res).encode("utf-8")
+            return self._finalize(200, {"Content-Type": "application/json"}, json.dumps(res).encode("utf-8"), req_id)
 
         if path.startswith("/api/nda/"):
             auth = hdrs.get("authorization", "")
-            if auth != f"Bearer {self.nda_token}":
-                return (
+            expected_auth = f"Bearer {self.nda_token}"
+            if not hmac.compare_digest(auth, expected_auth):
+                return self._finalize(
                     401,
-                    {
-                        "Content-Type": "application/json",
-                        "X-Robots-Tag": "noindex, nofollow",
-                    },
+                    {"Content-Type": "application/json", "X-Robots-Tag": "noindex, nofollow"},
                     json.dumps({"error": "NDA Bearer token required"}).encode("utf-8"),
+                    req_id,
                 )
 
             if method == "POST" and path == "/api/nda/replay":
-                req = json.loads(body.decode("utf-8") or "{}")
+                req = self._parse_json_body(body)
                 wl = req.get("workload", "moe_all_to_all")
                 racks = int(req.get("racks", 8))
                 genome = self.default_genome(workload=wl, racks=racks)
                 res = self.run_pipeline(genome)
                 res.pop("_raw_verification", None)
-                return (
+                return self._finalize(
                     200,
-                    {
-                        "Content-Type": "application/json",
-                        "X-Robots-Tag": "noindex, nofollow",
-                    },
+                    {"Content-Type": "application/json", "X-Robots-Tag": "noindex, nofollow"},
                     json.dumps(res).encode("utf-8"),
+                    req_id,
                 )
 
             if method == "POST" and path == "/api/nda/trace-replay":
-                trace_req = json.loads(body.decode("utf-8") or "{}")
+                trace_req = self._parse_json_body(body)
                 if "traceEvents" in trace_req or "nodes" in trace_req:
                     ingested = parse_kineto_chakra_trace(trace_req)
                 else:
@@ -357,17 +488,15 @@ class TwoRoomPortalApp:
                 res.pop("_raw_verification", None)
                 res["trace_sha256"] = ingested["trace_sha256"]
                 res["effective_bottleneck_gbps"] = ingested["effective_bottleneck_gbps"]
-                return (
+                return self._finalize(
                     200,
-                    {
-                        "Content-Type": "application/json",
-                        "X-Robots-Tag": "noindex, nofollow",
-                    },
+                    {"Content-Type": "application/json", "X-Robots-Tag": "noindex, nofollow"},
                     json.dumps(res).encode("utf-8"),
+                    req_id,
                 )
 
             if method == "POST" and path == "/api/nda/cutover-quorum":
-                req = json.loads(body.decode("utf-8") or "{}")
+                req = self._parse_json_body(body)
                 pod_id = str(req.get("pod_id", "pod-frontier-01"))
                 genome = self.default_genome()
                 self.cutover.register_pod(pod_id, genome.genome_sha256())
@@ -383,17 +512,19 @@ class TwoRoomPortalApp:
                             pdn_droop_pct=float(req.get("pdn_droop_pct", 1.28)),
                         )
                     except (PermissionError, ValueError) as exc:
-                        return (
+                        return self._finalize(
                             409,
                             {"Content-Type": "application/json", "X-Robots-Tag": "noindex, nofollow"},
                             json.dumps({"error": str(exc), "status": self.cutover.get_status(pod_id)}).encode("utf-8"),
+                            req_id,
                         )
                 else:
                     status = self.cutover.get_status(pod_id)
-                return (
+                return self._finalize(
                     200,
                     {"Content-Type": "application/json", "X-Robots-Tag": "noindex, nofollow"},
                     json.dumps(status).encode("utf-8"),
+                    req_id,
                 )
 
             if method == "GET" and path == "/api/nda/dossier.zip":
@@ -406,7 +537,7 @@ class TwoRoomPortalApp:
                     verdict=res["verdict"],
                     ledger_export=self.ledger.export_signed(),
                 )
-                return (
+                return self._finalize(
                     200,
                     {
                         "Content-Type": "application/zip",
@@ -414,25 +545,54 @@ class TwoRoomPortalApp:
                         "X-Robots-Tag": "noindex, nofollow",
                     },
                     zbytes,
+                    req_id,
                 )
 
-        return 404, {"Content-Type": "application/json"}, json.dumps({"error": "not_found"}).encode("utf-8")
+        return self._finalize(
+            404, {"Content-Type": "application/json"}, json.dumps({"error": "not_found"}).encode("utf-8"), req_id
+        )
 
 
-def run_portal_server(host: str = "127.0.0.1", port: int = 8090) -> None:
-    app = TwoRoomPortalApp()
+def create_http_server(
+    app: TwoRoomPortalApp,
+    host: str = "127.0.0.1",
+    port: int = 8090,
+    *,
+    structured_logs: bool = True,
+) -> ThreadingHTTPServer:
+    """Create a production-hardened ThreadingHTTPServer bound to an app instance."""
 
     class Handler(BaseHTTPRequestHandler):
+        def log_message(self, format: str, *args: object) -> None:
+            pass
+
         def _dispatch(self, method: str) -> None:
+            t0 = time.monotonic()
             length = int(self.headers.get("Content-Length", "0"))
-            body = self.rfile.read(length) if length > 0 else b""
-            status, hdrs, data = app.handle_request(method, self.path, dict(self.headers), body)
+            if length > app.config.max_body_bytes:
+                body = b"x" * (app.config.max_body_bytes + 1)
+            else:
+                body = self.rfile.read(length) if length > 0 else b""
+            client_ip = self.client_address[0] if self.client_address else "127.0.0.1"
+            status, hdrs, data = app.handle_request(method, self.path, dict(self.headers), body, client_ip=client_ip)
             self.send_response(status)
             for k, v in hdrs.items():
                 self.send_header(k, v)
             self.send_header("Content-Length", str(len(data)))
             self.end_headers()
             self.wfile.write(data)
+            if structured_logs:
+                elapsed_ms = round((time.monotonic() - t0) * 1000.0, 2)
+                log_line = {
+                    "event": "http_request",
+                    "method": method,
+                    "path": self.path,
+                    "status": status,
+                    "latency_ms": elapsed_ms,
+                    "request_id": hdrs.get("X-Request-ID", ""),
+                }
+                sys.stdout.write(json.dumps(log_line) + "\n")
+                sys.stdout.flush()
 
         def do_GET(self) -> None:
             self._dispatch("GET")
@@ -440,11 +600,30 @@ def run_portal_server(host: str = "127.0.0.1", port: int = 8090) -> None:
         def do_POST(self) -> None:
             self._dispatch("POST")
 
-    server = ThreadingHTTPServer((host, port), Handler)
-    print(f"CoMatrix North Star Two-Room Portal listening on http://{host}:{port}")
+    return ThreadingHTTPServer((host, port), Handler)
+
+
+def run_portal_server(host: str = "127.0.0.1", port: int = 8090) -> None:
+    app = TwoRoomPortalApp()
+    server = create_http_server(app, host=host, port=port, structured_logs=True)
+
+    def _graceful_shutdown(signum: int, _frame: Any) -> None:
+        sys.stdout.write(json.dumps({"event": "shutdown_signal", "signal": signum}) + "\n")
+        sys.stdout.flush()
+        server.shutdown()
+
+    for sig in (signal.SIGINT, getattr(signal, "SIGTERM", signal.SIGINT)):
+        try:
+            signal.signal(sig, _graceful_shutdown)
+        except ValueError:
+            pass
+
+    sys.stdout.write(
+        json.dumps({"event": "server_started", "host": host, "port": port, "config": app.config.to_safe_dict()}) + "\n"
+    )
+    sys.stdout.flush()
     try:
         server.serve_forever()
-    except KeyboardInterrupt:
-        pass
     finally:
         server.server_close()
+        app.close()

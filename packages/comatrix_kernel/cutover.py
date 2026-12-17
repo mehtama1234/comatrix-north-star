@@ -21,12 +21,19 @@ STAGE_SEQUENCE = ("SHADOW_ONLY", "CANARY_10PCT", "CANARY_50PCT", "ACTIVE_PACED")
 class ProductionCutoverOrchestrator:
     """Enforces 4-specialist quorum, canary progression & instant rollback on PTP/PDN anomalies."""
 
-    def __init__(self, ledger: AuditLedger, hitl: HitlQueue) -> None:
+    def __init__(self, ledger: AuditLedger, hitl: HitlQueue, store: Any | None = None) -> None:
         self._ledger = ledger
         self._hitl = hitl
-        self._pods: dict[str, dict[str, Any]] = {}
+        self._store = store
+        self._pods: dict[str, dict[str, Any]] = self._store.load_pods() if self._store else {}
+
+    def _persist(self, pod_id: str) -> None:
+        if self._store is not None:
+            self._store.save_pod(pod_id, self._pods[pod_id])
 
     def register_pod(self, pod_id: str, genome_sha256: str) -> dict[str, Any]:
+        if pod_id in self._pods:
+            return dict(self._pods[pod_id])
         pod = {
             "pod_id": pod_id,
             "genome_sha256": genome_sha256,
@@ -35,6 +42,7 @@ class ProductionCutoverOrchestrator:
             "rollback_reason": None,
         }
         self._pods[pod_id] = pod
+        self._persist(pod_id)
         self._ledger.append("cutover", "pod.registered", {"pod_id": pod_id, "genome_sha256": genome_sha256})
         return dict(pod)
 
@@ -43,6 +51,7 @@ class ProductionCutoverOrchestrator:
             raise ValueError(f"Unknown specialist discipline: {discipline}")
         pod = self._pods[pod_id]
         pod["stamps"][discipline] = signer
+        self._persist(pod_id)
         self._ledger.append("cutover", "specialist.stamped", {"pod_id": pod_id, "discipline": discipline, "signer": signer})
         return self.get_status(pod_id)
 
@@ -64,6 +73,7 @@ class ProductionCutoverOrchestrator:
             reason = f"telemetry_breach(ptp={ptp_offset_ns}ns, droop={pdn_droop_pct}%)"
             pod["stage"] = "SHADOW_ONLY"
             pod["rollback_reason"] = reason
+            self._persist(pod_id)
             self._hitl.trigger_halt("cutover.watchdog", reason)
             self._ledger.append("cutover", "pod.auto_rollback", {"pod_id": pod_id, "reason": reason})
             return self.get_status(pod_id)
@@ -79,6 +89,7 @@ class ProductionCutoverOrchestrator:
         if idx + 1 < len(STAGE_SEQUENCE):
             pod["stage"] = STAGE_SEQUENCE[idx + 1]
             pod["rollback_reason"] = None
+            self._persist(pod_id)
             self._ledger.append("cutover", "pod.stage_advanced", {"pod_id": pod_id, "stage": pod["stage"]})
         return self.get_status(pod_id)
 

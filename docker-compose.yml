@@ -1,0 +1,26 @@
+services:
+  comatrix:
+    build: .
+    image: comatrix-north-star:prod
+    ports:
+      - "8090:8090"
+    environment:
+      COMATRIX_ENV: production
+      COMATRIX_DATA_DIR: /data
+      COMATRIX_NDA_TOKEN: ${COMATRIX_NDA_TOKEN:?Set strong COMATRIX_NDA_TOKEN (>=16 chars)}
+      COMATRIX_HMAC_SECRET: ${COMATRIX_HMAC_SECRET:?Set strong COMATRIX_HMAC_SECRET (>=16 chars)}
+      COMATRIX_RATE_LIMIT_RPM: "120"
+    volumes:
+      - comatrix_data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/readyz', timeout=2)"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  comatrix_data:
