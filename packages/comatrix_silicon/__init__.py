@@ -11,6 +11,7 @@ from .emitters import (
     verify_hardware_bit_exact_parity,
 )
 from .hil_bridge import ingest_hil_capture
+from .horizons_evolution import ComatrixBenchConformanceSuite, RecursiveSiliconEvolver
 from .supernic_tapeout import (
     build_csr_map,
     build_silicon_floorplan,
@@ -21,6 +22,8 @@ from .supernic_tapeout import (
 )
 
 __all__ = [
+    "ComatrixBenchConformanceSuite",
+    "RecursiveSiliconEvolver",
     "build_csr_map",
     "build_silicon_floorplan",
     "emit_c99_nic_pacer",

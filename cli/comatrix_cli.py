@@ -27,6 +27,7 @@ from comatrix_physics import (  # noqa: E402
 )
 from comatrix_portal import run_portal_server  # noqa: E402
 from comatrix_silicon import (  # noqa: E402
+    ComatrixBenchConformanceSuite,
     emit_hardware_bundle,
     emit_supernic_tapeout_pack,
     export_executive_data_room,
@@ -136,6 +137,18 @@ def cmd_data_room(out_zip: str) -> int:
     return 0
 
 
+def cmd_horizons_d_to_m() -> int:
+    genome = FabricCoordinationGenome(
+        genome_id="comatrix-planetary-v14",
+        workload=WorkloadPattern.ALLREDUCE_RING_TREE,
+        topology=ClusterTopologySpec(racks=8, gpus_per_rack=8),
+        physics=PhysicsEnvelopeSpec(),
+    )
+    rep = ComatrixBenchConformanceSuite().run_all_horizons(genome)
+    print(json.dumps(rep, indent=2))
+    return 0 if rep["all_horizons_passed"] else 1
+
+
 def cmd_optimize(workload: str) -> int:
     dag = ExperimentDAGStore(":memory:")
     report = ParetoCoOptimizer(dag).optimize(workload=WorkloadPattern(workload))
@@ -189,6 +202,7 @@ def main(argv: list[str] | None = None) -> int:
     tp.add_argument("--out", default="exports/tapeout_pack")
     dr = sub.add_parser("data-room", help="Export HMAC-signed offline Executive & Foundry Data Room (.zip)")
     dr.add_argument("--out", default="exports/comatrix_v4_data_room.zip")
+    sub.add_parser("horizons-d-to-m", help="Run full Horizons D->M (v5.0->v14.0) ComatrixBench conformance suite")
     opt = sub.add_parser("optimize", help="Run autonomous MAP-Elites Pareto co-optimizer")
     opt.add_argument("--workload", default="allreduce_ring_tree")
     sub.add_parser("chaos", help="Run Tier-D 4-fault chaos & 800V DC 600kW surge suite")
@@ -213,6 +227,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_tapeout_pack(args.out)
     if args.cmd == "data-room":
         return cmd_data_room(args.out)
+    if args.cmd == "horizons-d-to-m":
+        return cmd_horizons_d_to_m()
     if args.cmd == "optimize":
         return cmd_optimize(args.workload)
     if args.cmd == "chaos":

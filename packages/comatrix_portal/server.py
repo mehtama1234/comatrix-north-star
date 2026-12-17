@@ -34,6 +34,7 @@ from comatrix_physics import (
     simulate_pdn_transient_waveform,
 )
 from comatrix_silicon import (
+    ComatrixBenchConformanceSuite,
     build_silicon_floorplan,
     emit_c99_nic_pacer,
     emit_silicon_venture_genome,
@@ -223,6 +224,10 @@ class TwoRoomPortalApp:
         if method == "GET" and path == "/api/grid-bess":
             gb = self.grid_bess.evaluate(self.default_genome())
             return 200, {"Content-Type": "application/json"}, json.dumps(gb).encode("utf-8")
+
+        if method == "GET" and path == "/api/horizons-d-to-m":
+            rep = ComatrixBenchConformanceSuite().run_all_horizons(self.default_genome())
+            return 200, {"Content-Type": "application/json"}, json.dumps(rep).encode("utf-8")
 
         if method == "GET" and path == "/api/stream":
             res = self.run_pipeline(self.default_genome())

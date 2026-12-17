@@ -30,3 +30,13 @@ Every ADR declares:
 | [ADR-0013](ADR-0013-supernic-axistream-openlane2-ihp-sg13g2.md) | 400G/800G AXI-Stream SuperNIC Top, CSR Map & OpenLane 2 IHP SG13G2 Flow | Accepted | `tests/test_horizon_b_v3.py` |
 | [ADR-0014](ADR-0014-coupled-spice-pdn-transient-and-linux-hil-collector.md) | Coupled 48V/800V SPICE PDN Transient Solver & Linux HIL Collector | Accepted | `tests/test_horizon_b_v3.py` |
 | [ADR-0015](ADR-0015-horizon-c-production-cutover-grid-bess-and-dataroom.md) | Horizon C (`v4.0.0`): 4-Specialist Canary Cutover, 800V Grid/BESS & Executive Data Room | Accepted | `tests/test_horizon_c_v4.py` |
+| [ADR-0016](ADR-0016-horizon-d-metro-optical-rdma.md) | Horizon D (`v5.0`): Metro & Wide-Area Deterministic Optical RDMA | Accepted | `tests/test_horizons_d_to_m.py` |
+| [ADR-0017](ADR-0017-horizon-e-constrained-safe-rl-scheduler.md) | Horizon E (`v6.0`): Constrained Safe Continual-RL Fabric Scheduler | Accepted | `tests/test_horizons_d_to_m.py` |
+| [ADR-0018](ADR-0018-horizon-f-cpo-ocs-coscheduling.md) | Horizon F (`v7.0`): Co-Packaged Optics (CPO) & OCS Co-Scheduling | Accepted | `tests/test_horizons_d_to_m.py` |
+| [ADR-0019](ADR-0019-horizon-g-cxl-pooled-kv-fabric.md) | Horizon G (`v8.0`): CXL 3.1 / Ultra-Ethernet Pooled-Memory KV-Cache Fabric | Accepted | `tests/test_horizons_d_to_m.py` |
+| [ADR-0020](ADR-0020-horizon-h-3dic-thermal-reliability.md) | Horizon H (`v9.0`): 3D-IC Thermal & Reliability-Aware Traffic Shaping | Accepted | `tests/test_horizons_d_to_m.py` |
+| [ADR-0021](ADR-0021-horizon-i-sovereign-isolation.md) | Horizon I (`v10.0`): Sovereign Multi-Tenant & Timing-Side-Channel-Free Fabric | Accepted | `tests/test_horizons_d_to_m.py` |
+| [ADR-0022](ADR-0022-horizon-j-gw-utility-codispatch.md) | Horizon J (`v11.0`): GW-Scale Utility Electron-FLOP Co-Dispatch | Accepted | `tests/test_horizons_d_to_m.py` |
+| [ADR-0023](ADR-0023-horizon-k-recursive-silicon-evolution.md) | Horizon K (`v12.0`): Self-Driving Fab-to-Rack Recursive Silicon Evolution | Accepted | `tests/test_horizons_d_to_m.py` |
+| [ADR-0024](ADR-0024-horizon-l-gpu-spv-financialization.md) | Horizon L (`v13.0`): SLA-Backed GPU-SPV Financialization & Compute Derivatives | Accepted | `tests/test_horizons_d_to_m.py` |
+| [ADR-0025](ADR-0025-horizon-m-comatrixbench-open-standard.md) | Horizon M (`v14.0`): Open Deterministic Compute Standard (`ComatrixBench`) | Accepted | `tests/test_horizons_d_to_m.py` |
