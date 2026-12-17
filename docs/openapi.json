@@ -1,0 +1,133 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CoMatrix North Star \u2014 Two-Room Deterministic GPU Fabric OS API",
+    "version": "0.3.0",
+    "description": "Public Room 1 simulation/physics/Pareto/chaos endpoints and Bearer-protected Room 2 NDA trace replay & signed .zip proof dossier endpoints."
+  },
+  "components": {
+    "securitySchemes": {
+      "ndaBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Room 2 NDA enclave Bearer token."
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Liveness, AuditLedger chain integrity & HITL halt status",
+        "responses": {
+          "200": {
+            "description": "Healthy status payload"
+          }
+        }
+      }
+    },
+    "/api/simulate": {
+      "get": {
+        "summary": "Run default 64-GPU AllReduce baseline vs CoMatrix simulation (Room 1)",
+        "responses": {
+          "200": {
+            "description": "Simulated coordination & physics receipt"
+          }
+        }
+      }
+    },
+    "/api/interactive-eval": {
+      "post": {
+        "summary": "Live backend 4-Tier Verification Pyramid & 7-Attack Critic evaluation",
+        "responses": {
+          "200": {
+            "description": "Live verification result with conflict flags"
+          }
+        }
+      }
+    },
+    "/api/pareto": {
+      "get": {
+        "summary": "Run autonomous MAP-Elites Pareto Co-Optimizer (Throughput x di/dt Droop)",
+        "responses": {
+          "200": {
+            "description": "Pareto frontier and rejected candidates"
+          }
+        }
+      }
+    },
+    "/api/chaos": {
+      "get": {
+        "summary": "Run Tier-D 4-fault chaos & 800V DC 600 kW rack surge suite",
+        "responses": {
+          "200": {
+            "description": "Resilience and fail-closed 409 halt report"
+          }
+        }
+      }
+    },
+    "/api/scale-sweep": {
+      "get": {
+        "summary": "Run 64-to-1,024 GPU scale-out benchmark sweep",
+        "responses": {
+          "200": {
+            "description": "Barrier time and queue depth scaling curve"
+          }
+        }
+      }
+    },
+    "/api/nda/replay": {
+      "post": {
+        "summary": "Room 2 NDA cluster topology replay (noindex, nofollow)",
+        "security": [
+          {
+            "ndaBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Authenticated NDA replay result"
+          },
+          "401": {
+            "description": "Missing or invalid NDA Bearer token"
+          }
+        }
+      }
+    },
+    "/api/nda/trace-replay": {
+      "post": {
+        "summary": "Room 2 NDA heterogeneous PyTorch/NCCL/NIXL collective trace replay",
+        "security": [
+          {
+            "ndaBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Trace-hashed replay result"
+          },
+          "401": {
+            "description": "Missing or invalid NDA Bearer token"
+          }
+        }
+      }
+    },
+    "/api/nda/dossier.zip": {
+      "get": {
+        "summary": "Download SHA-256-indexed Room 2 NDA proof dossier (.zip)",
+        "security": [
+          {
+            "ndaBearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "application/zip proof dossier"
+          },
+          "401": {
+            "description": "Missing or invalid NDA Bearer token"
+          }
+        }
+      }
+    }
+  }
+}

@@ -17,7 +17,7 @@ from comatrix_contracts import (
     WorkloadPattern,
     sha256_canonical,
 )
-from comatrix_engine import parse_collective_trace
+from comatrix_engine import parse_collective_trace, run_scale_sweep
 from comatrix_kernel import AuditLedger, ExperimentDAGStore, HitlQueue, ReleaseEvalGate, ShadowDiffEngine
 from comatrix_physics import FourTierVerificationPyramid, ParetoCoOptimizer, TierDChaosSuite
 from comatrix_silicon import emit_c99_nic_pacer, emit_silicon_venture_genome, emit_systemverilog_pacer
@@ -182,6 +182,10 @@ class TwoRoomPortalApp:
 
         if method == "GET" and path == "/api/chaos":
             report = TierDChaosSuite().run_all(ledger=self.ledger)
+            return 200, {"Content-Type": "application/json"}, json.dumps(report).encode("utf-8")
+
+        if method == "GET" and path == "/api/scale-sweep":
+            report = run_scale_sweep(workload=WorkloadPattern.ALLREDUCE_RING_TREE)
             return 200, {"Content-Type": "application/json"}, json.dumps(report).encode("utf-8")
 
         if method == "POST" and path == "/api/interactive-eval":

@@ -16,7 +16,7 @@ from comatrix_contracts import (  # noqa: E402
     PhysicsEnvelopeSpec,
     WorkloadPattern,
 )
-from comatrix_engine import load_collective_trace  # noqa: E402
+from comatrix_engine import load_collective_trace, run_scale_sweep  # noqa: E402
 from comatrix_kernel import AuditLedger, ExperimentDAGStore, ReleaseEvalGate, ShadowDiffEngine  # noqa: E402
 from comatrix_mcp import CoMatrixMCPServer  # noqa: E402
 from comatrix_physics import FourTierVerificationPyramid, ParetoCoOptimizer, TierDChaosSuite  # noqa: E402
@@ -114,6 +114,12 @@ def cmd_chaos() -> int:
     return 0 if report["all_resilient"] else 1
 
 
+def cmd_scale(workload: str) -> int:
+    report = run_scale_sweep(workload=WorkloadPattern(workload))
+    print(json.dumps(report, indent=2))
+    return 0
+
+
 def cmd_trace(trace_path: str) -> int:
     res = load_collective_trace(trace_path)
     print(
@@ -145,6 +151,8 @@ def main(argv: list[str] | None = None) -> int:
     opt = sub.add_parser("optimize", help="Run autonomous MAP-Elites Pareto co-optimizer")
     opt.add_argument("--workload", default="allreduce_ring_tree")
     sub.add_parser("chaos", help="Run Tier-D 4-fault chaos & 800V DC 600kW surge suite")
+    sc = sub.add_parser("scale", help="Run 64-to-1,024 GPU scale-out benchmark sweep")
+    sc.add_argument("--workload", default="allreduce_ring_tree")
     tr = sub.add_parser("trace", help="Ingest and replay a PyTorch/NCCL/NIXL JSON collective trace")
     tr.add_argument("path")
     hil = sub.add_parser("hil-ingest", help="Run fail-closed 6-mark HIL Measured airlock on a capture JSON")
@@ -164,6 +172,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_optimize(args.workload)
     if args.cmd == "chaos":
         return cmd_chaos()
+    if args.cmd == "scale":
+        return cmd_scale(args.workload)
     if args.cmd == "trace":
         return cmd_trace(args.path)
     if args.cmd == "hil-ingest":

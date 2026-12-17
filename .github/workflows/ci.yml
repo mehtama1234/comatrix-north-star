@@ -17,7 +17,9 @@ jobs:
         run: pip install pytest
       - name: Check strict 6-layer AST package boundaries (ADR-0001)
         run: python scripts/check_layer_boundaries.py
-      - name: Run full test suite (ADRs 0001-0008)
+      - name: Check OpenAPI 3.1.0 contract freshness (ADR-0010)
+        run: python scripts/export_openapi.py --check
+      - name: Run full test suite (ADRs 0001-0010)
         run: python -m pytest tests -v
       - name: Run end-to-end 3-workload demo
         run: python cli/comatrix_cli.py demo

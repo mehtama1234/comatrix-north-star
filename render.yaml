@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: comatrix-north-star
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: COMATRIX_NDA_TOKEN
+        generateValue: true
+      - key: PORT
+        value: "8090"

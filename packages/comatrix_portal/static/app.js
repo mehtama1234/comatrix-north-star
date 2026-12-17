@@ -37,6 +37,7 @@
     data: null,
     pareto: null,
     chaos: null,
+    scaleSweep: null,
     layerHitBoxes: [],
     stamps: { fabric: false, power: false, silicon: false, ops: false }
   };
@@ -583,6 +584,69 @@
     drawQueueChart();
     drawDroopChart();
     drawParetoChart();
+    drawScaleChart();
+  }
+
+  function drawScaleChart() {
+    var c = document.getElementById('canvas-scale-chart');
+    if (!c || !state.scaleSweep) return;
+    var s = setupCanvas(c), ctx = s.ctx, w = s.w, h = s.h, p = pal();
+    ctx.fillStyle = p.card; ctx.fillRect(0, 0, w, h);
+
+    var pts = state.scaleSweep.points || [];
+    if (!pts.length) return;
+    var padL = 62, padR = 46, padT = 26, padB = 34;
+    var cw = w - padL - padR, ch = h - padT - padB;
+    var maxB = Math.max.apply(null, pts.map(function (pt) { return pt.baseline_barrier_us; })) * 1.15;
+
+    ctx.strokeStyle = p.grid; ctx.lineWidth = 1;
+    [0.25, 0.5, 0.75, 1.0].forEach(function (f) {
+      var gy = h - padB - f * ch;
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(w - padR, gy); ctx.stroke();
+    });
+    ctx.strokeStyle = p.rule; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, h - padB); ctx.lineTo(w - padR, h - padB); ctx.stroke();
+
+    function xAt(idx) { return padL + (pts.length > 1 ? (idx / (pts.length - 1)) * cw : cw * 0.5); }
+    function yAt(v) { return h - padB - (v / maxB) * ch; }
+
+    // Baseline dashed ink line
+    ctx.strokeStyle = p.ink; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    pts.forEach(function (pt, idx) {
+      var x = xAt(idx), y = yAt(pt.baseline_barrier_us);
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke(); ctx.setLineDash([]);
+
+    // CoMatrix solid rust line
+    ctx.strokeStyle = p.rust; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    pts.forEach(function (pt, idx) {
+      var x = xAt(idx), y = yAt(pt.comatrix_barrier_us);
+      if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    // Points + labels
+    pts.forEach(function (pt, idx) {
+      var x = xAt(idx);
+      var yb = yAt(pt.baseline_barrier_us), yc = yAt(pt.comatrix_barrier_us);
+      ctx.fillStyle = p.ink; ctx.beginPath(); ctx.arc(x, yb, 3.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = p.rust; ctx.beginPath(); ctx.arc(x, yc, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = p.muted; ctx.font = '600 11px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(pt.num_gpus + ' GPUs', x, h - 10);
+      if (idx === pts.length - 1) {
+        ctx.fillStyle = p.ink; ctx.textAlign = 'right';
+        ctx.fillText('ECMP: ' + pt.baseline_barrier_us.toFixed(0) + ' us', x - 8, yb - 8);
+        ctx.fillStyle = p.rust;
+        ctx.fillText('CoMatrix: ' + pt.comatrix_barrier_us.toFixed(0) + ' us', x - 8, yc - 10);
+      }
+    });
+    ctx.textAlign = 'left';
+    ctx.fillStyle = p.muted; ctx.font = '10.5px monospace';
+    ctx.fillText(Math.round(maxB) + ' us', 6, padT + 6);
+    ctx.fillText('0 us', 22, h - padB);
   }
 
   function drawParetoChart() {
@@ -674,6 +738,10 @@
         list.appendChild(row);
       });
     });
+    fetch('/api/scale-sweep').then(function (r) { return r.json(); }).then(function (rep) {
+      state.scaleSweep = rep;
+      drawScaleChart();
+    });
   }
 
   function runInteractiveEval(overrides) {
@@ -706,7 +774,7 @@
       btn.classList.toggle('active', parseInt(btn.getAttribute('data-step'), 10) === n);
     });
     document.getElementById('step-indicator').textContent = STEP_TITLES[n] || '';
-    drawWipeCanvas(); drawExplodeCanvas(); drawQueueChart(); drawDroopChart(); drawParetoChart();
+    drawWipeCanvas(); drawExplodeCanvas(); drawQueueChart(); drawDroopChart(); drawParetoChart(); drawScaleChart();
   }
 
   function selectLayer(idx) {
@@ -826,7 +894,7 @@
     if (['1', '2', '3', '4'].indexOf(e.key) >= 0) setStep(parseInt(e.key, 10));
   });
 
-  window.addEventListener('resize', function () { drawWipeCanvas(); drawExplodeCanvas(); drawQueueChart(); drawDroopChart(); drawParetoChart(); });
+  window.addEventListener('resize', function () { drawWipeCanvas(); drawExplodeCanvas(); drawQueueChart(); drawDroopChart(); drawParetoChart(); drawScaleChart(); });
 
   // Room 2 NDA Enclave interactive trace replay + signed .zip dossier download
   var btnNdaReplay = document.getElementById('btn-nda-replay');

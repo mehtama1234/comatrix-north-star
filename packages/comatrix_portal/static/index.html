@@ -179,6 +179,19 @@
         </div>
       </div>
     </div>
+
+    <hr class="sd-double-rule">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <div>
+          <p class="eyebrow" style="margin:0" data-plain="Scale-Out Proof · 64 to 1,024 GPUs" data-tech="Multi-Pod Barrier Scaling (64 -> 1,024 GPUs)">Scale-Out Proof · 64 to 1,024 GPUs</p>
+          <h2 class="sec-title" style="margin:4px 0 0">Traffic jams grow faster than your cluster—CoMatrix stays flat</h2>
+        </div>
+        <span class="state-tag state-verified" id="scale-badge">Simulated · 64 to 1,024 GPUs</span>
+      </div>
+      <canvas id="canvas-scale-chart" width="1120" height="220" style="width:100%;height:auto;display:block;margin-top:12px" aria-label="Scale-out barrier latency chart from 64 to 1,024 GPUs comparing baseline ECMP and CoMatrix"></canvas>
+      <p style="font-size:13px;color:var(--sd-muted);margin:8px 0 0">Dashed ink curve: uncoordinated barrier stall time climbs sharply with cluster fan-in. Solid rust curve: deterministic lockstep pacing keeps barrier overhead bounded across 1,024 GPUs.</p>
+    </div>
   </section>
 
   <!-- ================= STEP 3: PHYSICS & PROOF ================= -->

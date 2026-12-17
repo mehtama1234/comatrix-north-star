@@ -24,3 +24,4 @@ Every ADR declares:
 | [ADR-0007](ADR-0007-shadow-diff-hitl-and-tamper-evident-ledger.md) | Shadow-Diff Parity, HITL 409 Halt Guards & Hash-Chained Audit Ledger | Accepted | `tests/test_kernel_and_shadow_diff.py` |
 | [ADR-0008](ADR-0008-agentic-surfaces-cli-mcp-and-eval-receipts.md) | Agentic Surfaces: Unified CLI, JSON-RPC 2.0 MCP & 3-Channel `EvalReceipt` | Accepted | `tests/test_portal_and_mcp.py` |
 | [ADR-0009](ADR-0009-pareto-co-optimization-chaos-and-hil-airlock.md) | Autonomous Pareto Co-Optimization, Tier-D Chaos & HIL Airlock Bridge | Accepted | `tests/test_milestone2_pareto_chaos_hil.py` |
+| [ADR-0010](ADR-0010-cluster-scale-out-openapi-and-container-deployment.md) | 64-to-1,024 GPU Scale-Out Benchmarking, OpenAPI 3.1.0 & Container Deployment | Accepted | `scripts/export_openapi.py --check` |

@@ -127,6 +127,21 @@ def test_portal_milestone2_endpoints() -> None:
     assert st == 200
     assert json.loads(body)["all_resilient"] is True
 
+    st, _, body = app.handle_request("GET", "/api/scale-sweep")
+    assert st == 200
+    scale = json.loads(body)
+    assert len(scale["points"]) == 5
+    assert scale["points"][-1]["num_gpus"] == 1024
+    assert scale["points"][-1]["comatrix_barrier_us"] < scale["points"][-1]["baseline_barrier_us"]
+    assert scale["eligible_for_measured"] is False
+
+    # Deployment kit & OpenAPI 3.1.0 contract presence (ADR-0010)
+    assert (REPO_ROOT / "Dockerfile").exists()
+    assert (REPO_ROOT / "render.yaml").exists()
+    openapi = json.loads((REPO_ROOT / "docs" / "openapi.json").read_text(encoding="utf-8"))
+    assert openapi["openapi"] == "3.1.0"
+    assert "/api/scale-sweep" in openapi["paths"]
+
     st, hdrs, body = app.handle_request(
         "POST",
         "/api/nda/trace-replay",
