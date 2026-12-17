@@ -159,3 +159,23 @@ def test_portal_milestone2_endpoints() -> None:
     assert st == 200
     assert hdrs["X-Robots-Tag"] == "noindex, nofollow"
     assert json.loads(body)["effective_bottleneck_gbps"] == 400.0
+
+
+def test_prometheus_metrics_and_workloads_matrix() -> None:
+    app = TwoRoomPortalApp()
+
+    st, hdrs, metrics_body = app.handle_request("GET", "/metrics")
+    assert st == 200
+    assert "text/plain" in hdrs["Content-Type"]
+    text = metrics_body.decode("utf-8")
+    assert "comatrix_barrier_us" in text
+    assert "comatrix_pdn_droop_pct" in text
+    assert "comatrix_audit_ledger_valid 1" in text
+    assert "comatrix_physical_execution_authorized 0" in text
+
+    st, _, wl_body = app.handle_request("GET", "/api/workloads")
+    assert st == 200
+    data = json.loads(wl_body)
+    assert len(data["workloads"]) == 3
+    assert all(w["critic_passed"] is True for w in data["workloads"])
+    assert data["eligible_for_measured"] is False

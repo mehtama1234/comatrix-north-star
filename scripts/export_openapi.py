@@ -10,7 +10,7 @@ OPENAPI_SPEC = {
     "openapi": "3.1.0",
     "info": {
         "title": "CoMatrix North Star — Two-Room Deterministic GPU Fabric OS API",
-        "version": "0.3.0",
+        "version": "1.0.0",
         "description": (
             "Public Room 1 simulation/physics/Pareto/chaos endpoints and Bearer-protected "
             "Room 2 NDA trace replay & signed .zip proof dossier endpoints."
@@ -60,6 +60,18 @@ OPENAPI_SPEC = {
             "get": {
                 "summary": "Run 64-to-1,024 GPU scale-out benchmark sweep",
                 "responses": {"200": {"description": "Barrier time and queue depth scaling curve"}},
+            }
+        },
+        "/api/workloads": {
+            "get": {
+                "summary": "Side-by-side comparison across AllReduce, MoE All-to-All, and Disaggregated KV-Cache",
+                "responses": {"200": {"description": "Three-workload comparison payload"}},
+            }
+        },
+        "/metrics": {
+            "get": {
+                "summary": "Prometheus text exposition metrics for barrier, queue, PDN droop, ledger & HITL halt",
+                "responses": {"200": {"description": "text/plain Prometheus metrics"}},
             }
         },
         "/api/nda/replay": {

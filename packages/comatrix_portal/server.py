@@ -188,6 +188,62 @@ class TwoRoomPortalApp:
             report = run_scale_sweep(workload=WorkloadPattern.ALLREDUCE_RING_TREE)
             return 200, {"Content-Type": "application/json"}, json.dumps(report).encode("utf-8")
 
+        if method == "GET" and path == "/api/workloads":
+            rows = []
+            for wl in (
+                WorkloadPattern.ALLREDUCE_RING_TREE,
+                WorkloadPattern.MOE_ALL_TO_ALL,
+                WorkloadPattern.DISAGGREGATED_KV_CACHE,
+            ):
+                res = self.run_pipeline(self.default_genome(workload=wl.value, racks=8))
+                rows.append(
+                    {
+                        "workload": wl.value,
+                        "training_time_reduction_pct": res["outcome"]["training_time_reduction_pct"],
+                        "inference_tokens_per_sec_gain_pct": res["outcome"]["inference_tokens_per_sec_gain_pct"],
+                        "baseline_max_queue": res["outcome"]["baseline_max_queue_depth"],
+                        "comatrix_max_queue": res["outcome"]["comatrix_max_queue_depth"],
+                        "staggered_pdn_droop_pct": res["physics"]["staggered_pdn_droop_pct"],
+                        "capex_avoided_usd": res["finops"]["equivalent_gpu_capex_avoided_usd"],
+                        "critic_passed": res["critic"]["critic_passed"],
+                    }
+                )
+            return (
+                200,
+                {"Content-Type": "application/json"},
+                json.dumps({"workloads": rows, "evidence_label": "Simulated", "eligible_for_measured": False}).encode("utf-8"),
+            )
+
+        if method == "GET" and path == "/metrics":
+            res = self.run_pipeline(self.default_genome())
+            o = res["outcome"]
+            p = res["physics"]
+            lines = [
+                "# HELP comatrix_barrier_us Collective barrier duration in microseconds (Simulated).",
+                "# TYPE comatrix_barrier_us gauge",
+                f'comatrix_barrier_us{{mode="baseline_ecmp"}} {o["baseline_barrier_us"]}',
+                f'comatrix_barrier_us{{mode="comatrix_lockstep"}} {o["comatrix_barrier_us"]}',
+                "# HELP comatrix_max_queue_depth Maximum endpoint queue depth in packets.",
+                "# TYPE comatrix_max_queue_depth gauge",
+                f'comatrix_max_queue_depth{{mode="baseline_ecmp"}} {o["baseline_max_queue_depth"]}',
+                f'comatrix_max_queue_depth{{mode="comatrix_lockstep"}} {o["comatrix_max_queue_depth"]}',
+                "# HELP comatrix_pdn_droop_pct 48V rack busbar voltage droop percentage.",
+                "# TYPE comatrix_pdn_droop_pct gauge",
+                f'comatrix_pdn_droop_pct{{mode="naive_lockstep"}} {p["naive_lockstep_droop_pct"]}',
+                f'comatrix_pdn_droop_pct{{mode="staggered_comatrix"}} {p["staggered_pdn_droop_pct"]}',
+                "# HELP comatrix_audit_ledger_valid Hash-chained audit ledger integrity (1=valid).",
+                "# TYPE comatrix_audit_ledger_valid gauge",
+                f"comatrix_audit_ledger_valid {1 if self.ledger.verify_chain() else 0}",
+                "# HELP comatrix_hitl_halted Whether emergency 409 HITL halt is active (1=halted).",
+                "# TYPE comatrix_hitl_halted gauge",
+                f"comatrix_hitl_halted {1 if self.hitl.is_halted else 0}",
+                "# HELP comatrix_physical_execution_authorized Live cluster cutover flag (0=shadow).",
+                "# TYPE comatrix_physical_execution_authorized gauge",
+                "comatrix_physical_execution_authorized 0",
+                "",
+            ]
+            return 200, {"Content-Type": "text/plain; version=0.0.4; charset=utf-8"}, "\n".join(lines).encode("utf-8")
+
         if method == "POST" and path == "/api/interactive-eval":
             req = json.loads(body.decode("utf-8") or "{}")
             genome = self.build_genome(

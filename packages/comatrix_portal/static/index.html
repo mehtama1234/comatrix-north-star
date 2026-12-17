@@ -91,7 +91,16 @@
             <input id="wipe-slider" type="range" min="0" max="100" value="54" aria-label="Before and after comparison wipe">
             <span style="color:var(--sd-rust);font-weight:600" data-plain="CoMatrix Timetable" data-tech="Deterministic Lockstep">CoMatrix Timetable</span>
           </div>
-          <span class="mono" id="wipe-readout">Wipe 54%</span>
+          <div style="display:inline-flex;align-items:center;gap:6px">
+            <button type="button" class="tool-pill" id="btn-flow-toggle" aria-pressed="false" title="Animate packet flow (respects reduced motion)">Pulse Flow</button>
+            <span class="mono" id="wipe-readout">Wipe 54%</span>
+          </div>
+        </div>
+        <div style="padding:10px 16px;background:var(--sd-paper);border-bottom:1px solid var(--sd-rule);display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+          <span class="eyebrow" style="margin:0 6px 0 0">Workload:</span>
+          <button type="button" class="tool-pill" data-quick-wl="allreduce_ring_tree" aria-pressed="true">Shared Training</button>
+          <button type="button" class="tool-pill" data-quick-wl="moe_all_to_all" aria-pressed="false">Expert Routing (MoE)</button>
+          <button type="button" class="tool-pill" data-quick-wl="disaggregated_kv_cache" aria-pressed="false">Split Inference (KV-Cache)</button>
         </div>
         <div style="padding:14px 16px;font-size:14px;color:var(--sd-muted)">
           <strong style="color:var(--sd-ink)">2-Second Aha:</strong> Drag the wipe bar across the 8-rack cutaway. On the left, messages pile up at busy endpoints (tall dark queues) while neighboring chips stall. On the right, packets arrive in rhythmic lockstep so every rack stays productive.

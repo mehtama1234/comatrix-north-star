@@ -38,6 +38,9 @@
     pareto: null,
     chaos: null,
     scaleSweep: null,
+    flowRunning: false,
+    flowPhase: 0.5,
+    flowRaf: 0,
     layerHitBoxes: [],
     stamps: { fabric: false, power: false, silicon: false, ops: false }
   };
@@ -241,9 +244,10 @@
               ctx.fillRect(topMidX - 6, topMidY - 12 - q * 7, 12, 4.5);
             }
           } else if (coordinated) {
+            var pulseY = topMidY - (topMidY - (spineY + 10)) * state.flowPhase;
             ctx.fillStyle = p.rust;
             ctx.beginPath();
-            ctx.arc(topMidX, (topMidY + spineY + 10) * 0.5, 3.5, 0, Math.PI * 2);
+            ctx.arc(topMidX, pulseY, 3.6, 0, Math.PI * 2);
             ctx.fill();
           }
         }
@@ -818,6 +822,43 @@
     document.getElementById('wipe-readout').textContent = 'Wipe ' + state.wipePct + '%';
     drawWipeCanvas();
   });
+
+  // Step 1 Quick Workload Switcher Pills
+  document.querySelectorAll('[data-quick-wl]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var wl = btn.getAttribute('data-quick-wl');
+      document.getElementById('lv-workload').value = wl;
+      document.querySelectorAll('[data-quick-wl]').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-quick-wl') === wl));
+      });
+      runInteractiveEval({ workload: wl });
+    });
+  });
+
+  // Reduced-motion-safe Packet Flow Pulse Toggle
+  var flowBtn = document.getElementById('btn-flow-toggle');
+  if (flowBtn) {
+    flowBtn.addEventListener('click', function () {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      state.flowRunning = !state.flowRunning;
+      flowBtn.setAttribute('aria-pressed', String(state.flowRunning));
+      flowBtn.textContent = state.flowRunning ? 'Pause Flow' : 'Pulse Flow';
+      if (state.flowRunning) {
+        var lastTs = performance.now();
+        function tick(ts) {
+          if (!state.flowRunning) return;
+          var dt = Math.min(0.05, (ts - lastTs) / 1000);
+          lastTs = ts;
+          state.flowPhase = (state.flowPhase + dt * 0.75) % 1.0;
+          if (state.step === 1) drawWipeCanvas();
+          state.flowRaf = requestAnimationFrame(tick);
+        }
+        state.flowRaf = requestAnimationFrame(tick);
+      } else if (state.flowRaf) {
+        cancelAnimationFrame(state.flowRaf);
+      }
+    });
+  }
 
   document.getElementById('explode-slider').addEventListener('input', function (e) {
     state.explodePct = parseInt(e.target.value, 10);
