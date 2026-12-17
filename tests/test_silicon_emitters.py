@@ -26,7 +26,9 @@ def test_hardware_bundle_emission_and_ssf_venture_compatibility(tmp_path: Path) 
     assert set(paths.keys()) == {
         "comatrix_pacer.h",
         "comatrix_pacer.c",
+        "test_comatrix_pacer.c",
         "comatrix_slot_pacer.sv",
+        "comatrix_slot_pacer_tb.sv",
         "venture_spec.json",
     }
 

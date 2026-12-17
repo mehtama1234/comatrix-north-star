@@ -1,4 +1,4 @@
-"""Unified CoMatrix North Star CLI (ADR-0008)."""
+"""Unified CoMatrix North Star CLI (ADR-0008 & ADR-0009)."""
 
 from __future__ import annotations
 
@@ -16,11 +16,16 @@ from comatrix_contracts import (  # noqa: E402
     PhysicsEnvelopeSpec,
     WorkloadPattern,
 )
+from comatrix_engine import load_collective_trace  # noqa: E402
 from comatrix_kernel import AuditLedger, ExperimentDAGStore, ReleaseEvalGate, ShadowDiffEngine  # noqa: E402
 from comatrix_mcp import CoMatrixMCPServer  # noqa: E402
-from comatrix_physics import FourTierVerificationPyramid  # noqa: E402
+from comatrix_physics import FourTierVerificationPyramid, ParetoCoOptimizer, TierDChaosSuite  # noqa: E402
 from comatrix_portal import run_portal_server  # noqa: E402
-from comatrix_silicon import emit_hardware_bundle  # noqa: E402
+from comatrix_silicon import (  # noqa: E402
+    emit_hardware_bundle,
+    ingest_hil_capture,
+    verify_hardware_bit_exact_parity,
+)
 
 
 def cmd_demo() -> int:
@@ -89,16 +94,62 @@ def cmd_emit_hardware(out_dir: str) -> int:
     )
     res = FourTierVerificationPyramid().run(genome)
     paths = emit_hardware_bundle(genome, res["schedule"], out_dir)
-    print(json.dumps({"genome_sha256": genome.genome_sha256(), "files": paths}, indent=2))
+    parity = verify_hardware_bit_exact_parity(genome, res["schedule"])
+    print(json.dumps({"genome_sha256": genome.genome_sha256(), "files": paths, "parity": parity}, indent=2))
     return 0
+
+
+def cmd_optimize(workload: str) -> int:
+    dag = ExperimentDAGStore(":memory:")
+    report = ParetoCoOptimizer(dag).optimize(workload=WorkloadPattern(workload))
+    report["dag_nodes_recorded"] = len(dag.list_nodes())
+    dag.close()
+    print(json.dumps(report, indent=2))
+    return 0
+
+
+def cmd_chaos() -> int:
+    report = TierDChaosSuite().run_all()
+    print(json.dumps(report, indent=2))
+    return 0 if report["all_resilient"] else 1
+
+
+def cmd_trace(trace_path: str) -> int:
+    res = load_collective_trace(trace_path)
+    print(
+        json.dumps(
+            {
+                "trace_sha256": res["trace_sha256"],
+                "effective_bottleneck_gbps": res["effective_bottleneck_gbps"],
+                "outcome": res["outcome"].to_dict(),
+            },
+            indent=2,
+        )
+    )
+    return 0
+
+
+def cmd_hil_ingest(capture_path: str, secret: str) -> int:
+    raw = json.loads(Path(capture_path).read_text(encoding="utf-8"))
+    res = ingest_hil_capture(raw, hmac_secret=secret)
+    print(json.dumps(res, indent=2))
+    return 0 if res["airlock_passed"] else 1
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="comatrix", description="CoMatrix North Star CLI")
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("demo", help="Run full 3-workload end-to-end verification & FinOps demo")
-    hw = sub.add_parser("emit-hardware", help="Emit C99 NIC firmware, SystemVerilog RTL & SSF venture spec")
+    hw = sub.add_parser("emit-hardware", help="Emit C99, SystemVerilog RTL, testbenches & SSF venture spec")
     hw.add_argument("--out", default="exports/hw_bundle")
+    opt = sub.add_parser("optimize", help="Run autonomous MAP-Elites Pareto co-optimizer")
+    opt.add_argument("--workload", default="allreduce_ring_tree")
+    sub.add_parser("chaos", help="Run Tier-D 4-fault chaos & 800V DC 600kW surge suite")
+    tr = sub.add_parser("trace", help="Ingest and replay a PyTorch/NCCL/NIXL JSON collective trace")
+    tr.add_argument("path")
+    hil = sub.add_parser("hil-ingest", help="Run fail-closed 6-mark HIL Measured airlock on a capture JSON")
+    hil.add_argument("path")
+    hil.add_argument("--secret", default="demo-cluster-secret")
     srv = sub.add_parser("serve", help="Run Two-Room Public/NDA HTTP Portal")
     srv.add_argument("--host", default="127.0.0.1")
     srv.add_argument("--port", type=int, default=8090)
@@ -109,6 +160,14 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_demo()
     if args.cmd == "emit-hardware":
         return cmd_emit_hardware(args.out)
+    if args.cmd == "optimize":
+        return cmd_optimize(args.workload)
+    if args.cmd == "chaos":
+        return cmd_chaos()
+    if args.cmd == "trace":
+        return cmd_trace(args.path)
+    if args.cmd == "hil-ingest":
+        return cmd_hil_ingest(args.path, args.secret)
     if args.cmd == "serve":
         run_portal_server(host=args.host, port=args.port)
         return 0

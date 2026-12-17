@@ -1,0 +1,16 @@
+{
+  "trace_id": "frontier-nixl-kv-disagg-8rack",
+  "framework": "pytorch_nccl_nixl",
+  "collective_op": "nixl_disaggregated_kv_cache",
+  "racks": 8,
+  "gpus_per_rack": 8,
+  "link_bandwidths_gbps": [400.0, 800.0, 400.0, 800.0],
+  "degraded_links": 0,
+  "packet_size_kb": 64,
+  "packets_per_gpu_step": 4,
+  "hotspot_fraction": 0.72,
+  "rack_tdp_kw": 120.0,
+  "nominal_bus_voltage_v": 48.0,
+  "phase_stagger_groups": 4,
+  "phase_stagger_step_us": 20.0
+}

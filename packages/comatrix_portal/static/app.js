@@ -35,6 +35,8 @@
     explodePct: 68,
     selectedLayer: 1,
     data: null,
+    pareto: null,
+    chaos: null,
     layerHitBoxes: [],
     stamps: { fabric: false, power: false, silicon: false, ops: false }
   };
@@ -580,6 +582,98 @@
     drawExplodeCanvas();
     drawQueueChart();
     drawDroopChart();
+    drawParetoChart();
+  }
+
+  function drawParetoChart() {
+    var c = document.getElementById('canvas-pareto-chart');
+    if (!c || !state.pareto) return;
+    var s = setupCanvas(c), ctx = s.ctx, w = s.w, h = s.h, p = pal();
+    ctx.fillStyle = p.card; ctx.fillRect(0, 0, w, h);
+
+    var cands = state.pareto.all_candidates || [];
+    var padL = 50, padR = 26, padT = 22, padB = 34;
+    var cw = w - padL - padR, ch = h - padT - padB;
+    var maxDroop = 7.0, minGain = 20.0, maxGain = 48.0;
+
+    // Grid & axes
+    ctx.strokeStyle = p.rule; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, h - padB); ctx.lineTo(w - padR, h - padB); ctx.stroke();
+
+    // 5% Safe Droop vertical line
+    var limX = padL + (5.0 / maxDroop) * cw;
+    ctx.strokeStyle = p.ink; ctx.lineWidth = 1.3; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(limX, padT); ctx.lineTo(limX, h - padB); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = p.ink; ctx.font = '600 10.5px "IBM Plex Sans Condensed", sans-serif';
+    ctx.fillText('5% RAIL LIMIT', limX - 30, padT - 6);
+
+    function px(droop) { return padL + Math.min(1, Math.max(0, droop / maxDroop)) * cw; }
+    function py(gain) { return h - padB - Math.min(1, Math.max(0, (gain - minGain) / (maxGain - minGain))) * ch; }
+
+    // Connect Pareto frontier points
+    var frontier = (state.pareto.pareto_frontier || []).slice().sort(function (a, b) { return a.pdn_droop_pct - b.pdn_droop_pct; });
+    if (frontier.length > 1) {
+      ctx.strokeStyle = p.rust; ctx.lineWidth = 2;
+      ctx.beginPath();
+      frontier.forEach(function (pt, idx) {
+        var x = px(pt.pdn_droop_pct), y = py(pt.throughput_gain_pct);
+        if (idx === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    // Plot every candidate
+    cands.forEach(function (pt) {
+      var x = px(pt.pdn_droop_pct), y = py(pt.throughput_gain_pct);
+      if (!pt.overall_passed) {
+        // Rejected point: double-stroke X
+        ctx.strokeStyle = p.rust; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x - 5, y - 5); ctx.lineTo(x + 5, y + 5); ctx.moveTo(x + 5, y - 5); ctx.lineTo(x - 5, y + 5); ctx.stroke();
+      } else {
+        var isRec = state.pareto.recommended && state.pareto.recommended.genome_id === pt.genome_id;
+        ctx.fillStyle = isRec ? p.rust : p.steel;
+        ctx.beginPath(); ctx.arc(x, y, isRec ? 6 : 4, 0, Math.PI * 2); ctx.fill();
+        if (isRec) {
+          ctx.strokeStyle = p.ink; ctx.lineWidth = 1.2; ctx.stroke();
+          ctx.fillStyle = p.rust; ctx.font = '600 11px monospace';
+          ctx.fillText('OPTIMAL +' + pt.throughput_gain_pct + '% @ ' + pt.pdn_droop_pct + '%', Math.max(padL + 4, x - 48), y - 10);
+        }
+      }
+    });
+
+    ctx.fillStyle = p.muted; ctx.font = '10.5px monospace';
+    ctx.fillText('+48%', 8, padT + 6);
+    ctx.fillText('+20%', 8, h - padB);
+    ctx.fillText('48V Rail Voltage Dip (%) ->', padL, h - 10);
+  }
+
+  function loadParetoAndChaos() {
+    fetch('/api/pareto').then(function (r) { return r.json(); }).then(function (rep) {
+      state.pareto = rep;
+      var pb = document.getElementById('pareto-badge');
+      if (pb) pb.textContent = rep.frontier_count + ' Optimal · ' + rep.rejected_count + ' Auto-Blocked';
+      drawParetoChart();
+    });
+    fetch('/api/chaos').then(function (r) { return r.json(); }).then(function (rep) {
+      state.chaos = rep;
+      var cb = document.getElementById('chaos-badge');
+      if (cb) cb.textContent = rep.all_resilient ? rep.scenarios_run + ' / ' + rep.scenarios_run + ' Resilient' : 'Conflict';
+      var list = document.getElementById('chaos-list');
+      if (!list) return;
+      list.textContent = '';
+      (rep.scenarios || []).forEach(function (sc) {
+        var row = document.createElement('div');
+        row.className = 'critic-item';
+        var left = document.createElement('span');
+        left.textContent = sc.plain_title;
+        var tag = document.createElement('span');
+        tag.className = 'state-tag ' + (sc.halt_triggered ? 'state-conflict' : 'state-verified');
+        tag.textContent = sc.status.replace(/_/g, ' ');
+        row.appendChild(left); row.appendChild(tag);
+        list.appendChild(row);
+      });
+    });
   }
 
   function runInteractiveEval(overrides) {
@@ -612,7 +706,7 @@
       btn.classList.toggle('active', parseInt(btn.getAttribute('data-step'), 10) === n);
     });
     document.getElementById('step-indicator').textContent = STEP_TITLES[n] || '';
-    drawWipeCanvas(); drawExplodeCanvas(); drawQueueChart(); drawDroopChart();
+    drawWipeCanvas(); drawExplodeCanvas(); drawQueueChart(); drawDroopChart(); drawParetoChart();
   }
 
   function selectLayer(idx) {
@@ -732,7 +826,59 @@
     if (['1', '2', '3', '4'].indexOf(e.key) >= 0) setStep(parseInt(e.key, 10));
   });
 
-  window.addEventListener('resize', function () { drawWipeCanvas(); drawExplodeCanvas(); drawQueueChart(); drawDroopChart(); });
+  window.addEventListener('resize', function () { drawWipeCanvas(); drawExplodeCanvas(); drawQueueChart(); drawDroopChart(); drawParetoChart(); });
+
+  // Room 2 NDA Enclave interactive trace replay + signed .zip dossier download
+  var btnNdaReplay = document.getElementById('btn-nda-replay');
+  var btnNdaZip = document.getElementById('btn-nda-zip');
+  if (btnNdaReplay) {
+    btnNdaReplay.addEventListener('click', function () {
+      var tok = document.getElementById('nda-token-input').value.trim();
+      var out = document.getElementById('nda-output');
+      var badge = document.getElementById('nda-status');
+      fetch('/api/nda/trace-replay', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+        body: JSON.stringify({
+          trace_id: 'room2-nixl-8rack-hetero',
+          collective_op: 'nixl_disaggregated_kv_cache',
+          racks: 8, gpus_per_rack: 8, link_bandwidths_gbps: [400, 800]
+        })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status + ' — Unauthorized NDA token');
+        return r.json();
+      }).then(function (d) {
+        badge.textContent = 'Room 2 Authenticated · noindex';
+        badge.className = 'state-tag state-verified';
+        out.textContent = 'Trace SHA-256: ' + d.trace_sha256.slice(0, 16) + '... | Infer Gain: +' +
+          d.outcome.inference_tokens_per_sec_gain_pct + '% | Bottleneck: ' + d.effective_bottleneck_gbps + ' Gbps | Critic: PASS';
+      }).catch(function (err) {
+        badge.textContent = 'CONFLICT · Auth Rejected';
+        badge.className = 'state-tag state-conflict';
+        out.textContent = err.message;
+      });
+    });
+  }
+  if (btnNdaZip) {
+    btnNdaZip.addEventListener('click', function () {
+      var tok = document.getElementById('nda-token-input').value.trim();
+      var out = document.getElementById('nda-output');
+      fetch('/api/nda/dossier.zip', { headers: { 'Authorization': 'Bearer ' + tok } })
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status + ' — Unauthorized NDA token');
+          return r.blob();
+        })
+        .then(function (blob) {
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url; a.download = 'comatrix-proof-dossier.zip'; a.click();
+          URL.revokeObjectURL(url);
+          out.textContent = 'Downloaded signed NDA dossier (' + blob.size.toLocaleString() + ' bytes, SHA-256 manifest included).';
+        })
+        .catch(function (err) { out.textContent = err.message; });
+    });
+  }
 
   runInteractiveEval();
+  loadParetoAndChaos();
 })();

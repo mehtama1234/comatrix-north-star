@@ -17,8 +17,9 @@ from comatrix_contracts import (
     WorkloadPattern,
     sha256_canonical,
 )
-from comatrix_kernel import AuditLedger, HitlQueue, ReleaseEvalGate, ShadowDiffEngine
-from comatrix_physics import FourTierVerificationPyramid
+from comatrix_engine import parse_collective_trace
+from comatrix_kernel import AuditLedger, ExperimentDAGStore, HitlQueue, ReleaseEvalGate, ShadowDiffEngine
+from comatrix_physics import FourTierVerificationPyramid, ParetoCoOptimizer, TierDChaosSuite
 from comatrix_silicon import emit_c99_nic_pacer, emit_silicon_venture_genome, emit_systemverilog_pacer
 
 _STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -173,6 +174,16 @@ class TwoRoomPortalApp:
             res.pop("_raw_verification", None)
             return 200, {"Content-Type": "application/json"}, json.dumps(res).encode("utf-8")
 
+        if method == "GET" and path == "/api/pareto":
+            dag = ExperimentDAGStore(":memory:")
+            report = ParetoCoOptimizer(dag).optimize(workload=WorkloadPattern.ALLREDUCE_RING_TREE)
+            dag.close()
+            return 200, {"Content-Type": "application/json"}, json.dumps(report).encode("utf-8")
+
+        if method == "GET" and path == "/api/chaos":
+            report = TierDChaosSuite().run_all(ledger=self.ledger)
+            return 200, {"Content-Type": "application/json"}, json.dumps(report).encode("utf-8")
+
         if method == "POST" and path == "/api/interactive-eval":
             req = json.loads(body.decode("utf-8") or "{}")
             genome = self.build_genome(
@@ -206,6 +217,22 @@ class TwoRoomPortalApp:
                 genome = self.default_genome(workload=wl, racks=racks)
                 res = self.run_pipeline(genome)
                 res.pop("_raw_verification", None)
+                return (
+                    200,
+                    {
+                        "Content-Type": "application/json",
+                        "X-Robots-Tag": "noindex, nofollow",
+                    },
+                    json.dumps(res).encode("utf-8"),
+                )
+
+            if method == "POST" and path == "/api/nda/trace-replay":
+                trace_req = json.loads(body.decode("utf-8") or "{}")
+                ingested = parse_collective_trace(trace_req)
+                res = self.run_pipeline(ingested["genome"])
+                res.pop("_raw_verification", None)
+                res["trace_sha256"] = ingested["trace_sha256"]
+                res["effective_bottleneck_gbps"] = ingested["effective_bottleneck_gbps"]
                 return (
                     200,
                     {

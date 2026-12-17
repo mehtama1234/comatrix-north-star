@@ -241,6 +241,26 @@
         </div>
       </div>
     </div>
+
+    <hr class="sd-double-rule">
+    <div class="grid-equal">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <p class="eyebrow" style="margin:0" data-plain="Autonomous Pareto Frontier (Speed vs. Power Dip)" data-tech="MAP-Elites Pareto Co-Optimizer (Throughput x di/dt Droop)">Autonomous Pareto Frontier (Speed vs. Power Dip)</p>
+          <span class="state-tag state-verified" id="pareto-badge">Loading...</span>
+        </div>
+        <canvas id="canvas-pareto-chart" width="520" height="210" style="width:100%;height:auto;display:block;margin-top:10px" aria-label="Pareto frontier scatter plot comparing inference throughput gain against 48V rail voltage dip"></canvas>
+        <p style="font-size:13px;color:var(--sd-muted);margin:8px 0 0">Solid rust points lie on the safe optimal frontier. Crossed marks (&times;) exceed the 5% electrical dip ceiling and are auto-rejected.</p>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+          <p class="eyebrow" style="margin:0" data-plain="Fault &amp; Surge Resilience Proof" data-tech="Tier-D Chaos &amp; 800V DC 600 kW Surge Suite">Fault &amp; Surge Resilience Proof</p>
+          <span class="state-tag state-verified" id="chaos-badge">4 / 4 Verified</span>
+        </div>
+        <div id="chaos-list" style="display:grid;gap:8px;margin-top:12px"></div>
+      </div>
+    </div>
   </section>
 
   <!-- ================= STEP 4: SPECIALISTS & SIGN-OFF ================= -->
@@ -304,6 +324,23 @@
           <tr><td class="mono">comatrix-proof-dossier.zip</td><td>NDA Room 2 cryptographically signed proof bundle (Bearer token required).</td><td><span class="state-tag state-waiting">NDA Room 2 Enclave</span></td></tr>
         </tbody>
       </table>
+    </div>
+
+    <hr class="sd-double-rule">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <div>
+          <p class="eyebrow" style="margin:0" data-plain="Room 2 · Private Customer Enclave" data-tech="Room 2 · Bearer-Protected NDA Trace Replay &amp; Dossier">Room 2 · Private Customer Enclave</p>
+          <h2 class="sec-title" style="margin:4px 0 0">Replay a Cluster Trace &amp; Download Signed Dossier</h2>
+        </div>
+        <span class="state-tag state-waiting" id="nda-status">Locked · Bearer Token Required</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px">
+        <input id="nda-token-input" type="password" value="nda-demo-token" aria-label="NDA Bearer token" style="padding:10px 12px;font-family:var(--sd-font-mono);font-size:14px;background:var(--sd-paper);color:var(--sd-ink);border:1px solid var(--sd-rule-strong);border-radius:3px;min-width:220px">
+        <button class="action-btn focal" id="btn-nda-replay" type="button">Replay Sample NIXL Trace</button>
+        <button class="action-btn" id="btn-nda-zip" type="button">Download Signed .zip Dossier</button>
+      </div>
+      <p class="mono" id="nda-output" style="margin:10px 0 0;color:var(--sd-muted)">Enter your NDA Bearer token to replay heterogeneous 400G/800G collective traces inside Room 2.</p>
     </div>
   </section>
 </main>
