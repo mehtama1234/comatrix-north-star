@@ -5,3 +5,5 @@ exports/
 *.db
 *.db-shm
 *.db-wal
+debug.log
+
