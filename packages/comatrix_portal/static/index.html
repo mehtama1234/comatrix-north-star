@@ -45,8 +45,8 @@
   <!-- ================= STEP 1: OVERVIEW ================= -->
   <section class="step-panel active" id="step-1" data-step-panel="1">
     <p class="eyebrow" data-plain="Room 1 · Public Architectural Brief" data-tech="Room 1 · Public Surface · eligible_for_measured=False">Room 1 · Public Architectural Brief</p>
-    <h1 class="display">The smartest chip is the one <em>that never waits in traffic.</em></h1>
-    <p class="lede" data-plain="Inside a giant AI data center, thousands of chips spend nearly half their time waiting in digital traffic jams. CoMatrix schedules every message like a precision railway timetable so all chips finish together—while gently staggering rack power draw by millionths of a second so electrical rails never dip." data-tech="Deterministic time-slotted collective coordination (AllReduce, MoE All-to-All, Disaggregated KV-Cache) coupled with Sense-to-Silicon rack-phase di/dt micro-staggering and Day-0 SmartNIC RTL/C99 emission.">Inside a giant AI data center, thousands of chips spend nearly half their time waiting in digital traffic jams. CoMatrix schedules every message like a precision railway timetable so all chips finish together—while gently staggering rack power draw by millionths of a second so electrical rails never dip.</p>
+    <h1 class="display">Stop graphics chips from <em>waiting on each other.</em></h1>
+    <p class="lede" data-plain="In large AI data centers, thousands of graphics chips finish a round of math and send data to each other at the exact same instant. Packets collide at network switches, forcing every chip to wait. Scheduling exact microsecond send times removes the wait—while spacing out rack restarts by 20 millionths of a second keeps the 48-volt power bars steady." data-tech="Deterministic time-slotted collective coordination (AllReduce, MoE All-to-All, Disaggregated KV-Cache) coupled with Sense-to-Silicon rack-phase di/dt micro-staggering and Day-0 SmartNIC RTL/C99 emission.">In large AI data centers, thousands of graphics chips finish a round of math and send data to each other at the exact same instant. Packets collide at network switches, forcing every chip to wait. Scheduling exact microsecond send times removes the wait—while spacing out rack restarts by 20 millionths of a second keeps the 48-volt power bars steady.</p>
 
     <div class="grid-4" style="margin-bottom:20px">
       <div class="kpi-card focal">
@@ -91,9 +91,9 @@
         </div>
         <div class="sd-25d-toolbar">
           <div class="wipe-wrap">
-            <span data-plain="Traffic Jam" data-tech="Uncoordinated ECMP">Traffic Jam</span>
+            <span data-plain="Uncoordinated" data-tech="Uncoordinated ECMP">Uncoordinated</span>
             <input id="wipe-slider" type="range" min="0" max="100" value="54" aria-label="Before and after comparison wipe">
-            <span style="color:var(--sd-rust);font-weight:600" data-plain="CoMatrix Timetable" data-tech="Deterministic Lockstep">CoMatrix Timetable</span>
+            <span style="color:var(--sd-rust);font-weight:600" data-plain="Scheduled" data-tech="Deterministic Lockstep">Scheduled</span>
           </div>
           <div style="display:inline-flex;align-items:center;gap:6px">
             <button type="button" class="tool-pill" id="btn-flow-toggle" aria-pressed="false" title="Animate packet flow (respects reduced motion)">Pulse Flow</button>
@@ -107,7 +107,7 @@
           <button type="button" class="tool-pill" data-quick-wl="disaggregated_kv_cache" aria-pressed="false">Split Inference (KV-Cache)</button>
         </div>
         <div style="padding:14px 16px;font-size:14px;color:var(--sd-muted)">
-          <strong style="color:var(--sd-ink)">2-Second Aha:</strong> Drag the wipe bar across the 8-rack cutaway. On the left, messages pile up at busy endpoints (tall dark queues) while neighboring chips stall. On the right, packets arrive in rhythmic lockstep so every rack stays productive.
+          <strong style="color:var(--sd-ink)">Direct Comparison:</strong> Drag the divider across the 8-rack diagram. On the left, packets arrive at the same port together and build deep queues while other chips sit idle. On the right, each chip sends in its own time slot so queues stay at 2 packets or fewer.
         </div>
       </div>
 

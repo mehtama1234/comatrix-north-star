@@ -1,57 +1,56 @@
-# CoMatrix North Star: SOTA-Grounded Vision (2026–2030)
+# CoMatrix North Star: First-Principles Engineering Plan (2026–2030)
 
-> **One-Sentence North Star:**
-> Build the **Physics-Aware Deterministic AI Fabric OS ("Sense-to-Fabric-to-Silicon")**—the first closed-loop control plane and silicon path that co-schedules **network packets, GPU compute steps, and rack electrical power (`di/dt`)** so existing and next-gen AI clusters run at maximum deterministic throughput without switch congestion, stragglers, or power-delivery voltage droop.
-
----
-
-## 1. The 2025–2026 State of the Art (SOTA) — And the Silo Gap
-
-Today's frontier AI infrastructure is trapped in **four disconnected engineering silos**:
-
-| Domain | 2025–2026 SOTA | Remaining Structural Bottleneck |
-|---|---|---|
-| **1. AI Fabric Networking** | **Ultra Ethernet (UEC 1.0)** packet spraying + CSIG + Link Layer Retry; **RoCEv2 / DCQCN / PFC**; **NCCL 2.28+ / SHARP**; **CoMatrix** deterministic pacing | Reactive congestion control acts *after* queues form (RTT-delayed). Vendor-locked fabrics (InfiniBand/NVLink) do not solve heterogeneous neoclouds. Pure network pacing ignores rack power physics. |
-| **2. Disaggregated Inference** | **NVIDIA Dynamo / NIXL**, **vLLM / SGLang / Mooncake** splitting Prefill → KV-Cache RDMA transfer → Decode | Point-to-point KV-cache bursts create severe N-to-1 endpoint incast on decode pools, spiking TTFT/ITL tail latency and wasting HBM bandwidth. |
-| **3. Rack Power & Thermal Physics** | **120 kW–600 kW 48V/800V DC racks** (NVL72 / Vera Rubin), **Intelligent Power Smoothing (IPS)** via expensive supercapacitor shelves | Synchronized GEMM-to-collective phase transitions trigger violent microsecond/millisecond `di/dt` "power storms" that dip 48V/800V busbars, throttle GPU clocks, and stress utility substations. |
-| **4. Silicon & Verification** | **400G/800G SuperNICs**, **UCIe 2.5D/CPO** optical chiplets, manual RTL-vs-software bring-up | Host OS pacing carries 2–15 µs jitter. Hardware teams and network-software teams ship disconnected specs, causing multi-year re-spin cycles and unverified benchmark claims. |
+> **Core Objective:**
+> Coordinate when graphics chips send network packets and when server racks draw electrical current from one shared schedule—so AI data centers stop wasting compute time on network queues without causing unsafe voltage drops on 48-volt and 800-volt power bars.
 
 ---
 
-## 2. How CoMatrix North Star Surpasses SOTA (Four Breakthroughs)
+## 1. Four Physical Limits in Modern AI Data Centers
 
-### Breakthrough 1 — Proactive Lockstep Coordination Across Training *and* Disaggregated Inference
-Instead of reacting to congestion after switch buffers fill, `comatrix_engine` compiles **conflict-free, destination-paced release timetables** across **AllReduce**, **MoE All-to-All**, and **Disaggregated KV-Cache (NIXL/vLLM)** traffic matrices. Packets arrive in lockstep, collapsing endpoint queues (`24+ → ≤ 2`) and barrier stragglers with zero GPU application code changes.
+Large AI clusters are usually engineered by four separate teams whose design choices directly conflict with each other:
 
-### Breakthrough 2 — Software-Defined `di/dt` Power Smoothing (Sense-to-Silicon Co-Pacing)
-Eliminating network stragglers causes all GPUs to resume GEMM compute simultaneously—creating a `6%+` busbar voltage dip on a 120 kW rack. `comatrix_physics` (`SenseToSiliconPhysicsGuard`) couples the network timetable directly to 48V/800V PDN inductance and liquid-cooling thermal envelopes via **microsecond rack-phase staggering** (`4 groups × 20 µs`), cutting `di/dt` voltage droop to **`1.28%`** (< 5% ceiling) *in timing software/NIC firmware* without oversized supercapacitor hardware.
-
-### Breakthrough 3 — One SHA-256 Genome → Three Commercial Eras
-Every deployment is anchored to one immutable `FabricCoordinationGenome v1`:
-- **Phase 1 (Today — Zero-Forklift Software):** eBPF / NCCL / NIXL pacing shim validated in shadow parity (`ShadowDiffEngine`) on existing H100/B200/MI300X + Ethernet/RoCEv2 clusters.
-- **Phase 2 (Near-Term — SmartNIC / FPGA Offload):** Auto-emitted zero-malloc C99 firmware (`comatrix_pacer.c`) + synthesizable SystemVerilog RTL (`comatrix_slot_pacer.sv`) for sub-100 ns PTP-synchronized pacing.
-- **Phase 3 (End-State — Dedicated Silicon):** Verified `comatrix-coord-nic` (`ChipVentureGenome v1`, 750 MHz @ 0.9 V, SSF `4/4 INVEST_RECOMMENDED`) handed directly to **`silicon-startup-factory`** for UCIe Optical SuperNIC tapeout.
-
-### Breakthrough 4 — Fail-Closed Epistemic Integrity & Four-Specialist Governance
-Hyperscalers will not bet a \$500M cluster on "illustrative" marketing slides. Every figure carries an explicit `EvidenceLabel` (`Simulated` hard-locked to `eligible_for_measured = False`), must defeat the **7-Attack Adversarial Critic**, and requires **4 independent specialist sign-offs** (Network Fabric, Rack Power/Thermal, Silicon/SmartNIC, Cluster Ops) plus a **6-mark physical telemetry airlock** before any metric may be promoted to `Measured`.
+| Engineering Area | Current Standard Practice | Physical Limitation |
+| --- | --- | --- |
+| **1. Network Switches** | Wait until switch memory fills up, then ask senders to slow down. | Light takes time to travel back across fiber cables, so the slow-down arrives too late. Every chip waits for the slowest delayed message. |
+| **2. Answering User Prompts** | Split prompt reading and answer writing onto separate server groups, sending memory blocks over the network. | Many senders write to the same receiving server at once, creating bursts that spike response time. |
+| **3. Rack Power Bars** | Deliver 120 kW to 600 kW over 48V or 800V DC copper bars; add costly supercapacitor battery shelves to absorb spikes. | When thousands of chips resume math on the same microsecond, copper inductance opposes the sudden current jump and voltage drops below the 5% safe limit. |
+| **4. Network Cards & Chips** | Write host software and hardware chip logic in separate teams. | Host operating systems have microsecond timing jitter, and hand-rewriting software into chip logic introduces bugs and multi-year delays. |
 
 ---
 
-## 3. Six-Layer Platform Architecture (Enforced by AST CI Gate)
+## 2. Four Core Engineering Principles Used Here
 
-| Layer | Package | Core Role |
-|---|---|---|
-| **Layer 0** | `comatrix_contracts` | Zero-dep stdlib contracts (`FabricCoordinationGenome v1`, `MeasuredAirlockReceipt`, 3-channel `EvalReceipt`). |
-| **Layer 1** | `comatrix_kernel` | Hash-chained `AuditLedger`, `HitlQueue` (409 halt guards + RBAC), `ShadowDiffEngine`, `ReleaseEvalGate`, SQLite WAL DAG. |
-| **Layer 2** | `comatrix_engine` | Deterministic lockstep slot scheduler + discrete-event 64–1024 GPU simulator (AllReduce, MoE, Disaggregated KV-Cache). |
-| **Layer 3** | `comatrix_physics` | `SenseToSiliconPhysicsGuard` (`di/dt` PDN droop + thermal), `GpuSpvFinOpsModel`, 4-Tier Verification Pyramid, 7-Attack Critic. |
-| **Layer 4** | `comatrix_silicon` | Zero-malloc C99 NIC firmware emitter, synthesizable SystemVerilog RTL emitter, `silicon-startup-factory` venture exporter. |
-| **Layer 5** | `comatrix_portal` & `comatrix_mcp` | Signal Desk Editorial 4-step 2.5D Workbench, Two-Room NDA Portal + Signed `.zip` Dossier, 16:9 Deck, JSON-RPC 2.0 MCP Server. |
+### Principle 1 — Schedule Packet Send Times Before Transmitting
+AI training and serving repeat predictable communication patterns. Instead of letting every chip transmit at once, `comatrix_engine` calculates non-overlapping send times so no two packets arrive at the same receiver port at the same microsecond. Switch queues stay at 2 packets or fewer, and simulated waiting across 10,240 chips drops from 1,222 microseconds to 91 microseconds.
+
+### Principle 2 — Offset Rack Power Draw by 20 Microseconds
+Fixing network waiting makes all chips restart math simultaneously, which drops a 48-volt rack rail to 42.79 V (a 6.02% dip). `comatrix_physics` couples the network schedule to electrical circuit physics by staggering four groups of racks 20 millionths of a second apart. Verified in the `ngspice` circuit simulator, this keeps the 48-volt rail at 47.40 V (a 1.28% dip) without adding extra supercapacitor shelves.
+
+### Principle 3 — One Verified Schedule Across Three Hardware Stages
+- **Stage 1 (Today — Existing Linux Servers):** Software stamps departure times directly in Linux with no switch replacement, starting in read-only observation mode.
+- **Stage 2 (Near-Term — Programmable Network Cards):** Generates zero-allocation C firmware (`comatrix_pacer.c`) and synthesizable digital circuit files (`comatrix_supernic_top.sv`) automatically from the same schedule for sub-100-nanosecond accuracy.
+- **Stage 3 (Dedicated Chip):** Verified 42-square-millimeter network chip specification (`comatrix-coord-nic`, 750 MHz at 0.9 V, estimated manufacturing cost $19.66).
+
+### Principle 4 — Honest Measurement and Four-Person Rollout Control
+Every simulated result is hard-locked to `Simulated` (`eligible_for_measured = False`). Only a signed 6-check capture from real physical hardware—confirming cluster ID, card serial numbers, switch counters, clock sync within 250 nanoseconds, workload hash, and operator signature—may be labeled `Measured`. Moving a live pod from observation mode to active pacing requires four independent engineers (networking, power, hardware, and operations) to sign off.
 
 ---
 
-## 4. Measurable North Star Definition of Done
+## 3. Six-Layer Software Structure (Checked Automatically)
 
-1. **Software Fabric Proof (Milestone 1 — Complete in Simulation):** Verified `-25% to -35%` step-time reduction, `+34% to +54%` inference throughput gain, `maxQ ≤ 2`, `< 2%` staggered PDN droop, `7/7` Adversarial Critic pass, and `4/4` SSF silicon verification (`comatrix-coord-nic`).
-2. **Hardware-in-Loop SmartNIC Proof (Milestone 2):** Synthesize `comatrix_slot_pacer.sv` / `comatrix_pacer.c` onto a physical SmartNIC/FPGA testbed with PTP sync `≤ 250 ns` and pass the first 6-mark `Measured` airlock promotion.
-3. **Production Cluster & UCIe SuperNIC Scale (Milestone 3):** Zero-regression shadow-to-active cutover on a multi-rack frontier training/inference pod, followed by MPW/HVM tapeout of the `comatrix-coord-nic` optical SuperNIC chiplet via `silicon-startup-factory`.
+| Layer | Package | Plain-English Responsibility |
+| --- | --- | --- |
+| **Layer 0** | `comatrix_contracts` | Shared data formats and strict `Simulated` vs. `Measured` labeling rules (zero external dependencies). |
+| **Layer 1** | `comatrix_kernel` | Tamper-evident audit log, emergency stop switch, read-only comparison engine, and 4-person rollout tracker. |
+| **Layer 2** | `comatrix_engine` | Packet schedule planner and 64-to-10,240 chip discrete-event simulator. |
+| **Layer 3** | `comatrix_physics` | 48V/800V electrical circuit guard, 12-case fault tester, and hardware cost/power models. |
+| **Layer 4** | `comatrix_silicon` | Automatic C firmware, digital circuit (SystemVerilog), and signed customer ZIP generator. |
+| **Layer 5** | `comatrix_portal` & `comatrix_mcp` | Web interface, interactive lab, plain-English technical paper, 10-slide deck, and agent API. |
+
+---
+
+## 4. Concrete Milestones
+
+1. **Completed in Simulation:** 25.8%–35.0% faster simulated training steps, 34.8%–53.8% faster answering, 2 or fewer queued packets, 1.28% staggered voltage dip, 12/12 safety checks passed, 73/73 automated tests passing, and green Linux CI (`gcc`, `iverilog`, `yosys`, `ngspice`).
+2. **Next Milestone — Physical Server Test:** Run the read-only hardware collector on 2 to 8 real Linux GPU servers with clock sync within 250 nanoseconds to record the first signed `Measured` hardware capture.
+3. **Production & Silicon Milestone:** Complete a 4-person approved canary rollout on a staging pod, then run the generated chip files through open-source foundry tools for physical silicon layout.

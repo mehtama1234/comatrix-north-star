@@ -1,78 +1,67 @@
-# CoMatrix North Star — Commercial Outreach & Shadow-Mode Pilot Playbook
+# CoMatrix — Plain-English Outreach & 30-Day Shadow Pilot Plan
 
-> **Epistemic Posture:** All pre-pilot figures below are explicitly labeled **Simulated / Modeled Targets (`eligible_for_measured = false`)** until verified via a signed 6-mark `ptp4l` + SmartNIC hardware capture on the customer's test pod.
-
----
-
-## Launch Kit Attachments (`exports/launch_kit/`)
-1. `comatrix_executive_deck_10slides.pdf` — 10-slide 16:9 archival executive briefing
-2. `comatrix_technical_whitepaper_v27.pdf` — 8-section technical monograph (`v27.2.0-editorial`)
-3. `comatrix_v4_data_room.zip` — HMAC-SHA256-signed 17-file technical & foundry data room
-4. `customer_pilot_trace_dossier.zip` — Example Room 2 NDA trace-replay proof dossier
+> **Honesty Note:** Every performance figure below comes from computer simulations (`Simulated`, not yet measured on a live customer rack). The 30-day pilot is designed to measure real hardware behavior safely before touching any live production job.
 
 ---
 
-## Persona A — GPU Neoclouds & Frontier AI Factories (Era 1: eBPF EDT + NCCL Shim)
-
-**Pain Point:** 30–60% of H100/B200/MI300X wall-clock time lost in collective barriers (AllReduce, MoE All-to-All, NIXL disaggregated KV-cache) where reactive ECN/DCQCN/PFC only acts *after* queues build.
-
-**Ready-to-Send Email:**
-> **Subject:** Cutting MoE / KV-Cache barrier stalls (-25% to -35% modeled) with zero switch forklift
->
-> Hi [Name],
->
-> Reactive congestion control (DCQCN/ECN/PFC) only reacts after switch buffers fill—leaving frontier GPU pods waiting at every collective barrier.
->
-> We built **CoMatrix North Star**, a deterministic packet-pacing + rack-phase power co-scheduler that runs today as a zero-forklift Linux TC eBPF EDT (`skb->tstamp`) + `libcomatrix_nccl` shim in **strict shadow mode** (`CSR_CTRL_SHADOW_ONLY=1`). In our 64→10,240-GPU Fat-Tree and ngspice RLC models, it holds endpoint queues `<= 2` packets, cuts simulated step time by **25.8%–35.0%**, and keeps 48V/800V busbar droop at **1.28%** (< 5% rail floor).
->
-> **Proposed 2-Week Shadow Pilot (Zero Risk):**
-> 1. Send us one anonymized PyTorch Kineto / Chakra or NIXL trace — we return a SHA-256-signed proof dossier showing your exact predicted step-time & CapEx impact.
-> 2. Run our read-only `ptp4l` + RDMA collector on a 2–8 node staging pod to verify `<= 250 ns` sync and shadow parity before touching a single live job.
->
-> Attached: 10-slide executive deck + technical whitepaper. Open to a 15-minute live walkthrough of the 2.5D workbench?
+## Ready-to-Attach Files (`exports/launch_kit/`)
+1. `comatrix_executive_deck_10slides.pdf` — 10-slide plain-English presentation
+2. `comatrix_technical_whitepaper_v27.pdf` — 8-section plain-English technical paper
+3. `comatrix_v4_data_room.zip` — Signed 17-file technical & circuit verification archive
+4. `customer_pilot_trace_dossier.zip` — Example signed trace-replay report
 
 ---
 
-## Persona B — 800V DC Data Center Power Operators & GPU-SPV Private Credit Lenders
+## 1. For AI Data Center & Cloud Operators (Faster Training and Answering)
 
-**Pain Point:** Synchronous AI compute resumption induces `di/dt` current surges (`>6%` busbar droop), forcing expensive supercapacitor IPS shelves (`>$5M` per 96 MW pod) and compressing GPU-SPV debt service coverage ratios (DSCR).
+**Subject:** Cutting GPU network waiting time (25%–35% simulated) without replacing switches
 
-**Ready-to-Send Email:**
-> **Subject:** Software-defined 48V/800V di/dt smoothing (>$5M CapEx avoided / 96 MW pod, DSCR 1.31x -> 1.56x modeled)
->
-> Hi [Name],
->
-> Synchronized AI training steps create microsecond current surges that dip 48V/800V rack rails below the 5% safe floor—forcing hyperscalers to over-provision supercapacitor shelves and leaving GPU-SPV lenders exposed to lower effective MFU.
->
-> **CoMatrix North Star** micro-staggers rack compute resumption across 4 phase groups × 20 µs—verified in executable `ngspice` RLC transient models (`42.79 V -> 47.40 V`, `6.02% -> 1.28%` droop)—while providing an auditable, hash-chained `AuditLedger` and 4-specialist canary quorum for institutional credit underwriting.
->
-> In our modeled 96 MW pod + $250M GPU-SPV underwriting run, this avoids **>$5M in supercapacitor CapEx** and lifts modeled **DSCR from 1.31x to 1.56x** (~105 bps spread compression).
->
-> Attached: 10-slide briefing + HMAC-signed Executive Data Room. Happy to walk your engineering or credit committee through the live physics & SPV calculator.
+Hi [Name],
 
----
+In large GPU clusters, thousands of chips finish a round of math and send data across the network at the exact same instant. Standard Ethernet switches only send slow-down signals after switch buffers fill up, forcing every chip to wait for the slowest delayed message.
 
-## Persona C — SmartNIC, DPU & Optical Interconnect Silicon Partners (Era 2–3: `comatrix-coord-nic`)
+We built **CoMatrix**, which schedules non-overlapping microsecond send times on existing Linux servers and offsets rack power restarts by 20 millionths of a second so 48-volt power bars stay steady. In our computer simulations (64 to 10,240 chips), waiting drops from 1,222 to 91 microseconds, training steps run 25.8% to 35.0% faster, and rack voltage dip stays at 1.28% (well inside the 5% safe limit).
 
-**Pain Point:** Hand-written SmartNIC RTL drifts from host collective software; optical/CPO interconnects need sub-100 ns deterministic slot pacers with hardware fail-closed PTP watchdogs.
+**Proposed 30-Day Read-Only Pilot (Zero Risk to Live Jobs):**
+1. Share one anonymized workload trace — we send back a signed report estimating your exact time and hardware savings.
+2. Run our read-only collector on 2 to 8 staging servers to verify real clock sync (within 250 nanoseconds) and compare our schedule against your current network without changing live traffic.
 
-**Ready-to-Send Email:**
-> **Subject:** OpenLane 2 / 512-bit AXI-Stream SuperNIC Slot Pacer RTL + 42 mm² UCIe Chiplet (`comatrix-coord-nic`)
->
-> Hi [Name],
->
-> We auto-emit bit-exact C99 firmware (`comatrix_pacer.c`) and synthesizable 512-bit AXI-Stream SystemVerilog RTL (`comatrix_supernic_top.sv` with hardware `CSR_CTRL_SHADOW_ONLY=1` reset and 250 ns PTP drift watchdog) directly from our deterministic fabric timetable—verified on every commit via `gcc`, `iverilog`, `yosys`, `ngspice`, SymbiYosys SVA, and Cocotb.
->
-> Our companion **42 mm² Optical SuperNIC chiplet (`comatrix-coord-nic`)** is packaged with OpenLane 2 IHP SG13G2 constraints (`750 MHz @ 0.9 V`, modeled BOM `$19.66`, `97.27%` gross margin) and ready for FPGA/SmartNIC co-development or shuttle tapeout.
->
-> Attached: 10-slide deck + 16-file RTL/OpenLane/SPICE tapeout summary. Interested in reviewing the AXI-Stream RTL and co-design roadmap?
+Attached: 10-slide presentation and plain-English technical paper. Would you like a 15-minute live walkthrough of the simulator?
 
 ---
 
-## 30-Day Shadow-Mode Pilot SOW Checklist
-| Phase | Duration | Deliverable | Safety Gate |
-| --- | --- | --- | --- |
-| **1. Trace Replay** | Days 1–5 | Room 2 NDA ingestion of customer Kineto/NIXL trace -> signed `.zip` dossier | Offline only (`physical_execution_authorized = False`) |
-| **2. HIL Read-Only** | Days 6–15 | Run `scripts/hil_collect_linux.py` on 2–8 staging nodes (`ptp4l` + RDMA counters) | 6-mark airlock verification (`ptp_offset_ns <= 250`) |
-| **3. Shadow Parity** | Days 16–25 | Compile `comatrix_edt_pacer.bpf.c` + `libcomatrix_nccl` in `SHADOW_ONLY` mode | Zero packet drops; `ShadowDiffEngine` parity pass |
-| **4. Canary Review** | Days 26–30 | 4-specialist quorum review (`fabric`, `physics`, `silicon`, `ops`) | Explicit human sign-off required before `CANARY_10PCT` |
+## 2. For Data Center Power Operators & Cluster Lenders (Stable Voltage & Lower Hardware Cost)
+
+**Subject:** Smoothing 48V/800V rack power surges in timing software (modeled >$5M saved per 96 MW hall)
+
+Hi [Name],
+
+When thousands of AI chips restart full-power math on the exact same microsecond, copper power bars resist the sudden jump in current and voltage drops below the 5% safe limit. Today, operators buy millions of dollars of extra supercapacitor battery shelves to absorb those surges.
+
+**CoMatrix** spreads rack restarts across four groups spaced 20 millionths of a second apart. Verified in the `ngspice` circuit simulator, this raises the lowest 48-volt busbar reading from 42.79 V (unsafe) to 47.40 V (1.28% dip, safe). In our 96-megawatt hall model, this avoids over $5M in extra rack power hardware and improves modeled loan debt coverage on a $250M cluster from 1.31x to 1.56x.
+
+Attached: 10-slide briefing and signed verification archive. Happy to walk your engineering or credit team through the live circuit model.
+
+---
+
+## 3. For Network Card & Chip Partners (Automated Hardware Generation)
+
+**Subject:** Auto-generated C firmware & 800G SystemVerilog packet timer verified in automated Linux CI
+
+Hi [Name],
+
+To avoid drift between host networking software and custom hardware, **CoMatrix** generates zero-allocation C firmware and synthesizable 512-bit SystemVerilog logic directly from the same verified packet schedule. Every commit runs automated compilation and verification with `gcc`, `iverilog`, `yosys`, and `ngspice`.
+
+The hardware block starts in read-only observation mode at reset and automatically stops active pacing if clock synchronization drifts beyond 250 nanoseconds. Our companion 42-square-millimeter network chip design (`comatrix-coord-nic`, 750 MHz at 0.9 V) is ready for FPGA prototyping or co-development.
+
+Attached: 10-slide deck and technical paper. Open to reviewing the generated circuit files together?
+
+---
+
+## 30-Day Shadow-Mode Pilot Schedule
+| Week | Activity | Safety Rule |
+| --- | --- | --- |
+| **Week 1** | Run customer's anonymized workload trace offline and deliver signed report | Offline only; zero connection to live servers |
+| **Week 2** | Run read-only clock & counter collector on 2–8 staging servers | Verify clock sync within 250 ns and all 6 signed checks |
+| **Week 3** | Run Linux timing software in read-only observation mode | Compare predicted vs. actual packets; zero live changes |
+| **Week 4** | Review results with 4 engineers (network, power, hardware, ops) | All 4 must sign off before any 10% canary test |

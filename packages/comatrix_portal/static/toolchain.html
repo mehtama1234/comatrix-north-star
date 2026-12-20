@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CoMatrix North Star — Toolchain, EDA, HIL &amp; MCP Worktools Console</title>
+<title>CoMatrix — Developer &amp; Engineer Tools</title>
 <link rel="stylesheet" href="/static/editorial.css">
 <style>
   .code-block { background: var(--sd-studio); border: 1px solid var(--sd-rule-strong); border-radius: 3px; padding: 14px 16px; font-family: var(--sd-font-mono); font-size: 11.5px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--sd-ink); margin: 10px 0 0; }
   .tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .tool-note { font-size: 14px; color: var(--sd-muted); margin: 4px 0 8px; }
   @media (max-width: 900px) { .tool-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -18,34 +19,35 @@
       <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
       <path d="M10 6.5h4M6.5 10v4M17.5 10v4M10 17.5h4"/>
     </svg>
-    <span>CoMatrix North Star</span>
+    <span>CoMatrix</span>
   </a>
   <nav class="step-nav" aria-label="Site navigation">
-    <a class="step-btn" href="/landing">Landing</a>
-    <a class="step-btn" href="/">Workbench</a>
+    <a class="step-btn" href="/landing">Overview</a>
+    <a class="step-btn" href="/">Interactive Lab</a>
     <a class="step-btn" href="/whitepaper">Whitepaper</a>
-    <a class="step-btn" href="/ventures">Ventures A-Z</a>
-    <a class="step-btn active" href="/toolchain">Toolchain</a>
+    <a class="step-btn" href="/ventures">Roadmap A-Z</a>
+    <a class="step-btn active" href="/toolchain">Tools</a>
     <a class="step-btn" href="/deck">10-Slide Deck</a>
   </nav>
   <div class="top-tools">
     <button class="tool-pill" data-theme-toggle type="button">Dark paper</button>
-    <a class="tool-pill" href="/metrics">Prometheus /metrics</a>
+    <a class="tool-pill" href="/metrics">Live Metrics</a>
   </div>
 </header>
 
 <main class="wrap" style="padding-top:24px">
-  <p class="eyebrow">Developer &amp; Silicon Architect Worktools · Zero External PyPI Deps</p>
-  <h1 class="display">End-to-end toolchain from eBPF <em>to OpenLane 2 GDSII &amp; MCP.</em></h1>
-  <p class="lede">Every stage below is wired into automated GitHub Actions Linux CI (<code>gcc</code>, <code>iverilog</code>, <code>yosys</code>, <code>ngspice</code>) and exposed to both human engineers via CLI and AI coding agents via JSON-RPC 2.0 MCP.</p>
+  <p class="eyebrow">Command-Line Tools for Engineers · Zero External Python Packages</p>
+  <h1 class="display">Commands to build, test, and verify <em>every layer of the system.</em></h1>
+  <p class="lede">Each block below explains what the tool does in plain language before showing the exact command. All hardware and circuit commands run automatically on Linux in GitHub Actions.</p>
 
   <section class="tool-grid">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <p class="eyebrow" style="margin:0">01 · Open-Source EDA &amp; SPICE CI Pipeline</p>
-        <span class="state-tag state-verified">Ubuntu CI · Passing</span>
+        <p class="eyebrow" style="margin:0">01 · Hardware &amp; Electrical Circuit Tests</p>
+        <span class="state-tag state-verified">Automated CI · Passing</span>
       </div>
-      <h2 class="sec-title" style="margin-top:6px">Real C99, SystemVerilog, Yosys &amp; ngspice</h2>
+      <h2 class="sec-title" style="margin-top:6px">Compile C Code, Digital Circuits &amp; 48V Power Simulation</h2>
+      <p class="tool-note">Exports the C firmware, chip logic files, and electrical netlist, then compiles and simulates each one with standard open-source tools.</p>
       <div class="code-block">python cli/comatrix_cli.py tapeout-pack --out exports/ci_tapeout
 gcc -std=c99 -Wall -Wextra -Werror comatrix_pacer.c test_comatrix_pacer.c -o test_pacer
 iverilog -g2012 -o supernic_tb.vvp comatrix_supernic_top.sv comatrix_supernic_top_tb.sv
@@ -56,42 +58,45 @@ ngspice -b spice/comatrix_pdn_transient.sp</div>
 
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <p class="eyebrow" style="margin:0">02 · Linux Kernel eBPF EDT &amp; NCCL Shim</p>
-        <span class="state-tag state-verified">Shadow Default = 1</span>
+        <p class="eyebrow" style="margin:0">02 · Linux Server Packet Timing</p>
+        <span class="state-tag state-verified">Read-Only Default</span>
       </div>
-      <h2 class="sec-title" style="margin-top:6px">Zero-Forklift Host Pacing</h2>
-      <div class="code-block"># Compile &amp; attach Earliest Departure Time TC hook (Linux &gt;= 5.10)
+      <h2 class="sec-title" style="margin-top:6px">Attach Scheduled Send Times on Existing Linux Hosts</h2>
+      <p class="tool-note">Compiles the small Linux kernel timing program and collective communication library so packets leave at their scheduled microsecond.</p>
+      <div class="code-block"># Compile and attach Linux kernel departure timer
 clang -O2 -target bpf -c ebpf/comatrix_edt_pacer.bpf.c -o comatrix_edt_pacer.o
 tc qdisc replace dev eth0 root fq
 tc filter add dev eth0 egress bpf da obj comatrix_edt_pacer.o sec tc
 
-# Compile zero-malloc libcomatrix_nccl collective shim
+# Compile zero-allocation collective shim library
 gcc -std=c99 -Wall -Wextra -Werror -c nccl-plugin/comatrix_nccl_shim.c</div>
     </div>
 
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <p class="eyebrow" style="margin:0">03 · Hardware-in-Loop (HIL) 6-Mark Airlock</p>
-        <span class="state-tag state-waiting">Fail-Closed Gate</span>
+        <p class="eyebrow" style="margin:0">03 · Real Hardware Measurement Gate</p>
+        <span class="state-tag state-waiting">6-Check Verification</span>
       </div>
-      <h2 class="sec-title" style="margin-top:6px">ptp4l + SmartNIC RDMA Counter Collector</h2>
-      <div class="code-block"># Dry-run emulated capture (hard-locked eligible_for_measured=false)
+      <h2 class="sec-title" style="margin-top:6px">Record Real Server Clock Sync &amp; Network Counters</h2>
+      <p class="tool-note">Collects clock offset and hardware packet counters from a real Linux server and verifies all 6 cryptographic checks before labeling results Measured.</p>
+      <div class="code-block"># Test run without real hardware (locked to Simulated)
 python scripts/hil_collect_linux.py --dry-run-emulated --out capture.json
 
-# Run fail-closed 6-mark airlock verification
+# Verify all 6 signed hardware checks
 python cli/comatrix_cli.py hil-ingest capture.json --secret "$COMATRIX_HMAC_SECRET"</div>
     </div>
 
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <p class="eyebrow" style="margin:0">04 · Production SRE &amp; Executive Data Room</p>
-        <span class="state-tag state-verified">SQLite WAL + HMAC</span>
+        <p class="eyebrow" style="margin:0">04 · Operations, Backups &amp; Investor Bundles</p>
+        <span class="state-tag state-verified">Persistent Database</span>
       </div>
-      <h2 class="sec-title" style="margin-top:6px">Backup, Config-Check &amp; Data Room CLI</h2>
+      <h2 class="sec-title" style="margin-top:6px">Check Secrets, Back Up State &amp; Export Signed Bundles</h2>
+      <p class="tool-note">Verifies production environment settings, takes safe live database backups, and builds the signed ZIP package for customer due diligence.</p>
       <div class="code-block">python cli/comatrix_cli.py config-check
 python cli/comatrix_cli.py backup --db /data/comatrix_state.db --out /backups/state.db
 python cli/comatrix_cli.py data-room --out exports/comatrix_v4_data_room.zip
-python cli/comatrix_cli.py horizons-n-to-z</div>
+python scripts/build_launch_kit.py</div>
     </div>
   </section>
 
@@ -100,20 +105,20 @@ python cli/comatrix_cli.py horizons-n-to-z</div>
   <section class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
       <div>
-        <p class="eyebrow" style="margin:0">Live Agent &amp; Cloud Control Plane Surfaces</p>
-        <h2 class="sec-title" style="margin:4px 0 0">JSON-RPC 2.0 MCP Server &amp; OpenAPI 3.1.0 Endpoints</h2>
+        <p class="eyebrow" style="margin:0">Web &amp; Automation Endpoints</p>
+        <h2 class="sec-title" style="margin:4px 0 0">HTTP API Routes &amp; Automated Agent Interface</h2>
       </div>
-      <span class="state-tag state-verified">8 MCP Tools · 16 HTTP Routes</span>
+      <span class="state-tag state-verified">8 Agent Tools · 16 HTTP Routes</span>
     </div>
     <table class="manifest-table">
-      <thead><tr><th>Surface</th><th>Endpoint / Tool</th><th>Purpose</th></tr></thead>
+      <thead><tr><th>Category</th><th>Address / Command</th><th>What It Does</th></tr></thead>
       <tbody>
-        <tr><td>Probes</td><td class="mono">GET /livez · /readyz · /metrics</td><td>Kubernetes/Render probes, SQLite WAL check &amp; Prometheus gauges</td></tr>
-        <tr><td>Simulation</td><td class="mono">POST /api/interactive-eval · GET /api/scale-10k</td><td>Live 4-tier verification pyramid &amp; 10,240-GPU Fat-Tree sweep</td></tr>
-        <tr><td>Physics &amp; Silicon</td><td class="mono">GET /api/spice-waveform · /api/silicon-floorplan</td><td>48V/800V RLC transient V(t) &amp; 42 mm² die floorplan + CSR map</td></tr>
-        <tr><td>Horizons A-Z</td><td class="mono">GET /api/horizons-d-to-m · /api/horizons-n-to-z</td><td>Live 26-horizon ComatrixBench planetary conformance</td></tr>
-        <tr><td>Room 2 NDA</td><td class="mono">POST /api/nda/cutover-quorum · GET /api/nda/dossier.zip</td><td>4-specialist canary quorum &amp; signed SHA-256 customer dossier</td></tr>
-        <tr><td>MCP Agent</td><td class="mono">python cli/comatrix_cli.py mcp</td><td>8 JSON-RPC 2.0 tools + 3 resources over stdio for coding agents</td></tr>
+        <tr><td>Health Checks</td><td class="mono">GET /livez · /readyz · /metrics</td><td>Confirms server is running, database is writable, and exports live gauges</td></tr>
+        <tr><td>Simulation</td><td class="mono">POST /api/interactive-eval · GET /api/scale-10k</td><td>Runs custom timing/power scenarios and the 64-to-10,240 chip scaling test</td></tr>
+        <tr><td>Power &amp; Chip</td><td class="mono">GET /api/spice-waveform · /api/silicon-floorplan</td><td>Returns the 48-volt voltage curve and 42 mm² network chip block layout</td></tr>
+        <tr><td>Roadmap A-Z</td><td class="mono">GET /api/horizons-d-to-m · /api/horizons-n-to-z</td><td>Returns live verification checks for all 26 long-term engineering stages</td></tr>
+        <tr><td>Private Customer</td><td class="mono">POST /api/nda/cutover-quorum · GET /api/nda/dossier.zip</td><td>Manages 4-engineer rollout sign-offs and downloads signed customer ZIPs</td></tr>
+        <tr><td>Agent Server</td><td class="mono">python cli/comatrix_cli.py mcp</td><td>Exposes 8 structured tools and 3 documents for automated coding agents</td></tr>
       </tbody>
     </table>
   </section>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CoMatrix North Star — 10-Slide 16:9 Executive Architectural Deck</title>
+<title>CoMatrix — 10-Slide Executive Presentation</title>
 <link rel="stylesheet" href="/static/editorial.css">
 <style>
   body { background: var(--sd-paper); padding: 18px 24px 64px; }
@@ -16,184 +16,184 @@
   .slide-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 28px; align-items: center; }
   .slide-cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-self: center; }
   svg.arch { width: 100%; height: auto; display: block; border: 1px solid var(--sd-rule); background: var(--sd-studio); }
-  @media (max-width: 860px) { .slide { aspect-ratio: auto; padding: 22px; } .slide-grid, .slide-cols3 { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) { .slide { aspect-ratio: auto; padding: 22px; } .slide-grid, .slide-cols3 { grid-template-columns: 1fr; } .deck-bar { flex-wrap: wrap; } }
   @media print { body { padding: 0; background: #fff; } .deck-bar { display: none; } .slide { margin: 0; border: 1px solid #999; } }
 </style>
 </head>
 <body>
 <div class="deck-bar">
-  <span><strong>CoMatrix North Star</strong> · 10-Slide 16:9 Architectural Briefing</span>
-  <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <a class="tool-pill" href="/landing">Landing</a>
-    <a class="tool-pill" href="/">2.5D Workbench</a>
+  <span><strong>CoMatrix</strong> · 10-Slide Plain-English Presentation</span>
+  <div style="display:flex;gap:8px;flex-wrap:nowrap">
+    <a class="tool-pill" href="/landing">Overview</a>
+    <a class="tool-pill" href="/">Interactive Lab</a>
     <a class="tool-pill" href="/whitepaper">Whitepaper</a>
-    <a class="tool-pill" href="/ventures">Ventures A-Z</a>
-    <a class="tool-pill" href="/toolchain">Toolchain</a>
+    <a class="tool-pill" href="/ventures">Roadmap A-Z</a>
+    <a class="tool-pill" href="/toolchain">Tools</a>
     <button class="tool-pill" type="button" data-print-btn>Print / PDF</button>
   </div>
 </div>
 
 <!-- SLIDE 01 -->
 <section class="slide">
-  <div class="eyebrow">Slide 01 · The North Star Thesis</div>
+  <div class="eyebrow">Slide 01 · The Core Problem &amp; Solution</div>
   <div class="slide-grid">
     <div>
-      <h1 class="display" style="font-size:38px">The smartest chip is the one <em>that never waits.</em></h1>
-      <p class="lede" style="font-size:16px">CoMatrix North Star co-schedules network packets, GPU compute steps, and 48V/800V rack electrical power in one closed, verified loop—from zero-forklift eBPF today to UCIe Optical SuperNIC silicon tomorrow.</p>
+      <h1 class="display" style="font-size:36px">AI chips spend up to half their time <em>waiting on each other.</em></h1>
+      <p class="lede" style="font-size:16px">CoMatrix schedules the exact microsecond each computer sends data and offsets when each rack restarts full-power math—removing network waiting while keeping rack electrical voltage steady.</p>
     </div>
-    <svg class="arch" viewBox="0 0 420 240" role="img" aria-label="Before and after step-time comparison">
-      <text x="20" y="34" font-family="sans-serif" font-size="11.5" fill="#5a5047">WITHOUT COMATRIX (UNCOORDINATED ECMP)</text>
+    <svg class="arch" viewBox="0 0 420 240" role="img" aria-label="Training step time before and after scheduled packet delivery">
+      <text x="20" y="34" font-family="sans-serif" font-size="11.5" fill="#5a5047">STANDARD NETWORK (CHIPS SEND AT ONCE)</text>
       <rect x="20" y="46" width="350" height="32" fill="#5a5047"/>
-      <text x="20" y="114" font-family="sans-serif" font-size="11.5" fill="#9a4a22" font-weight="700">WITH COMATRIX (DETERMINISTIC LOCKSTEP)</text>
+      <text x="20" y="114" font-family="sans-serif" font-size="11.5" fill="#9a4a22" font-weight="700">COMATRIX (SCHEDULED SEND TIMES)</text>
       <rect x="20" y="126" width="238" height="32" fill="#9a4a22"/>
       <line x1="258" y1="42" x2="258" y2="86" stroke="#9a4a22" stroke-dasharray="4 3" stroke-width="1.5"/>
       <line x1="258" y1="122" x2="258" y2="168" stroke="#9a4a22" stroke-dasharray="4 3" stroke-width="1.5"/>
-      <text x="20" y="188" font-family="monospace" font-size="12.5" fill="#9a4a22" font-weight="600">Result: -25.8% to -35.0% step time reduction</text>
-      <text x="20" y="218" font-family="monospace" font-size="11" fill="#5a5047">Evidence: Simulated · 64-GPU 8-Rack Cluster</text>
+      <text x="20" y="188" font-family="monospace" font-size="12.5" fill="#9a4a22" font-weight="600">Simulated result: 25.8% to 35.0% faster steps</text>
+      <text x="20" y="218" font-family="monospace" font-size="11" fill="#5a5047">64 graphics chips · 8 racks · Computer simulation</text>
     </svg>
   </div>
-  <div class="slide-foot"><span>CoMatrix North Star · v27.1.0-prod</span><span>01 / 10</span></div>
+  <div class="slide-foot"><span>CoMatrix · Plain-English Briefing</span><span>01 / 10</span></div>
 </section>
 
 <!-- SLIDE 02 -->
 <section class="slide">
-  <div class="eyebrow">Slide 02 · The 2026 SOTA Silo Gap</div>
+  <div class="eyebrow">Slide 02 · Three Physical Causes of Wasted Data Center Capacity</div>
   <div class="slide-cols3">
-    <div class="card"><p class="eyebrow">Silo 1 · Networking</p><h2 class="sec-title">Reactive Congestion</h2><p style="font-size:14px;color:var(--sd-muted)">RoCEv2/DCQCN and UEC 1.0 react after switch queues build. Endpoint incast stalls every GPU at the collective barrier.</p></div>
-    <div class="card" style="border-color:var(--sd-rust)"><p class="eyebrow" style="color:var(--sd-rust)">Silo 2 · Rack Power</p><h2 class="sec-title">di/dt Power Storms</h2><p style="font-size:14px;color:var(--sd-muted)">Naive lockstep resumption dips 48V/800V rails by &gt;6%, forcing expensive hardware supercapacitor IPS shelves.</p></div>
-    <div class="card"><p class="eyebrow">Silo 3 · Silicon &amp; Trust</p><h2 class="sec-title">Unverified Claims</h2><p style="font-size:14px;color:var(--sd-muted)">Hand-written RTL drifts from software; vendors pitch illustrative decks without fail-closed epistemic proof.</p></div>
+    <div class="card"><p class="eyebrow">1 · Network Collisions</p><h2 class="sec-title">Late Slow-Downs</h2><p style="font-size:14.5px;color:var(--sd-muted)">Standard networks only ask senders to slow down after switch memory fills up. Every chip must pause until the last delayed message arrives.</p></div>
+    <div class="card" style="border-color:var(--sd-rust)"><p class="eyebrow" style="color:var(--sd-rust)">2 · Electrical Voltage Dip</p><h2 class="sec-title">Sudden Current Spikes</h2><p style="font-size:14.5px;color:var(--sd-muted)">When thousands of chips resume math on the exact same microsecond, copper power bars resist the sudden current jump and voltage drops below 5%.</p></div>
+    <div class="card"><p class="eyebrow">3 · Hardware Drift</p><h2 class="sec-title">Unverified Claims</h2><p style="font-size:14.5px;color:var(--sd-muted)">Software teams and chip teams work separately, and many benchmark decks mix computer estimates with real hardware numbers.</p></div>
   </div>
-  <div class="slide-foot"><span>2026 SOTA Synthesis · NORTH_STAR_VISION.md</span><span>02 / 10</span></div>
+  <div class="slide-foot"><span>First-Principles Diagnosis</span><span>02 / 10</span></div>
 </section>
 
 <!-- SLIDE 03 -->
 <section class="slide">
-  <div class="eyebrow">Slide 03 · 10,240-GPU Scale-Out Proof</div>
+  <div class="eyebrow">Slide 03 · Scaling From 64 to 10,240 Graphics Chips</div>
   <div class="slide-grid">
     <div>
-      <h2 class="sec-title" style="font-size:30px">Traffic jams grow faster than your cluster—CoMatrix stays flat.</h2>
-      <p class="lede" style="font-size:16px">Across a 3-tier Rail-Optimized Fat-Tree from 64 to 10,240 GPUs, uncoordinated ECMP barrier stall climbs to <strong>1,222 µs</strong> while CoMatrix holds flat at <strong>91 µs</strong> (maxQ ≤ 2, Simulated).</p>
+      <h2 class="sec-title" style="font-size:29px">Uncoordinated waiting grows rapidly with cluster size. Scheduled delivery stays flat.</h2>
+      <p class="lede" style="font-size:16px">Across a 10,240-chip network model, uncoordinated waiting climbs to <strong>1,222 microseconds</strong> per step. With scheduled send times, waiting stays flat at <strong>91 microseconds</strong> with 2 or fewer packets queued at any port.</p>
     </div>
-    <svg class="arch" viewBox="0 0 420 240" role="img" aria-label="64 to 10,240 GPU barrier scaling curve">
+    <svg class="arch" viewBox="0 0 420 240" role="img" aria-label="Waiting time from 64 to 10,240 chips">
       <line x1="40" y1="200" x2="395" y2="200" stroke="#2b2622"/><line x1="40" y1="24" x2="40" y2="200" stroke="#2b2622"/>
       <path d="M50 182 L135 168 L220 144 L305 98 L385 44" fill="none" stroke="#2b2622" stroke-width="2.2" stroke-dasharray="5 4"/>
       <path d="M50 192 L135 190 L220 188 L305 186 L385 184" fill="none" stroke="#9a4a22" stroke-width="2.8"/>
-      <text x="275" y="42" font-family="monospace" font-size="11.5" fill="#2b2622">ECMP: 1,222 us</text>
-      <text x="268" y="176" font-family="monospace" font-size="11.5" fill="#9a4a22">CoMatrix: 91 us</text>
-      <text x="44" y="218" font-family="monospace" font-size="10.5" fill="#5a5047">64 GPUs</text>
-      <text x="330" y="218" font-family="monospace" font-size="10.5" fill="#5a5047">10,240 GPUs</text>
+      <text x="235" y="42" font-family="monospace" font-size="11.5" fill="#2b2622">Uncoordinated: 1,222 us</text>
+      <text x="250" y="176" font-family="monospace" font-size="11.5" fill="#9a4a22">Scheduled: 91 us</text>
+      <text x="44" y="218" font-family="monospace" font-size="10.5" fill="#5a5047">64 chips</text>
+      <text x="322" y="218" font-family="monospace" font-size="10.5" fill="#5a5047">10,240 chips</text>
     </svg>
   </div>
-  <div class="slide-foot"><span>Rail-Optimized 3-Tier Fat-Tree · ADR-0010 / ADR-0012</span><span>03 / 10</span></div>
+  <div class="slide-foot"><span>Multi-Rack Network Simulation · Simulated</span><span>03 / 10</span></div>
 </section>
 
 <!-- SLIDE 04 -->
 <section class="slide">
-  <div class="eyebrow">Slide 04 · Coupled 48V/800V RLC Transient Proof</div>
+  <div class="eyebrow">Slide 04 · Protecting 48-Volt Rack Power Bars</div>
   <div class="slide-grid">
     <div>
-      <h2 class="sec-title" style="font-size:30px">Software-defined di/dt power smoothing verified in ngspice.</h2>
-      <p class="lede" style="font-size:16px">4-group × 20 µs rack-phase micro-staggering lifts the 48V rail minimum from <strong>42.79 V (CONFLICT)</strong> to <strong>47.40 V (SAFE)</strong>—cutting droop from 6.02% to 1.28% without supercapacitor forklifts.</p>
+      <h2 class="sec-title" style="font-size:29px">Spacing rack restarts by 20 microseconds prevents voltage drops.</h2>
+      <p class="lede" style="font-size:16px">Verified in the <code>ngspice</code> circuit simulator: starting 4 rack groups 20 millionths of a second apart lifts the lowest rail voltage from <strong>42.79 V (unsafe)</strong> to <strong>47.40 V (safe)</strong>—cutting the voltage dip from 6.02% to 1.28%.</p>
     </div>
-    <svg class="arch" viewBox="0 0 420 240" role="img" aria-label="48V rail voltage transient waveform">
+    <svg class="arch" viewBox="0 0 420 240" role="img" aria-label="48-volt rack power curve before and after staggering">
       <line x1="20" y1="60" x2="400" y2="60" stroke="#2b2622"/>
       <line x1="20" y1="145" x2="400" y2="145" stroke="#9a4a22" stroke-dasharray="5 4" stroke-width="1.5"/>
-      <text x="24" y="138" font-family="sans-serif" font-size="11" fill="#9a4a22">5.0% SAFE RAIL FLOOR (45.6 V)</text>
+      <text x="24" y="138" font-family="sans-serif" font-size="11" fill="#9a4a22">5% SAFE VOLTAGE LIMIT (45.6 V)</text>
       <path d="M20 60 L95 60 L125 202 L175 76 L260 110 L400 62" fill="none" stroke="#5a5047" stroke-width="2" stroke-dasharray="4 3"/>
       <path d="M20 60 L95 60 L165 82 L250 74 L400 61" fill="none" stroke="#9a4a22" stroke-width="2.8"/>
-      <text x="135" y="218" font-family="monospace" font-size="11.5" fill="#5a5047">Naive: 42.79 V (6.02% dip)</text>
+      <text x="135" y="218" font-family="monospace" font-size="11.5" fill="#5a5047">All at once: 42.79 V (6.02% dip)</text>
       <text x="195" y="102" font-family="monospace" font-size="11.5" fill="#9a4a22">Staggered: 47.40 V (1.28%)</text>
     </svg>
   </div>
-  <div class="slide-foot"><span>SenseToSiliconPhysicsGuard + ngspice CI · ADR-0003 / ADR-0014</span><span>04 / 10</span></div>
+  <div class="slide-foot"><span>Circuit Simulation Verified in Automated CI (ngspice)</span><span>04 / 10</span></div>
 </section>
 
 <!-- SLIDE 05 -->
 <section class="slide">
-  <div class="eyebrow">Slide 05 · Three Commercial Deployment Eras</div>
+  <div class="eyebrow">Slide 05 · Three-Stage Deployment Path</div>
   <div class="slide-cols3">
-    <div class="card"><p class="eyebrow">Era 1 · Today</p><h2 class="sec-title">eBPF &amp; NCCL Shim</h2><p style="font-size:14px;color:var(--sd-muted)">Linux TC EDT (`skb->tstamp`) + zero-malloc `libcomatrix_nccl` validated in shadow parity on existing H100/B200/MI300X clusters.</p></div>
-    <div class="card" style="border-color:var(--sd-rust)"><p class="eyebrow" style="color:var(--sd-rust)">Era 2 · SmartNIC</p><h2 class="sec-title">AXI-Stream RTL</h2><p style="font-size:14px;color:var(--sd-muted)">`comatrix_supernic_top.sv` + C99 firmware + SymbiYosys SVA + Cocotb verified live via `gcc`/`iverilog`/`yosys` in CI.</p></div>
-    <div class="card"><p class="eyebrow">Era 3 · Foundry</p><h2 class="sec-title">Optical SuperNIC</h2><p style="font-size:14px;color:var(--sd-muted)">`comatrix-coord-nic` (42 mm², 750 MHz @ 0.9 V, IHP SG13G2 OpenLane 2, BOM $19.66, 97.27% margin, SSF 4/4 PASS).</p></div>
+    <div class="card"><p class="eyebrow">Stage 1 · Today</p><h2 class="sec-title">Linux Software</h2><p style="font-size:14.5px;color:var(--sd-muted)">Stamps send times inside existing Linux servers with no switch replacement. Starts in read-only observation mode.</p></div>
+    <div class="card" style="border-color:var(--sd-rust)"><p class="eyebrow" style="color:var(--sd-rust)">Stage 2 · Near-Term</p><h2 class="sec-title">Network Card Logic</h2><p style="font-size:14.5px;color:var(--sd-muted)">Auto-generates C firmware and digital circuit files from the same schedule—tested automatically on every commit.</p></div>
+    <div class="card"><p class="eyebrow">Stage 3 · Dedicated</p><h2 class="sec-title">Custom Network Chip</h2><p style="font-size:14.5px;color:var(--sd-muted)">42-square-millimeter network chip design verified at 750 MHz and 0.9 V (estimated manufacturing cost $19.66).</p></div>
   </div>
-  <div class="slide-foot"><span>Day-0 Hardware-Software Parity · ADR-0006 / ADR-0013</span><span>05 / 10</span></div>
+  <div class="slide-foot"><span>One Verified Schedule Across Software, Cards, and Custom Silicon</span><span>05 / 10</span></div>
 </section>
 
 <!-- SLIDE 06 -->
 <section class="slide">
-  <div class="eyebrow">Slide 06 · 42 mm² Custom SuperNIC Die Floorplan</div>
+  <div class="eyebrow">Slide 06 · 42 mm² Custom Network Chip Layout</div>
   <div class="slide-grid">
     <div>
-      <h2 class="sec-title" style="font-size:28px">OpenLane 2 IHP SG13G2 prototype → 28nm Photonics production.</h2>
-      <p class="lede" style="font-size:15.5px">Hardware CSR block defaults to <code>CSR_CTRL_SHADOW_ONLY=1</code> at reset and automatically latches fail-closed halt if IEEE-1588 PTP offset exceeds 250 ns.</p>
+      <h2 class="sec-title" style="font-size:28px">Built-in hardware safety switches prevent bad timing from reaching the network.</h2>
+      <p class="lede" style="font-size:15.5px">When powered on, the chip starts in read-only observation mode by default. If server clock synchronization drifts more than 250 billionths of a second, a hardware watchdog halts active pacing automatically.</p>
     </div>
-    <svg class="arch" viewBox="0 0 420 240" role="img" aria-label="42 mm2 SuperNIC die floorplan">
+    <svg class="arch" viewBox="0 0 420 240" role="img" aria-label="Five functional blocks of the 42 square millimeter network chip">
       <rect x="20" y="18" width="380" height="196" fill="none" stroke="#2b2622" stroke-width="1.6"/>
-      <rect x="30" y="28" width="160" height="68" fill="#fbf7f0" stroke="#2b2622"/><text x="40" y="66" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#2b2622">M1 · 512b 800G MAC</text>
-      <rect x="202" y="28" width="188" height="68" fill="#9a4a22" stroke="#2b2622"/><text x="212" y="66" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">M2 · PTP Slot Pacer Core</text>
-      <rect x="30" y="106" width="212" height="54" fill="#fbf7f0" stroke="#2b2622"/><text x="40" y="137" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#2b2622">M3 · 16 MB Slot SRAM</text>
-      <rect x="252" y="106" width="138" height="54" fill="#9a4a22" stroke="#2b2622"/><text x="262" y="137" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">M4 · di/dt &amp; CSR</text>
-      <rect x="30" y="168" width="360" height="36" fill="#ece4d5" stroke="#2b2622"/><text x="40" y="190" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#2b2622">M5 · UCIe 2.5D / Co-Packaged Optical PHY</text>
+      <rect x="30" y="28" width="160" height="68" fill="#fbf7f0" stroke="#2b2622"/><text x="40" y="66" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#2b2622">1 · 800G Data Port</text>
+      <rect x="202" y="28" width="188" height="68" fill="#9a4a22" stroke="#2b2622"/><text x="212" y="66" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">2 · Precision Packet Timer</text>
+      <rect x="30" y="106" width="212" height="54" fill="#fbf7f0" stroke="#2b2622"/><text x="40" y="137" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#2b2622">3 · 16 MB Schedule Memory</text>
+      <rect x="252" y="106" width="138" height="54" fill="#9a4a22" stroke="#2b2622"/><text x="262" y="137" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">4 · Clock &amp; Power Guard</text>
+      <rect x="30" y="168" width="360" height="36" fill="#ece4d5" stroke="#2b2622"/><text x="40" y="190" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#2b2622">5 · High-Speed Optical Fiber Interface</text>
     </svg>
   </div>
-  <div class="slide-foot"><span>comatrix-coord-nic · silicon-startup-factory 4/4 INVEST_RECOMMENDED</span><span>06 / 10</span></div>
+  <div class="slide-foot"><span>Chip Spec: comatrix-coord-nic · 750 MHz @ 0.9 V</span><span>06 / 10</span></div>
 </section>
 
 <!-- SLIDE 07 -->
 <section class="slide">
-  <div class="eyebrow">Slide 07 · 800V DC 600 kW Grid/BESS &amp; GPU-SPV Economics</div>
+  <div class="eyebrow">Slide 07 · Financial Impact for Data Center Operators &amp; Lenders</div>
   <div class="slide-cols3">
-    <div class="card"><p class="eyebrow">96 MW Frontier Pod</p><h2 class="sec-title">&gt;$5M CapEx Saved</h2><p style="font-size:14px;color:var(--sd-muted)">Software-defined di/dt staggering avoids up to 75% of hardware supercapacitor shelf CapEx across 160 racks.</p></div>
-    <div class="card" style="border-color:var(--sd-rust)"><p class="eyebrow" style="color:var(--sd-rust)">GPU-SPV Credit</p><h2 class="sec-title">DSCR 1.31x → 1.56x</h2><p style="font-size:14px;color:var(--sd-muted)">Contracted deterministic MFU uplift compresses senior private-credit spread (~105 bps) on $250M SPV debt.</p></div>
-    <div class="card"><p class="eyebrow">Grid Flexibility</p><h2 class="sec-title">&lt;500 ms ISO SLA</h2><p style="font-size:14px;color:var(--sd-muted)">Merit-order BESS + batch-GPU curtailment satisfies FERC 2222 / TX SB 6 with zero checkpoint loss.</p></div>
+    <div class="card"><p class="eyebrow">96 MW Data Center Hall</p><h2 class="sec-title">&gt;$5M Hardware Saved</h2><p style="font-size:14.5px;color:var(--sd-muted)">Smoothing electrical surges in timing software avoids up to 75% of extra rack supercapacitor shelves across 160 racks (modeled).</p></div>
+    <div class="card" style="border-color:var(--sd-rust)"><p class="eyebrow" style="color:var(--sd-rust)">Cluster Financing</p><h2 class="sec-title">1.31x → 1.56x Coverage</h2><p style="font-size:14.5px;color:var(--sd-muted)">Higher usable compute output improves debt coverage on a $250M cluster loan, lowering modeled interest cost by ~1.05%.</p></div>
+    <div class="card"><p class="eyebrow">Power Grid Response</p><h2 class="sec-title">&lt;0.5s Grid Response</h2><p style="font-size:14.5px;color:var(--sd-muted)">Pairs rack batteries with brief pauses on low-priority batch jobs to meet utility grid rules without losing training progress.</p></div>
   </div>
-  <div class="slide-foot"><span>GridBessCoOrchestrator &amp; GpuSpvFinancializationEngine · ADR-0015 / ADR-0024</span><span>07 / 10</span></div>
+  <div class="slide-foot"><span>Modeled Economics · Simulated Targets</span><span>07 / 10</span></div>
 </section>
 
 <!-- SLIDE 08 -->
 <section class="slide">
-  <div class="eyebrow">Slide 08 · 12-Attack Critic, 4-Specialist Quorum &amp; Airlock</div>
+  <div class="eyebrow">Slide 08 · Safety Rules, Automated Checks &amp; Human Sign-Off</div>
   <div class="slide-grid">
     <div>
-      <h2 class="sec-title" style="font-size:28px">Enterprise trust built on fail-closed proof, not marketing slides.</h2>
-      <p class="lede" style="font-size:15.5px">Every run is checked by 12 red-team attacks, sealed in SQLite WAL <code>AuditLedger</code>, gated by 4 independent specialist stamps, and hard-locked to <code>eligible_for_measured=false</code> until 6 physical marks pass.</p>
+      <h2 class="sec-title" style="font-size:28px">Built so a single mistake cannot take down a live cluster.</h2>
+      <p class="lede" style="font-size:15.5px">Every schedule passes 12 automated fault tests and is saved in a tamper-evident log. Live rollout requires 4 independent engineers to sign off, stepping from read-only observation to 10%, 50%, and 100%.</p>
     </div>
     <div class="card">
-      <p class="eyebrow">Production Hardening (`v27.1.0-prod`)</p>
-      <p class="mono" style="margin:6px 0">SQLite WAL persistence across cold restarts</p>
-      <p class="mono" style="margin:6px 0">Fail-closed COMATRIX_ENV=production secret check</p>
-      <p class="mono" style="margin:6px 0">Strict CSP · Rate Limit (429) · /livez + /readyz</p>
-      <p class="mono" style="margin:6px 0">71/71 pytest (incl. Live TCP + Playwright E2E)</p>
+      <p class="eyebrow">Verified Engineering Controls</p>
+      <p class="mono" style="margin:7px 0">Persistent SQLite database survives server restarts</p>
+      <p class="mono" style="margin:7px 0">Refuses to start in production without real secrets</p>
+      <p class="mono" style="margin:7px 0">Strict browser security + rate limits + health probes</p>
+      <p class="mono" style="margin:7px 0">73 / 73 automated tests passing (incl. live browser)</p>
     </div>
   </div>
-  <div class="slide-foot"><span>ADR-0005 / ADR-0007 / ADR-0027 · PRODUCTION_RUNBOOK.md</span><span>08 / 10</span></div>
+  <div class="slide-foot"><span>Production Hardening &amp; Operations Runbook</span><span>08 / 10</span></div>
 </section>
 
 <!-- SLIDE 09 -->
 <section class="slide">
-  <div class="eyebrow">Slide 09 · Horizons A → Z Planetary Conformance</div>
+  <div class="eyebrow">Slide 09 · 26-Stage Long-Term Roadmap (A through Z)</div>
   <div class="slide-cols3">
-    <div class="card"><p class="eyebrow">Horizons A – C</p><h2 class="sec-title">Pod to Foundry</h2><p style="font-size:14px;color:var(--sd-muted)">eBPF EDT, 10k Fat-Tree, AXI-Stream SuperNIC, ngspice RLC, 4-Specialist Canary Quorum &amp; HMAC Data Room.</p></div>
-    <div class="card"><p class="eyebrow">Horizons D – M</p><h2 class="sec-title">Metro to RFC</h2><p style="font-size:14px;color:var(--sd-muted)">Metro Optical RDMA, Safe RL, CPO/OCS, CXL 3.1 KV, 3D-IC MTBF, Sovereign PQC, 1 GW Grid, Gen-2 Evolution, ComatrixBench.</p></div>
-    <div class="card" style="border-color:var(--sd-rust)"><p class="eyebrow" style="color:var(--sd-rust)">Horizons N – Z</p><h2 class="sec-title">Planetary OS</h2><p style="font-size:14px;color:var(--sd-muted)">Photonic NoC, Zero-Copy Storage, Embodied Edge, Orbital Laser, Cryo-CMOS, QEC, Analog CIM, SMR, Formal Proofs, Circular Carbon.</p></div>
+    <div class="card"><p class="eyebrow">Stages A – C (Core)</p><h2 class="sec-title">Pod to Chip</h2><p style="font-size:14.5px;color:var(--sd-muted)">Linux packet pacing, 10,240-chip model, network card circuit files, 48V circuit checks, and 4-person rollout controls.</p></div>
+    <div class="card"><p class="eyebrow">Stages D – M (Scale)</p><h2 class="sec-title">City to Standard</h2><p style="font-size:14.5px;color:var(--sd-muted)">50 km fiber links, adaptive scheduling, optical switches, shared memory, chip cooling, 1 GW grid links, and open test suite.</p></div>
+    <div class="card" style="border-color:var(--sd-rust)"><p class="eyebrow" style="color:var(--sd-rust)">Stages N – Z (Future)</p><h2 class="sec-title">Next Decade</h2><p style="font-size:14.5px;color:var(--sd-muted)">On-chip light links, direct storage, robot control under 1 ms, satellite links, cold-chip power, formal proofs, and carbon tracking.</p></div>
   </div>
-  <div class="slide-foot"><span>26 / 26 Horizons Conformant · ComatrixBench-AZ-v27.0</span><span>09 / 10</span></div>
+  <div class="slide-foot"><span>All 26 Stages Modeled &amp; Tested Continuously</span><span>09 / 10</span></div>
 </section>
 
 <!-- SLIDE 10 -->
 <section class="slide">
-  <div class="eyebrow">Slide 10 · Ready to Deploy &amp; Pilot</div>
+  <div class="eyebrow">Slide 10 · Proposed 30-Day Shadow-Mode Pilot</div>
   <div class="slide-grid">
     <div>
-      <h1 class="display" style="font-size:36px">Start in shadow mode today. <em>Tape out silicon tomorrow.</em></h1>
-      <p class="lede" style="font-size:16px">Deploy the Two-Room Control Plane via Docker Compose, Render, or Kubernetes, upload your Kineto/NIXL cluster trace into Room 2, and download a cryptographically signed proof dossier.</p>
+      <h1 class="display" style="font-size:34px">Verify on your own trace first. <em>Touch live traffic only after proof.</em></h1>
+      <p class="lede" style="font-size:16px">Share one anonymized workload trace to receive a signed estimate of your cluster's time and hardware savings. Then run our read-only collector on 2–8 staging servers to measure real clock sync before any active change.</p>
     </div>
     <div class="card">
-      <p class="eyebrow">Live Ecosystem Verification</p>
-      <p class="mono" style="margin:6px 0">comatrix-north-star: v27.1.0-prod (71/71 PASS)</p>
-      <p class="mono" style="margin:6px 0">silicon-startup-factory: comatrix-coord-nic (4/4)</p>
-      <p class="mono" style="margin:6px 0">startup-factory: comatrix-fabric-os (WCAG AA)</p>
-      <p class="mono" style="margin:6px 0">GitHub Actions: gcc+iverilog+yosys+ngspice PASSING</p>
+      <p class="eyebrow">Current System Status</p>
+      <p class="mono" style="margin:7px 0">Core software &amp; web suite: 73/73 tests passing</p>
+      <p class="mono" style="margin:7px 0">Automated Linux CI: C, Verilog, Yosys, ngspice PASS</p>
+      <p class="mono" style="margin:7px 0">Chip specification: 4/4 review checks passing</p>
+      <p class="mono" style="margin:7px 0">Physical rack status: Ready for first pilot capture</p>
     </div>
   </div>
   <div class="slide-foot"><span>https://github.com/mehtama1234/comatrix-north-star</span><span>10 / 10</span></div>

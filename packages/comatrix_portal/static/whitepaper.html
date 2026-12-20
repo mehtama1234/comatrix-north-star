@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CoMatrix North Star — Technical Whitepaper (v27.1.0-prod)</title>
+<title>CoMatrix — Plain-English Technical Paper</title>
 <link rel="stylesheet" href="/static/editorial.css">
 <style>
   .paper-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 32px; align-items: start; }
@@ -11,8 +11,9 @@
   .toc a { display: block; padding: 6px 0; color: var(--sd-muted); text-decoration: none; border-bottom: 1px solid var(--sd-rule); }
   .toc a:hover { color: var(--sd-rust); }
   .article { background: var(--sd-card); border: 1px solid var(--sd-rule-strong); border-radius: 4px; padding: 36px 44px; }
-  .eq-box { background: var(--sd-studio); border-left: 3px solid var(--sd-rust); padding: 14px 18px; margin: 16px 0; font-family: var(--sd-font-mono); font-size: 14px; }
+  .eq-box { background: var(--sd-studio); border-left: 3px solid var(--sd-rust); padding: 14px 18px; margin: 16px 0; font-family: var(--sd-font-mono); font-size: 13.5px; line-height: 1.65; }
   .wp-svg { width: 100%; height: auto; display: block; margin: 18px 0; border: 1px solid var(--sd-rule); background: var(--sd-studio); border-radius: 3px; }
+  .article p { font-size: 16px; line-height: 1.7; margin: 10px 0; }
   @media (max-width: 900px) { .paper-layout { grid-template-columns: 1fr; } .toc { position: static; } .article { padding: 22px; } }
 </style>
 </head>
@@ -23,14 +24,14 @@
       <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
       <path d="M10 6.5h4M6.5 10v4M17.5 10v4M10 17.5h4"/>
     </svg>
-    <span>CoMatrix North Star</span>
+    <span>CoMatrix</span>
   </a>
   <nav class="step-nav" aria-label="Site navigation">
-    <a class="step-btn" href="/landing">Landing</a>
-    <a class="step-btn" href="/">Workbench</a>
+    <a class="step-btn" href="/landing">Overview</a>
+    <a class="step-btn" href="/">Interactive Lab</a>
     <a class="step-btn active" href="/whitepaper">Whitepaper</a>
-    <a class="step-btn" href="/ventures">Ventures A-Z</a>
-    <a class="step-btn" href="/toolchain">Toolchain</a>
+    <a class="step-btn" href="/ventures">Roadmap A-Z</a>
+    <a class="step-btn" href="/toolchain">Tools</a>
     <a class="step-btn" href="/deck">10-Slide Deck</a>
   </nav>
   <div class="top-tools">
@@ -42,88 +43,109 @@
 <main class="wrap" style="padding-top:24px">
   <div class="paper-layout">
     <aside class="toc">
-      <p class="eyebrow" style="margin-bottom:8px">Whitepaper Contents</p>
-      <a href="#sec-1">1. Executive Abstract</a>
-      <a href="#sec-2">2. The 2026 SOTA Silo Gap</a>
-      <a href="#sec-3">3. Deterministic Lockstep Math</a>
-      <a href="#sec-4">4. Sense-to-Silicon di/dt Physics</a>
-      <a href="#sec-5">5. Six-Layer AST Package DAG</a>
-      <a href="#sec-6">6. Silicon &amp; OpenLane 2 Flow</a>
-      <a href="#sec-7">7. Epistemic Airlock &amp; Governance</a>
-      <a href="#sec-8">8. Horizons A-Z Conformance</a>
+      <p class="eyebrow" style="margin-bottom:8px">Paper Sections</p>
+      <a href="#sec-1">1. Summary</a>
+      <a href="#sec-2">2. Why Chips Wait</a>
+      <a href="#sec-3">3. How Scheduled Timing Works</a>
+      <a href="#sec-4">4. Why Rack Voltage Dips</a>
+      <a href="#sec-5">5. Six-Layer Software Structure</a>
+      <a href="#sec-6">6. From Software to Chip</a>
+      <a href="#sec-7">7. Safety Rules &amp; Proof</a>
+      <a href="#sec-8">8. 26-Stage Technical Plan</a>
     </aside>
 
     <article class="article">
-      <p class="eyebrow">Technical Monograph · Release v27.1.0-prod · 27 Canonical MADR ADRs</p>
-      <h1 class="display" style="font-size:36px">Co-Scheduling Bits, FLOPs, and Electrons: <em>A Physics-Aware Deterministic AI Fabric OS</em></h1>
-      <p class="mono" style="color:var(--sd-muted);margin-bottom:20px">CoMatrix North Star Architecture Group · December 2026 · Evidence Posture: Simulated / Modeled Target (eligible_for_measured = false)</p>
+      <p class="eyebrow">Technical Paper · Plain-English Edition · Release v27.2</p>
+      <h1 class="display" style="font-size:35px">Coordinating Network Timing and Rack Power in <em>Large AI Data Centers</em></h1>
+      <p class="mono" style="color:var(--sd-muted);margin-bottom:20px;font-size:12.5px">CoMatrix Architecture Group · December 2026 · Status: Computer Simulation Results (Not Yet Measured on Physical Racks)</p>
       <hr class="sd-double-rule">
 
       <section id="sec-1">
-        <h2 class="sec-title">1. Executive Abstract</h2>
-        <p>Modern frontier AI clusters spend 30% to 60% of wall-clock training and disaggregated-inference time stalled on collective communication barriers. Reactive congestion control protocols (DCQCN, ECN, PFC, and even Ultra Ethernet 1.0 packet spraying) act only <em>after</em> switch queues form. Conversely, naive deterministic lockstep pacing eliminates network stragglers—but causes thousands of GPUs to resume Tensor Core matrix multiplication on the exact same microsecond, inducing dangerous <code>di/dt</code> current surges across 48V and 800V DC rack busbars.</p>
-        <p><strong>CoMatrix North Star</strong> closes this gap by co-scheduling conflict-free packet release timetables, microsecond rack-phase power staggering, and Day-0 hardware SmartNIC RTL/C99 emission from a single SHA-256-locked <code>FabricCoordinationGenome v1</code>.</p>
+        <h2 class="sec-title">1. Summary</h2>
+        <p>Large AI data centers connect thousands of graphics chips together to train models and answer user prompts. Today, those chips spend 30% to 60% of their time idle because they must stop and wait for data packets to finish moving across the network before starting the next round of math.</p>
+        <p>Fixing the network alone creates a second physical problem. If all chips finish waiting at the exact same microsecond and resume full-power math together, the sudden jump in electrical current causes the voltage on the rack's power bars to drop. If the voltage drops more than 5%, the servers shut down or slow down to protect themselves.</p>
+        <p><strong>CoMatrix</strong> solves both problems from one shared plan: it gives every chip an exact, non-overlapping microsecond to send data, and it offsets when four groups of racks restart math by 20 millionths of a second so electrical voltage stays steady.</p>
       </section>
 
       <hr class="sd-double-rule">
       <section id="sec-2">
-        <h2 class="sec-title">2. The 2026 SOTA Silo Gap</h2>
-        <p>Across hyperscale AI deployments, four tightly coupled physical domains are engineered in isolation: (1) fabric networking (RoCEv2/UEC/NCCL), (2) disaggregated KV-cache serving (NVIDIA Dynamo/NIXL, vLLM/SGLang), (3) 120 kW–600 kW rack power smoothing (supercapacitor IPS shelves), and (4) custom SuperNIC silicon. Unifying them in one closed loop unlocks 25–35% training step reduction, 34–54% inference throughput uplift, and &gt;$5M per 96 MW pod in avoided supercapacitor CapEx.</p>
+        <h2 class="sec-title">2. Why Chips Wait in Standard Networks</h2>
+        <p>When a network link is busy, standard Ethernet networks wait until switch memory buffers fill up, then send a slow-down signal back to the sending computers. Because light takes time to travel through fiber cables, the slow-down signal arrives late—after thousands of extra packets have already piled up.</p>
+        <p>In AI training, every chip must wait for the single slowest delayed message before the next step can begin. One congested switch port stalls the entire cluster.</p>
       </section>
 
       <hr class="sd-double-rule">
       <section id="sec-3">
-        <h2 class="sec-title">3. Deterministic Lockstep Coordination Mathematics</h2>
-        <p>Given a collective demand matrix across <code>N</code> GPUs with serialization slot duration <code>T_slot</code> and hop flight time <code>T_flight(s, d)</code>, the Coordination Engine assigns each packet a conflict-free destination arrival slot:</p>
+        <h2 class="sec-title">3. How Scheduled Packet Timing Works</h2>
+        <p>AI workloads are highly repetitive: the software knows in advance which chips need to exchange data and how many bytes each message contains. Instead of letting every chip transmit at once, CoMatrix calculates a conflict-free schedule beforehand:</p>
         <div class="eq-box">
-          t_arrive(p) = max( t_src_free(s) + T_flight(s, d), t_dst_free(d) )<br>
-          t_release(p) = t_arrive(p) - T_flight(s, d) + (rack_id mod G_phase) * T_stagger
+          Arrival Time = max( Sender Free Time + Cable Travel Time, Receiver Free Time )<br>
+          Send Time    = Arrival Time - Cable Travel Time + Rack Power Offset
         </div>
-        <p>Across 64 to 10,240 GPUs on a 3-tier Rail-Optimized Fat-Tree, uncoordinated ECMP barrier latency climbs to <code>1,222 µs</code>, while CoMatrix holds endpoint queues flat at <code>&lt;= 2</code> packets and barrier overhead at <code>91 µs</code> (Simulated).</p>
+        <p>Because no two packets are scheduled to reach the same receiver at the same instant, switch memory never backs up. In our discrete-event simulation from 64 up to 10,240 graphics chips, standard uncoordinated waiting time climbs to <strong>1,222 microseconds</strong>, while scheduled delivery stays flat at <strong>91 microseconds</strong> with 2 or fewer packets waiting at any port.</p>
+
+        <!-- Clean Scaling Chart SVG -->
+        <svg class="wp-svg" viewBox="0 0 680 210" role="img" aria-label="Waiting time from 64 to 10,240 chips: uncoordinated vs scheduled">
+          <text x="18" y="24" font-family="monospace" font-size="11" fill="#5a5047">FIG 01 · NETWORK WAITING TIME AS CLUSTER SIZE GROWS (SIMULATED, 64 TO 10,240 CHIPS)</text>
+          <line x1="60" y1="172" x2="640" y2="172" stroke="#2b2622" stroke-width="1.2"/>
+          <line x1="60" y1="40" x2="60" y2="172" stroke="#2b2622" stroke-width="1.2"/>
+          <path d="M80 156 L220 144 L360 120 L500 84 L625 48" fill="none" stroke="#5a5047" stroke-width="2.2" stroke-dasharray="6 4"/>
+          <path d="M80 164 L220 163 L360 162 L500 160 L625 159" fill="none" stroke="#9a4a22" stroke-width="2.8"/>
+          <circle cx="625" cy="48" r="4" fill="#5a5047"/><circle cx="625" cy="159" r="4" fill="#9a4a22"/>
+          <text x="455" y="46" font-family="monospace" font-size="11.5" fill="#2b2622">Uncoordinated: 1,222 us</text>
+          <text x="475" y="150" font-family="monospace" font-size="11.5" fill="#9a4a22" font-weight="600">Scheduled: 91 us</text>
+          <text x="64" y="192" font-family="monospace" font-size="10.5" fill="#5a5047">64 chips</text>
+          <text x="330" y="192" font-family="monospace" font-size="10.5" fill="#5a5047">1,024 chips</text>
+          <text x="572" y="192" font-family="monospace" font-size="10.5" fill="#5a5047">10,240 chips</text>
+        </svg>
       </section>
 
       <hr class="sd-double-rule">
       <section id="sec-4">
-        <h2 class="sec-title">4. Sense-to-Silicon di/dt Power Delivery &amp; RLC Transient Proof</h2>
-        <p>Simultaneous idle-to-peak GEMM resumption on a 120 kW / 48V rack draws a <code>ΔI = 1,750 A</code> step over <code>15 µs</code>. Busbar voltage droop follows the coupled RLC transient relation:</p>
+        <h2 class="sec-title">4. Why Rack Voltage Dips — And How Microsecond Staggering Fixes It</h2>
+        <p>A modern 120-kilowatt server rack delivers electricity along 48-volt copper busbars. Every copper conductor has electrical inductance: it resists sudden changes in current. When all chips in a rack jump from idle to full load in 15 millionths of a second (a 1,750-amp step), the busbar voltage drops according to basic circuit physics:</p>
         <div class="eq-box">
-          ΔV_droop(t) = L_pdn · (dI / dt) + R_pdn · I_load(t)<br>
-          Naive Lockstep (1 group): 6.02% droop (42.79 V min — VIOLATES 5% FLOOR)<br>
-          CoMatrix Staggered (4 groups x 20 us): 1.28% droop (47.40 V min — SAFE)
+          Voltage Drop = (Wire Inductance × Rate of Current Change) + (Wire Resistance × Current)<br>
+          All Racks Start Together (1 group):       42.79 V minimum (6.02% dip — UNSAFE, below 5% limit)<br>
+          4 Rack Groups Spaced by 20 microseconds:  47.40 V minimum (1.28% dip — SAFE)
         </div>
-        <p>This result is cross-validated on every CI commit by an executable <code>ngspice -b</code> RLC transient netlist (<code>spice/comatrix_pdn_transient.sp</code>) and an in-process microsecond ODE solver.</p>
+        <p>We verify this circuit behavior automatically on every code change using the open-source <code>ngspice</code> circuit simulator. By spreading the power step across four groups separated by 20 millionths of a second, operators avoid buying millions of dollars of extra supercapacitor battery shelves while losing less than 0.1% of total training time.</p>
       </section>
 
       <hr class="sd-double-rule">
       <section id="sec-5">
-        <h2 class="sec-title">5. Strict Six-Layer AST-Enforced Package DAG</h2>
-        <svg class="wp-svg" viewBox="0 0 680 210" role="img" aria-label="Six-layer downward-only package DAG diagram">
-          <text x="16" y="24" font-family="monospace" font-size="11" fill="#5a5047">FIG 02 · STRICT DOWNWARD-ONLY 6-LAYER DAG (ENFORCED BY scripts/check_layer_boundaries.py)</text>
-          <rect x="20" y="38" width="640" height="24" fill="#fbf7f0" stroke="#9a4a22" stroke-width="1.5"/><text x="32" y="54" font-family="monospace" font-size="11.5" fill="#9a4a22">Tier 5: comatrix_portal (Two-Room UI, Deck, Whitepaper, OpenAPI) · comatrix_mcp (JSON-RPC 2.0)</text>
-          <rect x="20" y="66" width="640" height="24" fill="#fbf7f0" stroke="#2b2622"/><text x="32" y="82" font-family="monospace" font-size="11.5" fill="#2b2622">Tier 4: comatrix_silicon (C99, SV RTL, SuperNIC Top, OpenLane 2, HIL Bridge, Data Room, A-Z OS)</text>
-          <rect x="20" y="94" width="640" height="24" fill="#fbf7f0" stroke="#2b2622"/><text x="32" y="110" font-family="monospace" font-size="11.5" fill="#2b2622">Tier 3: comatrix_physics (di/dt Guard, ngspice RLC, Pareto, 12-Attack Critic, Chaos, 1GW Grid/BESS)</text>
-          <rect x="20" y="122" width="640" height="24" fill="#fbf7f0" stroke="#2b2622"/><text x="32" y="138" font-family="monospace" font-size="11.5" fill="#2b2622">Tier 2: comatrix_engine (Lockstep Coordinator, Cluster Sim, 10k Fat-Tree, Kineto/NIXL, Safe RL)</text>
-          <rect x="20" y="150" width="640" height="24" fill="#fbf7f0" stroke="#2b2622"/><text x="32" y="166" font-family="monospace" font-size="11.5" fill="#2b2622">Tier 1: comatrix_kernel (SQLite WAL AuditLedger, HitlQueue 409, ShadowDiff, 4-Specialist Cutover)</text>
-          <rect x="20" y="178" width="640" height="24" fill="#ece4d5" stroke="#2b2622" stroke-width="1.5"/><text x="32" y="194" font-family="monospace" font-size="11.5" fill="#2b2622">Tier 0: comatrix_contracts (Zero-Dep Stdlib: FabricCoordinationGenome v1, 6-Mark Airlock, EvalReceipt)</text>
+        <h2 class="sec-title">5. Six-Layer Software Structure</h2>
+        <p>To prevent hidden bugs and keep safety rules isolated from user interfaces, the codebase is divided into six strict layers. Higher layers may read from lower layers, never the reverse. An automated check enforces this rule on every change.</p>
+        <svg class="wp-svg" viewBox="0 0 680 212" role="img" aria-label="Six-layer downward-only software architecture">
+          <text x="16" y="24" font-family="monospace" font-size="11" fill="#5a5047">FIG 02 · SIX-LAYER SOFTWARE ARCHITECTURE (STRICT ONE-WAY DEPENDENCIES)</text>
+          <rect x="20" y="38" width="640" height="24" fill="#fbf7f0" stroke="#9a4a22" stroke-width="1.5"/><text x="32" y="54" font-family="monospace" font-size="11.5" fill="#9a4a22">Layer 5: Web Interface, 10-Slide Deck, Technical Paper &amp; Agent API (comatrix_portal, comatrix_mcp)</text>
+          <rect x="20" y="66" width="640" height="24" fill="#fbf7f0" stroke="#2b2622"/><text x="32" y="82" font-family="monospace" font-size="11.5" fill="#2b2622">Layer 4: Network Card C Code, Chip Circuit Files, Hardware Collector &amp; Data Room (comatrix_silicon)</text>
+          <rect x="20" y="94" width="640" height="24" fill="#fbf7f0" stroke="#2b2622"/><text x="32" y="110" font-family="monospace" font-size="11.5" fill="#2b2622">Layer 3: Electrical Circuit Checks, Fault Testing, Cost &amp; Power Models (comatrix_physics)</text>
+          <rect x="20" y="122" width="640" height="24" fill="#fbf7f0" stroke="#2b2622"/><text x="32" y="138" font-family="monospace" font-size="11.5" fill="#2b2622">Layer 2: Packet Timetable Planner &amp; 64-to-10,240 Chip Simulator (comatrix_engine)</text>
+          <rect x="20" y="150" width="640" height="24" fill="#fbf7f0" stroke="#2b2622"/><text x="32" y="166" font-family="monospace" font-size="11.5" fill="#2b2622">Layer 1: Tamper-Evident Audit Log, Emergency Stop &amp; 4-Person Sign-Off (comatrix_kernel)</text>
+          <rect x="20" y="178" width="640" height="24" fill="#ece4d5" stroke="#2b2622" stroke-width="1.5"/><text x="32" y="194" font-family="monospace" font-size="11.5" fill="#2b2622">Layer 0: Shared Data Formats &amp; Evidence Labeling Rules (comatrix_contracts, zero dependencies)</text>
         </svg>
       </section>
 
       <hr class="sd-double-rule">
       <section id="sec-6">
-        <h2 class="sec-title">6. Hardware Offload &amp; OpenLane 2 IHP SG13G2 Tapeout Flow</h2>
-        <p>From the same verified schedule, Layer 4 emits zero-malloc C99 SmartNIC firmware (<code>comatrix_pacer.c</code>), synthesizable 512-bit AXI-Stream RTL (<code>comatrix_supernic_top.sv</code> with fail-closed <code>CSR_CTRL_SHADOW_ONLY=1</code> reset and hardware PTP drift watchdog), SymbiYosys formal SVA proofs, Cocotb fuzz benches, and OpenLane 2 IHP SG13G2 constraints (<code>750 MHz @ 0.9 V</code>) verified in live Linux CI with <code>gcc</code>, <code>iverilog</code>, <code>yosys</code>, and <code>ngspice</code>.</p>
+        <h2 class="sec-title">6. Moving From Software to Dedicated Network Silicon</h2>
+        <p>Host operating systems have a few microseconds of timing jitter. To move from software into hardware without rewriting the logic by hand, CoMatrix generates the C firmware and the digital circuit description (SystemVerilog) automatically from the exact same verified schedule.</p>
+        <p>Every commit compiles the C code with <code>gcc</code>, simulates the digital circuit with <code>iverilog</code>, checks logic synthesis with <code>yosys</code>, and runs the 48-volt power transient in <code>ngspice</code>. The hardware design resets into read-only observation mode by default and automatically halts active pacing if server clock sync drifts past 250 billionths of a second.</p>
       </section>
 
       <hr class="sd-double-rule">
       <section id="sec-7">
-        <h2 class="sec-title">7. Fail-Closed Epistemic Airlock &amp; Four-Specialist Governance</h2>
-        <p>Every pre-silicon output is hard-locked to <code>eligible_for_measured = false</code>. Only a cryptographically signed 6-mark physical capture (<code>cluster_id</code>, <code>nic_serials</code>, <code>switch_telemetry_sha256</code>, <code>ptp_sync_offset_ns &lt;= 250</code>, <code>workload_trace_sha256</code>, and verified operator HMAC) may promote to <code>Measured</code>. Live cluster cutover requires all 4 independent specialist stamps and advances through <code>SHADOW_ONLY -&gt; CANARY_10PCT -&gt; CANARY_50PCT -&gt; ACTIVE_PACED</code> with instant automatic rollback on telemetry breach.</p>
+        <h2 class="sec-title">7. Safety Rules and Honest Measurement</h2>
+        <p>Data center operators cannot risk a half-billion-dollar cluster on unverified claims. CoMatrix enforces two strict safety barriers in code:</p>
+        <p><strong>First, simulated numbers can never be labeled as measured.</strong> Every simulation output is locked to <code>Simulated</code>. Only a cryptographically signed capture from real hardware—confirming cluster ID, network card serial numbers, switch counters, clock sync within 250 nanoseconds, workload hash, and operator signature—can be labeled <code>Measured</code>.</p>
+        <p><strong>Second, live rollout requires four independent human approvals.</strong> Engineers covering networking, rack power, hardware, and cluster operations must each sign off before a pod advances from observation mode to 10% canary, 50% canary, and full active pacing.</p>
       </section>
 
       <hr class="sd-double-rule">
       <section id="sec-8">
-        <h2 class="sec-title">8. Horizons A-Z Planetary Conformance (`v27.1.0-prod`)</h2>
-        <p>All 26 horizons (A through Z) and 27 canonical MADR ADRs are verified continuously across 71 automated tests (including live TCP restart-persistence and Playwright headless browser E2E checks). Explore live conformance outputs on the <a href="/ventures" style="color:var(--sd-rust)">Ventures &amp; Horizons A-Z Hub</a>.</p>
+        <h2 class="sec-title">8. 26-Stage Long-Term Engineering Plan (A through Z)</h2>
+        <p>Beyond single data center pods, the repository models 26 progressive engineering stages—from metro fiber links, pooled memory, and 1-gigawatt utility grid coordination to formal mathematical proofs and self-healing chip lanes—verified continuously across 73 automated tests. View live status on the <a href="/ventures" style="color:var(--sd-rust)">Roadmap A-Z page</a>.</p>
       </section>
     </article>
   </div>
