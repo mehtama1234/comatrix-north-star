@@ -13,9 +13,13 @@
   .era-card.focal { border-top-color: var(--sd-rust); }
   .arch-svg { width: 100%; height: auto; display: block; border: 1px solid var(--sd-rule-strong); background: var(--sd-studio); border-radius: 4px; }
   .principle-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 20px 0; }
+  .basics-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0 22px; }
+  .b-card { background: var(--sd-studio); border: 1px solid var(--sd-rule); border-radius: 3px; padding: 14px; }
+  .b-card strong { display: block; font-size: 13.5px; color: var(--sd-ink); margin-bottom: 4px; }
+  .b-card p { font-size: 13.5px; color: var(--sd-muted); margin: 0; line-height: 1.5; }
   .p-card { background: var(--sd-card); border: 1px solid var(--sd-rule); border-radius: 4px; padding: 18px; }
   .p-icon { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid var(--sd-rule-strong); border-radius: 3px; margin-bottom: 10px; color: var(--sd-rust); background: var(--sd-studio); }
-  @media (max-width: 960px) { .hero-grid, .era-grid, .principle-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 960px) { .hero-grid, .era-grid, .principle-grid, .basics-grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -97,6 +101,62 @@
 
       <!-- Vertical connectors -->
       <path d="M270 110V128M146 200V218M394 200V218M146 294V312M394 294V312" stroke="#2b2622" stroke-width="1.5"/>
+    </svg>
+  </section>
+
+  <!-- Four Basics (Zero Background Assumed) -->
+  <section aria-label="Four physical basics">
+    <p class="eyebrow" style="margin-bottom:6px">Four Basics · No Engineering Background Needed</p>
+    <div class="basics-grid">
+      <div class="b-card">
+        <strong>1. Graphics Chip (GPU)</strong>
+        <p>The processor that runs AI math. One large AI model is split across hundreds or thousands of these chips.</p>
+      </div>
+      <div class="b-card">
+        <strong>2. Packet &amp; Network Switch</strong>
+        <p>Chips share numbers by splitting them into small chunks (packets) routed through a central hardware box (switch).</p>
+      </div>
+      <div class="b-card">
+        <strong>3. Microsecond (1 millionth of a sec)</strong>
+        <p>The time scale of data centers. Light moves ~200 meters in fiber in 1 microsecond; a human blink takes 150,000.</p>
+      </div>
+      <div class="b-card">
+        <strong>4. 48-Volt Copper Power Bar</strong>
+        <p>The thick metal bar feeding electricity to every server in a rack. Sudden current jumps pull its voltage down.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Visual Packet Collision vs Scheduled Slots Diagram -->
+  <section class="card" style="margin-bottom:20px">
+    <p class="eyebrow" style="margin:0">Visual Explanation · Why Standard Networks Stall</p>
+    <h2 class="sec-title" style="margin:4px 0 10px">Four Chips Sending to One Receiver: Uncoordinated vs. Scheduled</h2>
+    <svg class="arch-svg" viewBox="0 0 920 198" role="img" aria-label="Timeline comparing four chips sending packets at once versus taking non-overlapping turns">
+      <!-- Left: Uncoordinated -->
+      <text x="20" y="24" font-family="monospace" font-size="11" fill="#5a5047">STANDARD NETWORK · ALL 4 CHIPS SEND AT TIME 0</text>
+      <rect x="20" y="38" width="415" height="142" rx="3" fill="#fbf7f0" stroke="#2b2622" stroke-width="1.2"/>
+      <text x="34" y="60" font-family="sans-serif" font-size="11.5" fill="#2b2622">Chip 1</text><rect x="86" y="48" width="56" height="16" fill="#5a5047"/>
+      <text x="34" y="84" font-family="sans-serif" font-size="11.5" fill="#2b2622">Chip 2</text><rect x="86" y="72" width="56" height="16" fill="#5a5047"/>
+      <text x="34" y="108" font-family="sans-serif" font-size="11.5" fill="#2b2622">Chip 3</text><rect x="86" y="96" width="56" height="16" fill="#5a5047"/>
+      <text x="34" y="132" font-family="sans-serif" font-size="11.5" fill="#2b2622">Chip 4</text><rect x="86" y="120" width="56" height="16" fill="#5a5047"/>
+      <path d="M148 56L196 92M148 80L196 92M148 104L196 92M148 128L196 92" stroke="#5a5047" stroke-width="1.3"/>
+      <rect x="198" y="60" width="222" height="68" rx="3" fill="#ece4d5" stroke="#2b2622" stroke-dasharray="4 3"/>
+      <text x="210" y="84" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#2b2622">SWITCH MEMORY FILLS UP</text>
+      <text x="210" y="102" font-family="serif" font-size="12" fill="#5a5047">3 packets sit waiting in line.</text>
+      <text x="210" y="118" font-family="serif" font-size="12" fill="#5a5047">All chips pause for the last one.</text>
+      <text x="34" y="166" font-family="monospace" font-size="11" fill="#5a5047">Result: 24–29 packets backed up · chips sit idle</text>
+
+      <!-- Right: Scheduled -->
+      <text x="480" y="24" font-family="monospace" font-size="11" fill="#9a4a22" font-weight="700">COMATRIX · EACH CHIP GETS ITS OWN MICROSECOND</text>
+      <rect x="480" y="38" width="420" height="142" rx="3" fill="#fbf7f0" stroke="#9a4a22" stroke-width="1.4"/>
+      <text x="494" y="60" font-family="sans-serif" font-size="11.5" fill="#2b2622">Chip 1</text><rect x="546" y="48" width="52" height="16" fill="#9a4a22"/>
+      <text x="494" y="84" font-family="sans-serif" font-size="11.5" fill="#2b2622">Chip 2</text><rect x="602" y="72" width="52" height="16" fill="#9a4a22"/>
+      <text x="494" y="108" font-family="sans-serif" font-size="11.5" fill="#2b2622">Chip 3</text><rect x="658" y="96" width="52" height="16" fill="#9a4a22"/>
+      <text x="494" y="132" font-family="sans-serif" font-size="11.5" fill="#2b2622">Chip 4</text><rect x="714" y="120" width="52" height="16" fill="#9a4a22"/>
+      <text x="780" y="78" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#9a4a22">ZERO COLLISION</text>
+      <text x="780" y="96" font-family="serif" font-size="12" fill="#5a5047">Each packet arrives</text>
+      <text x="780" y="112" font-family="serif" font-size="12" fill="#5a5047">right after the last.</text>
+      <text x="494" y="166" font-family="monospace" font-size="11" fill="#9a4a22">Result: 2 or fewer packets queued · 25%–35% faster steps</text>
     </svg>
   </section>
 

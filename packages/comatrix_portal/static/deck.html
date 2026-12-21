@@ -57,13 +57,31 @@
 
 <!-- SLIDE 02 -->
 <section class="slide">
-  <div class="eyebrow">Slide 02 · Three Physical Causes of Wasted Data Center Capacity</div>
-  <div class="slide-cols3">
-    <div class="card"><p class="eyebrow">1 · Network Collisions</p><h2 class="sec-title">Late Slow-Downs</h2><p style="font-size:14.5px;color:var(--sd-muted)">Standard networks only ask senders to slow down after switch memory fills up. Every chip must pause until the last delayed message arrives.</p></div>
-    <div class="card" style="border-color:var(--sd-rust)"><p class="eyebrow" style="color:var(--sd-rust)">2 · Electrical Voltage Dip</p><h2 class="sec-title">Sudden Current Spikes</h2><p style="font-size:14.5px;color:var(--sd-muted)">When thousands of chips resume math on the exact same microsecond, copper power bars resist the sudden current jump and voltage drops below 5%.</p></div>
-    <div class="card"><p class="eyebrow">3 · Hardware Drift</p><h2 class="sec-title">Unverified Claims</h2><p style="font-size:14.5px;color:var(--sd-muted)">Software teams and chip teams work separately, and many benchmark decks mix computer estimates with real hardware numbers.</p></div>
+  <div class="eyebrow">Slide 02 · Why Standard AI Data Centers Waste Capacity</div>
+  <div class="slide-grid">
+    <div>
+      <h2 class="sec-title" style="font-size:28px">When thousands of chips send data at once, switch memory fills up and every chip pauses.</h2>
+      <p class="lede" style="font-size:15.5px"><strong>No background needed:</strong> AI chips share math results in small data chunks (packets) through central network switches. Standard switches only ask senders to slow down <em>after</em> memory is full. Scheduling exact microsecond send times removes the collision completely.</p>
+    </div>
+    <svg class="arch" viewBox="0 0 420 240" role="img" aria-label="Packets colliding at time zero versus scheduled non-overlapping time slots">
+      <text x="16" y="24" font-family="monospace" font-size="10.5" fill="#5a5047">STANDARD: ALL 4 CHIPS SEND AT ONCE</text>
+      <rect x="20" y="34" width="44" height="12" fill="#5a5047"/><rect x="20" y="50" width="44" height="12" fill="#5a5047"/><rect x="20" y="66" width="44" height="12" fill="#5a5047"/><rect x="20" y="82" width="44" height="12" fill="#5a5047"/>
+      <rect x="112" y="38" width="286" height="54" fill="#ece4d5" stroke="#2b2622" stroke-dasharray="4 3"/>
+      <text x="124" y="60" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#2b2622">SWITCH MEMORY FILLS UP</text>
+      <text x="124" y="78" font-family="serif" font-size="12" fill="#5a5047">3 packets wait in line; all chips stall.</text>
+
+      <line x1="16" y1="112" x2="404" y2="112" stroke="#d5cab8"/>
+      <text x="16" y="132" font-family="monospace" font-size="10.5" fill="#9a4a22" font-weight="700">COMATRIX: NON-OVERLAPPING TIME SLOTS</text>
+      <rect x="20" y="144" width="44" height="12" fill="#9a4a22"/>
+      <rect x="70" y="160" width="44" height="12" fill="#9a4a22"/>
+      <rect x="120" y="176" width="44" height="12" fill="#9a4a22"/>
+      <rect x="170" y="192" width="44" height="12" fill="#9a4a22"/>
+      <text x="234" y="168" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#9a4a22">ZERO COLLISIONS</text>
+      <text x="234" y="186" font-family="serif" font-size="12" fill="#5a5047">Queues stay at 2 packets or fewer.</text>
+      <text x="234" y="204" font-family="serif" font-size="12" fill="#5a5047">Every chip starts on time.</text>
+    </svg>
   </div>
-  <div class="slide-foot"><span>First-Principles Diagnosis</span><span>02 / 10</span></div>
+  <div class="slide-foot"><span>Direct Physical Mechanism · Zero Analogies</span><span>02 / 10</span></div>
 </section>
 
 <!-- SLIDE 03 -->
@@ -93,7 +111,7 @@
   <div class="slide-grid">
     <div>
       <h2 class="sec-title" style="font-size:29px">Spacing rack restarts by 20 microseconds prevents voltage drops.</h2>
-      <p class="lede" style="font-size:16px">Verified in the <code>ngspice</code> circuit simulator: starting 4 rack groups 20 millionths of a second apart lifts the lowest rail voltage from <strong>42.79 V (unsafe)</strong> to <strong>47.40 V (safe)</strong>—cutting the voltage dip from 6.02% to 1.28%.</p>
+      <p class="lede" style="font-size:16px"><strong>Why voltage drops:</strong> Thick copper bars feed 48-volt power to each rack, and copper physically resists sudden jumps in current. Starting 4 rack groups 20 millionths of a second apart lifts the lowest rail reading from <strong>42.79 V (unsafe)</strong> to <strong>47.40 V (safe)</strong> in <code>ngspice</code>.</p>
     </div>
     <svg class="arch" viewBox="0 0 420 240" role="img" aria-label="48-volt rack power curve before and after staggering">
       <line x1="20" y1="60" x2="400" y2="60" stroke="#2b2622"/>
@@ -144,7 +162,7 @@
   <div class="eyebrow">Slide 07 · Financial Impact for Data Center Operators &amp; Lenders</div>
   <div class="slide-cols3">
     <div class="card"><p class="eyebrow">96 MW Data Center Hall</p><h2 class="sec-title">&gt;$5M Hardware Saved</h2><p style="font-size:14.5px;color:var(--sd-muted)">Smoothing electrical surges in timing software avoids up to 75% of extra rack supercapacitor shelves across 160 racks (modeled).</p></div>
-    <div class="card" style="border-color:var(--sd-rust)"><p class="eyebrow" style="color:var(--sd-rust)">Cluster Financing</p><h2 class="sec-title">1.31x → 1.56x Coverage</h2><p style="font-size:14.5px;color:var(--sd-muted)">Higher usable compute output improves debt coverage on a $250M cluster loan, lowering modeled interest cost by ~1.05%.</p></div>
+    <div class="card" style="border-color:var(--sd-rust)"><p class="eyebrow" style="color:var(--sd-rust)">Cluster Financing</p><h2 class="sec-title">1.31x → 1.56x Coverage</h2><p style="font-size:14.5px;color:var(--sd-muted)">More completed AI work per dollar means higher cash flow to pay back a $250M cluster loan—lowering modeled borrowing cost by ~1.05%.</p></div>
     <div class="card"><p class="eyebrow">Power Grid Response</p><h2 class="sec-title">&lt;0.5s Grid Response</h2><p style="font-size:14.5px;color:var(--sd-muted)">Pairs rack batteries with brief pauses on low-priority batch jobs to meet utility grid rules without losing training progress.</p></div>
   </div>
   <div class="slide-foot"><span>Modeled Economics · Simulated Targets</span><span>07 / 10</span></div>
