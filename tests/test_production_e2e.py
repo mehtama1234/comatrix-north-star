@@ -188,7 +188,10 @@ def test_live_playwright_browser_full_4step_journey_zero_console_errors(tmp_path
             page.click('button[data-step="2"]')
             page.click('button[data-step="3"]')
             page.click("#btn-fail-pdn")
-            page.wait_for_timeout(300)
+            page.wait_for_function(
+                "() => document.querySelector('#physics-badge').innerText.includes('CONFLICT')",
+                timeout=5000,
+            )
             assert "CONFLICT" in page.locator("#physics-badge").inner_text()
 
             page.click('button[data-step="4"]')

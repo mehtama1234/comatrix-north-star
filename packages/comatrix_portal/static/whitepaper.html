@@ -136,10 +136,10 @@
 
       <hr class="sd-double-rule">
       <section id="sec-7">
-        <h2 class="sec-title">7. Safety Rules and Honest Measurement</h2>
-        <p>Data center operators cannot risk a half-billion-dollar cluster on unverified claims. CoMatrix enforces two strict safety barriers in code:</p>
+        <h2 class="sec-title">7. Production Platform, Safety Rules &amp; Honest Measurement</h2>
+        <p>Data center operators cannot risk a half-billion-dollar cluster on unverified claims. CoMatrix runs as a self-contained production server (Docker, Kubernetes, or Render) backed by a persistent SQLite database, strict secret validation at boot, live health endpoints (<code>/livez</code>, <code>/readyz</code>, <code>/metrics</code>), and two strict safety barriers enforced in code:</p>
         <p><strong>First, simulated numbers can never be labeled as measured.</strong> Every simulation output is locked to <code>Simulated</code>. Only a cryptographically signed capture from real hardware—confirming cluster ID, network card serial numbers, switch counters, clock sync within 250 nanoseconds, workload hash, and operator signature—can be labeled <code>Measured</code>.</p>
-        <p><strong>Second, live rollout requires four independent human approvals.</strong> Engineers covering networking, rack power, hardware, and cluster operations must each sign off before a pod advances from observation mode to 10% canary, 50% canary, and full active pacing.</p>
+        <p><strong>Second, live rollout requires four independent human approvals and includes automatic rollback.</strong> Engineers covering networking, rack power, hardware, and cluster operations must each sign off before a pod advances from observation mode to 10% canary, 50% canary, and full active pacing. If server clock sync drifts past 250 nanoseconds or rack voltage dips past 5%, the controller drops the pod back to read-only observation mode automatically.</p>
       </section>
 
       <hr class="sd-double-rule">

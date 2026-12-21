@@ -1,61 +1,61 @@
-# CoMatrix North Star: End-to-End Portfolio Synthesis & Strategic Review
+# CoMatrix — Platform Overview & How All Parts Fit Together
 
-> **Subject:** `Comatrix.io` ("The smartest GPU is the one that isn't waiting")
-> **Audit Scope:** `startup-factory`, `silicon-startup-factory`, `ai-hardware-analysis` (`sense-to-silicon`), `mystuff`, `inferlens-bench`, `llm-router-xray`, `llm-training-inference`, `thermalrack-ai`, `gridcompute-os`, `energy-compute-sensing-research`, `gpuspv-credit`, `antigravity-venture-os`
-> **Date:** 2026-12-16
+## 1. What We Built and Why
 
----
+Large AI data centers lose 30% to 60% of their compute time because thousands of graphics chips finish a round of math and send data across the network at the exact same instant. Packets collide at network switches, switch memory fills up, and every chip has to wait for the single slowest message before starting the next step.
 
-## 1. What Comatrix.io Is — and Where Its Architecture Stops
+Fixing the network wait by itself creates a second physical problem: when every chip restarts full-power math on the exact same microsecond, the sudden jump in electrical current pulls down the voltage on the 48-volt copper rack bars by more than 6% (below the 5% safe limit).
 
-From live inspection of `https://comatrix.io`:
-- **Core Problem:** At scale (64 to 100,000+ GPUs across Frontier Labs, Hyperscalers, and Neoclouds), GPUs sit idle waiting on inter-GPU collective traffic. Uncoordinated bursts collide at shared endpoints (incast), queues build, and every GPU stalls at the synchronization barrier waiting on the slowest straggler.
-- **Core Product:** **The CoMatrix Coordination Engine** — deterministic, lockstep traffic pacing so packets arrive in step across diverse GPU and networking architectures (*"no forklift upgrades, no software changes"*).
-- **Target Outcomes:**
-  1. **Higher predictability** (deterministic infrastructure operation)
-  2. **Greater profitability** (faster AI training, higher inference tokens/sec, better ROI on existing GPU fleets)
-  3. **Better sustainability** (higher compute output per watt)
-
-### The Four Walls a Pure Software/Network Pacer Hits
-1. **The Synchronized `di/dt` & Thermal Wall (Physics Blindspot):** When 64–10,000 GPUs exit a collective barrier in *exact* lockstep and fire Tensor Core GEMMs simultaneously, you eliminate network stragglers—but you create a synchronized rack-level `di/dt` current spike and thermal wave across 120 kW liquid-cooled racks. Without **Sense-to-Silicon PDN/thermal co-pacing**, deterministic networking can trigger voltage droop or thermal throttling.
-2. **The Microsecond Jitter Wall (Silicon Blindspot):** Host/kernel software pacing carries microsecond-scale OS/PCIe jitter. Achieving true sub-100 ns deterministic slot arrival at 400G/800G Ultra-Ethernet / RoCEv2 requires a **hardware-assisted pacer dataplane** (FPGA/SmartNIC overlay today → dedicated UCIe Coordination Chiplet / SuperNIC ASIC tomorrow).
-3. **The Workload-Blind Wall (Inference/KV-Cache Blindspot):** Modern frontier inference is disaggregated (Prefill → KV-Cache transfer → Decode) and sparse (MoE All-to-All). Network coordination must be aware of KV-cache prefix locality, TTFT/ITL SLAs, and collective topology—not just blind packet flows.
-4. **The Epistemic & Enterprise Trust Wall (Commercial Blindspot):** Hyperscalers and Frontier Labs will not deploy a black-box network governor on a \$500M cluster based on an "illustrative simulation." They require fail-closed `Measured` vs. `Simulated` separation, shadow-diff zero-regression proofs, human-authorized cutover gates, tamper-evident audit trails, and NDA-isolated customer cluster replay.
+**CoMatrix** is one unified platform that solves both physical problems together:
+1. **Calculates non-overlapping microsecond send times** so packets do not collide at switch ports.
+2. **Spaces out when four groups of racks restart math by 20 millionths of a second** so rack voltage stays steady at 47.40 V (a 1.28% dip).
+3. **Generates the Linux software, C firmware, digital circuit files, and electrical circuit tests automatically** from the exact same verified schedule.
+4. **Enforces strict production safety** with a tamper-evident audit log, a 12-case fault test suite, 4-person human approval for rollouts, and hard separation between computer simulations (`Simulated`) and real physical rack captures (`Measured`).
 
 ---
 
-## 2. Deep Asset Reuse Matrix Across Your Portfolio
+## 2. How Reusable Components From Our Portfolio Power the Platform
 
-Rather than building from scratch, **~80% of the end-to-end CoMatrix North Star platform already exists in proven, production-hardened patterns across your repositories**:
+Instead of writing every piece from scratch, the platform combines proven building blocks across our engineering repositories:
 
-| Portfolio Repository | Reusable Primitives & Patterns | Exact Role in CoMatrix North Star |
-|---|---|---|
-| **`startup-factory`** | `AuditLedger` (SHA-256 hash chain + HMAC), `PolicyGate`, `HitlQueue` (409 fail-closed halt guards + RBAC), `ShadowDiffEngine`, `ReleaseEvalGate`, `FactoryAppServer`, `gateway.py`, Signal Desk `ux-kit`, 16:9 `deck-kit`, Paper-Cuts → `FactoryBench` | **Layer 1 Enterprise Governance Kernel & Layer 5 Two-Room Portal / Control Tower.** Proves zero-regression shadow parity (Baseline ECMP/RoCEv2 vs. CoMatrix Deterministic Pacing) and gates physical cluster cutovers behind HITL sign-off. |
-| **`silicon-startup-factory`** | 6-Layer AST isolation, `ChipVentureGenome v1`, 4-Tier Verification Pyramid + 7-Attack Adversarial Critic, `ssf_lab` 6-mark `Measured` Airlock, `cxl-pool-fabric` / `opti-link-cpp` / `decode-core` / `grid-pulse-ic` venture blueprints | **Layer 4 Silicon Path & Verification Pyramid.** Provides the drop-in `comatrix-coord-nic` `ChipVentureGenome v1` handoff (FPGA/SmartNIC → UCIe SuperNIC chiplet), 4-tier verification, and 7-attack red-team critic preventing synthetic benchmark gaming. |
-| **`ai-hardware-analysis` (`sense-to-silicon`)** | Zero-dependency `hw_contracts`, immutable SQLite WAL `IterationDAGStore`, `matched_replay_calibration`, `s2s_mcp` JSON-RPC 2.0 server, MLIR/C99 zero-malloc schedule compiler + SystemVerilog RTL emitter | **Layer 0 Contracts, Layer 4 Hardware Emitters, & Agentic MCP Surface.** Keeps `comatrix_contracts` zero-dependency (stdlib only), stores every schedule/architecture trial in an immutable DAG, and emits bit-exact C99 NIC firmware + synthesizable SystemVerilog pacer RTL. |
-| **`mystuff` (Agentic AI Workbench)** | Strict downward-only Package DAG, `DEFINE -> EVALUATE -> CERTIFY -> MONITOR -> IMPROVE` lifecycle, 3-channel `EvalReceipt`, MADR ADR governance with enforcing CI checks, `AGENTS.md` + `CLAUDE.md` | **Lifecycle Spine, CI Fitness Gates & ADR Discipline.** Every ADR binds directly to an executable CI check (`scripts/check_layer_boundaries.py`, `tests/`). |
-| **`inferlens-bench` & `llm-router-xray`** | Streaming TTFT/ITL profiler, KV-cache prefix-aware routing, disaggregated prefill→decode rooflines, `vLLM`/`SGLang` serving economics | **Layer 2 Workload Profiles.** Feeds realistic AllReduce, MoE All-to-All, and Disaggregated KV-Cache traffic matrices into the Coordination Engine. |
-| **`thermalrack-ai`, `gridcompute-os`, `energy-compute-sensing-research`** | 120 kW rack thermal/PDN droop physics, `di/dt` ramp-rate limits, electron-per-FLOP sustainability accounting, FERC 2222 / AI-DC flexibility | **Layer 3 Sense-to-Silicon Physics Co-Pacer.** Enforces `di/dt` micro-staggering and rack thermal ceilings so lockstep compute bursts never trip power delivery or throttle clocks. |
-| **`gpuspv-credit`** | GPU-backed SPV private credit / Neocloud IRR, payback, and utilization-to-EBITDA unit economics | **Layer 3 FinOps & ROI Engine.** Converts MFU and tokens/sec uplift directly into Neocloud EBITDA, GPU-SPV DSCR improvement, and carbon/kWh reduction. |
+| Source Project | What We Reused | Role in the CoMatrix Platform |
+| --- | --- | --- |
+| **Control & Governance Kit** (`startup-factory`) | Tamper-evident audit log, emergency stop switch, read-only comparison engine, 4-person rollout approval, and clean web layout. | **Platform Safety & Control Plane:** Proves zero regressions in observation mode and blocks live changes until 4 engineers sign off. |
+| **Chip Verification Kit** (`silicon-startup-factory`) | Six-layer code isolation, chip specification format, 12-case fault tester, and 6-check physical hardware measurement gate. | **Chip Design & Honesty Gate:** Prevents unverified claims and exports the 42 mm² network chip specification (`comatrix-coord-nic`). |
+| **Hardware Code Generators** (`ai-hardware-analysis`) | Zero-dependency data contracts, persistent SQLite database, C firmware generator, SystemVerilog circuit generator, and agent API. | **Software-to-Hardware Bridge:** Turns every verified schedule directly into C code and digital circuits with zero manual rewriting. |
+| **Engineering Standards** (`mystuff`) | Automated dependency checks, recorded design decisions, and strict security/test rules. | **Reliability & CI:** Ensures every design rule is checked automatically on every code change. |
+| **Workload, Power & Finance Models** (`inferlens-bench`, `thermalrack-ai`, `gridcompute-os`, `gpuspv-credit`) | Model serving patterns, 120 kW–600 kW rack power physics, utility grid timing, and cluster loan math. | **Accurate Physics & Economics:** Connects packet timing directly to 48V/800V voltage safety and real data center hardware savings. |
 
 ---
 
-## 3. The North Star Architecture: "Sense-to-Fabric-to-Silicon"
-
-The resulting system (`comatrix-north-star`) unifies all four domains into **one closed, auditable, fail-closed loop**:
+## 3. End-to-End Platform Data Flow
 
 ```text
-Workload & Cluster Topology (AllReduce / MoE / KV-Cache)
-  -> Immutable FabricCoordinationGenome v1 (SHA-256)
-  -> CoMatrix Deterministic Coordination Engine (Slot-Paced, Incast-Free Schedule)
-  -> Sense-to-Silicon Physics Co-Pacer (di/dt Micro-Stagger + Rack Thermal + PDN Droop Guard)
-  -> 4-Tier Verification Pyramid (Roofline -> Discrete-Event Cluster Sim -> RTL/C99 -> Thermal/Chaos)
-  -> 7-Attack Adversarial Critic + ShadowDiffEngine (Baseline ECMP vs. CoMatrix)
-  -> Fail-Closed Measured Airlock (Simulated hard-locked; 6-mark Physical NIC/Cluster Receipt for Measured)
-  -> Two-Room NDA Portal + Signed .zip Proof Dossier + silicon-startup-factory Chiplet Handoff
+1. Read AI Workload Pattern (Training, Expert Routing, or Split Prompt/Answer Serving)
+        |
+        v
+2. Lock Input Parameters (SHA-256 fingerprint so every run is repeatable)
+        |
+        v
+3. Compute Non-Overlapping Packet Schedule (keeps switch queues at 2 packets or fewer)
+        |
+        v
+4. Check 48V/800V Rack Voltage & Heat (stagger 4 rack groups by 20 microseconds -> 1.28% dip)
+        |
+        v
+5. Run 12 Automatic Fault Tests + Compare Against Standard Network in Read-Only Mode
+        |
+        v
+6. Export Outputs: Linux Timing Code, C Firmware, Chip Circuit Files, Signed Customer ZIP
+        |
+        v
+7. Require 6 Signed Hardware Checks (for Measured label) + 4 Engineer Approvals (for Live Rollout)
 ```
 
-### Commercial Phasing Enabled by This Architecture
-- **Phase 1 (Zero-Forklift Software / eBPF / NCCL Collective Shim):** Immediate deployment on existing H100/B200/MI300X + RoCEv2/InfiniBand clusters; validated via `ShadowDiffEngine` and Two-Room NDA Replay.
-- **Phase 2 (FPGA / SmartNIC / DPU Hardware Pacer Overlay):** Emits C99 zero-malloc firmware + synthesizable SystemVerilog `comatrix_slot_pacer.sv` for sub-100 ns deterministic pacing on BlueField/Pensando/FPGA NICs.
-- **Phase 3 (Dedicated UCIe CoMatrix Coordination Chiplet / Optical SuperNIC):** Directly feeds `ventures/comatrix-coord-nic/venture_spec.json` into `silicon-startup-factory` alongside `cxl-pool-fabric` and `opti-link-cpp` for silicon tapeout.
+---
+
+## 4. Three-Stage Hardware Rollout
+
+- **Stage 1 (Today — Existing Linux Servers):** Runs directly on existing Linux servers in read-only observation mode first, then stamps packet departure times with no switch replacement.
+- **Stage 2 (Near-Term — Programmable Network Cards):** Runs the auto-generated C firmware and digital circuit logic on network cards for sub-100-nanosecond accuracy.
+- **Stage 3 (Dedicated Chip):** Moves the exact same logic into a 42-square-millimeter network chip (`comatrix-coord-nic`, 750 MHz at 0.9 V, estimated manufacturing cost $19.66) with built-in hardware clock safety stops.

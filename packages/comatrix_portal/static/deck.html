@@ -152,21 +152,24 @@
 
 <!-- SLIDE 08 -->
 <section class="slide">
-  <div class="eyebrow">Slide 08 · Safety Rules, Automated Checks &amp; Human Sign-Off</div>
+  <div class="eyebrow">Slide 08 · Production Platform, Health Checks &amp; Automatic Rollback</div>
   <div class="slide-grid">
     <div>
-      <h2 class="sec-title" style="font-size:28px">Built so a single mistake cannot take down a live cluster.</h2>
-      <p class="lede" style="font-size:15.5px">Every schedule passes 12 automated fault tests and is saved in a tamper-evident log. Live rollout requires 4 independent engineers to sign off, stepping from read-only observation to 10%, 50%, and 100%.</p>
+      <h2 class="sec-title" style="font-size:28px">Built so a single mistake cannot take down a live data center.</h2>
+      <p class="lede" style="font-size:15.5px">Runs as a zero-dependency container with a persistent SQLite database, strict secret validation, health probes (<code>/livez</code>, <code>/readyz</code>, <code>/metrics</code>), 12 fault tests, and 4-engineer approval gates.</p>
     </div>
-    <div class="card">
-      <p class="eyebrow">Verified Engineering Controls</p>
-      <p class="mono" style="margin:7px 0">Persistent SQLite database survives server restarts</p>
-      <p class="mono" style="margin:7px 0">Refuses to start in production without real secrets</p>
-      <p class="mono" style="margin:7px 0">Strict browser security + rate limits + health probes</p>
-      <p class="mono" style="margin:7px 0">73 / 73 automated tests passing (incl. live browser)</p>
-    </div>
+    <svg class="arch" viewBox="0 0 420 240" role="img" aria-label="Production rollout stages and automatic rollback loop">
+      <text x="16" y="24" font-family="monospace" font-size="10.5" fill="#5a5047">PRODUCTION ROLLOUT &amp; AUTOMATIC SAFETY STOP</text>
+      <rect x="20" y="42" width="175" height="46" rx="3" fill="#fbf7f0" stroke="#2b2622"/><text x="30" y="69" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#2b2622">1 · Read-Only Observe</text>
+      <rect x="225" y="42" width="175" height="46" rx="3" fill="#fbf7f0" stroke="#2b2622"/><text x="235" y="69" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#2b2622">2 · 10% → 50% Canary</text>
+      <rect x="225" y="114" width="175" height="46" rx="3" fill="#9a4a22" stroke="#2b2622"/><text x="235" y="141" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">3 · Full Active Pod</text>
+      <rect x="20" y="114" width="175" height="46" rx="3" fill="#ece4d5" stroke="#9a4a22" stroke-dasharray="4 3"/><text x="30" y="135" font-family="sans-serif" font-size="11" font-weight="700" fill="#9a4a22">AUTO ROLLBACK</text><text x="30" y="151" font-family="monospace" font-size="10" fill="#5a5047">Drift &gt;250ns / Dip &gt;5%</text>
+      <path d="M195 65H225M312 88V114M225 137H195M107 114V88" stroke="#2b2622" stroke-width="1.5"/>
+      <text x="20" y="190" font-family="monospace" font-size="11" fill="#2b2622">78/78 tests pass · SQLite WAL · Docker / K8s / Render</text>
+      <text x="20" y="212" font-family="monospace" font-size="10.5" fill="#5a5047">4 independent engineer sign-offs required before Step 2</text>
+    </svg>
   </div>
-  <div class="slide-foot"><span>Production Hardening &amp; Operations Runbook</span><span>08 / 10</span></div>
+  <div class="slide-foot"><span>Production Operations Guide · docs/PRODUCTION_RUNBOOK.md</span><span>08 / 10</span></div>
 </section>
 
 <!-- SLIDE 09 -->
