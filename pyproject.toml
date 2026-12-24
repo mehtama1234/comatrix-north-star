@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "comatrix-north-star"
 version = "27.1.0"
-description = "Deterministic GPU Fabric Coordination Engine & Sense-to-Silicon Co-Design OS"
+description = "Deterministic GPU Fabric Coordination Engine & Drawing Set Co-Design OS"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []

@@ -1,6 +1,6 @@
 /*
  * CoMatrix North Star — Signal Desk Editorial & 2.5D Architectural Craft Stylesheet
- * Archival ink-and-paper palette (Sense-to-Silicon + Signal Desk UI).
+ * Archival ink-and-paper palette (Drawing Set + Signal Desk UI).
  * Law 3: Zero green anywhere. State communicated strictly via line style, shape, and words.
  */
 
@@ -362,7 +362,7 @@ h2.sec-title {
   background: var(--sd-card);
 }
 
-/* Sense-to-Silicon 5-Rung Evidence Certainty Ladder */
+/* Drawing Set 5-Rung Evidence Certainty Ladder */
 .ladder {
   list-style: none;
   margin: 8px 0 0;

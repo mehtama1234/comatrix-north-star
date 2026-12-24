@@ -55,7 +55,7 @@ class AnalogCimHybridCoPacer:
             "analog_cim_pj_per_mac": analog_pj_per_mac,
             "digital_baseline_pj_per_mac": digital_pj_per_mac,
             "energy_per_mac_advantage_x": round(gain_x, 2),
-            "sense_to_silicon_parity": gain_x >= 10.0,
+            "drawing_set_parity": gain_x >= 10.0,
             "evidence_label": EvidenceLabel.SIMULATED.value,
             "eligible_for_measured": False,
         }

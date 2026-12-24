@@ -1,4 +1,4 @@
-"""Sense-to-Silicon di/dt PDN Droop, Rack Thermal Co-Pacing & GPU-SPV FinOps (Layer 3)."""
+"""drawing-set di/dt PDN Droop, Rack Thermal Co-Pacing & GPU-SPV FinOps (Layer 3)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from typing import Any
 from comatrix_contracts import CoordinationOutcome, EvidenceLabel, FabricCoordinationGenome
 
 
-class SenseToSiliconPhysicsGuard:
+class DrawingSetPhysicsGuard:
     """Models rack-level di/dt voltage droop, thermal rise, and energy efficiency (ADR-0003)."""
 
     def evaluate(

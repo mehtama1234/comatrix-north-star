@@ -15,7 +15,7 @@ Implement `FourTierVerificationPyramid` and `AdversarialCriticGate` in `packages
 1. **Tier A (Analytical Roofline & Economics, <1 ms):** Validates bisection bandwidth bounds, link oversubscription limits, and positive FinOps/TCO unit economics.
 2. **Tier B (Discrete-Event Cluster Simulation):** Runs seed-locked Baseline ECMP vs. CoMatrix Deterministic Pacing across the configured workload (`allreduce_ring_tree`, `moe_all_to_all`, `disaggregated_kv_cache`), requiring strict reduction in barrier time and max endpoint queue depth.
 3. **Tier C (Hardware Schedule & RTL/C99 Parity):** Verifies slot-table bit-width bounds, monotonic timestamps, zero destination slot collisions, and clean emission of synthesizable SystemVerilog + C99 zero-malloc structs.
-4. **Tier D (Sense-to-Silicon Thermal, PDN Droop & Failure-Injection Chaos):** Validates `di/dt` voltage droop ceiling, junction temperature ceiling, and graceful degradation under single-link / straggler-node fault injection.
+4. **Tier D (Drawing Set Thermal, PDN Droop & Failure-Injection Chaos):** Validates `di/dt` voltage droop ceiling, junction temperature ceiling, and graceful degradation under single-link / straggler-node fault injection.
 5. **7-Attack Adversarial Critic Gate:**
    - Attack 1: *Workload Shrink / Payload Gaming* (ensures identical total bytes delivered in baseline vs. CoMatrix)
    - Attack 2: *Mean-vs-Tail Masking* (blocks schedules that improve mean latency while degrading p99 tail latency)

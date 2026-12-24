@@ -54,7 +54,7 @@
   <section class="step-panel active" id="step-1" data-step-panel="1">
     <p class="eyebrow" data-plain="Room 1 · Public Architectural Brief" data-tech="Room 1 · Public Surface · eligible_for_measured=False">Room 1 · Public Architectural Brief</p>
     <h1 class="display">Stop graphics chips from <em>waiting on each other.</em></h1>
-    <p class="lede" data-plain="In large AI data centers, thousands of graphics chips finish a round of math and send data to each other at the exact same instant. Packets collide at network switches, forcing every chip to wait. Scheduling exact microsecond send times removes the wait—while spacing out rack restarts by 20 millionths of a second keeps the 48-volt power bars steady." data-tech="Deterministic time-slotted collective coordination (AllReduce, MoE All-to-All, Disaggregated KV-Cache) coupled with Sense-to-Silicon rack-phase di/dt micro-staggering and Day-0 SmartNIC RTL/C99 emission.">In large AI data centers, thousands of graphics chips finish a round of math and send data to each other at the exact same instant. Packets collide at network switches, forcing every chip to wait. Scheduling exact microsecond send times removes the wait—while spacing out rack restarts by 20 millionths of a second keeps the 48-volt power bars steady.</p>
+    <p class="lede" data-plain="In large AI data centers, thousands of graphics chips finish a round of math and send data to each other at the exact same instant. Packets collide at network switches, forcing every chip to wait. Scheduling exact microsecond send times removes the wait—while spacing out rack restarts by 20 millionths of a second keeps the 48-volt power bars steady." data-tech="Deterministic time-slotted collective coordination (AllReduce, MoE All-to-All, Disaggregated KV-Cache) coupled with drawing-set rack-phase di/dt micro-staggering and Day-0 SmartNIC RTL/C99 emission.">In large AI data centers, thousands of graphics chips finish a round of math and send data to each other at the exact same instant. Packets collide at network switches, forcing every chip to wait. Scheduling exact microsecond send times removes the wait—while spacing out rack restarts by 20 millionths of a second keeps the 48-volt power bars steady.</p>
 
     <div class="grid-4" style="margin-bottom:20px">
       <div class="kpi-card focal">
@@ -119,7 +119,7 @@
         </div>
       </div>
 
-      <!-- Sense-to-Silicon 5-Rung Evidence Certainty Ladder -->
+      <!-- Drawing Set 5-Rung Evidence Certainty Ladder -->
       <div class="card">
         <p class="eyebrow" data-plain="How Sure Are These Numbers?" data-tech="Epistemic Certainty Ladder (ADR-0005)">How Sure Are These Numbers?</p>
         <h2 class="sec-title" data-plain="Five rungs from idea to physical rack" data-tech="Fail-Closed Measured Airlock">Five rungs from idea to physical rack</h2>
@@ -210,7 +210,7 @@
 
   <!-- ================= STEP 3: PHYSICS & PROOF ================= -->
   <section class="step-panel" id="step-3" data-step-panel="3">
-    <p class="eyebrow" data-plain="Step 3 · Live Backend Physics & Red-Team Proof" data-tech="Step 3 · FourTierVerificationPyramid + SenseToSiliconPhysicsGuard">Step 3 · Live Backend Physics &amp; Red-Team Proof</p>
+    <p class="eyebrow" data-plain="Step 3 · Live Backend Physics & Red-Team Proof" data-tech="Step 3 · FourTierVerificationPyramid + DrawingSetPhysicsGuard">Step 3 · Live Backend Physics &amp; Red-Team Proof</p>
     <h2 class="display">Pull the physical levers <em>and try to break it.</em></h2>
     <p class="lede">Every slider below runs the live Python verification pyramid on the server. Click <strong>Test a failure</strong> to prove the guardrails fail closed instead of hiding electrical danger.</p>
 

@@ -1,4 +1,4 @@
-"""ADR-0003 & ADR-0004 verification: Sense-to-Silicon physics guard, 4-tier pyramid & 7-attack critic."""
+"""ADR-0003 & ADR-0004 verification: drawing-set physics guard, 4-tier pyramid & 7-attack critic."""
 
 from comatrix_contracts import (
     ClusterTopologySpec,

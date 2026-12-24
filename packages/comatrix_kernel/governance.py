@@ -211,7 +211,7 @@ class ReleaseEvalGate:
         if not critic_passed:
             reasons.append("adversarial_critic_failed")
         if not physics_passed:
-            reasons.append("sense_to_silicon_physics_failed")
+            reasons.append("drawing_set_physics_failed")
 
         if reasons:
             verdict = "block"

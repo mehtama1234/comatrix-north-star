@@ -102,7 +102,7 @@ class PlanetaryDeterministicComputeOS:
             {"horizon": "Q", "passed": q["oisl_faster_than_subsea"]},
             {"horizon": "R", "passed": r["cryo_advantage_verified"]},
             {"horizon": "S", "passed": s["below_decoherence_threshold"]},
-            {"horizon": "T", "passed": t["sense_to_silicon_parity"]},
+            {"horizon": "T", "passed": t["drawing_set_parity"]},
             {"horizon": "U", "passed": u["four_nines_firm_clean_met"]},
             {"horizon": "V", "passed": v["all_invariants_proved"]},
             {"horizon": "W", "passed": w["remapped_without_job_abort"]},

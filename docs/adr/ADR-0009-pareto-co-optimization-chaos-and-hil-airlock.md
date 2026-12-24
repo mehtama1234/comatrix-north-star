@@ -4,7 +4,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-16
-- **Deciders:** Fabric Architecture, Sense-to-Silicon Physics & Verification
+- **Deciders:** Fabric Architecture, Drawing Set Physics & Verification
 - **Enforcing CI Check:** `tests/test_milestone2_pareto_chaos_hil.py`
 
 ## Context

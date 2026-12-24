@@ -12,7 +12,7 @@ from comatrix_contracts import (
 )
 from comatrix_engine import ClusterFabricSimulator, ScheduledPacket
 
-from .pdn_thermal import GpuSpvFinOpsModel, SenseToSiliconPhysicsGuard
+from .pdn_thermal import GpuSpvFinOpsModel, DrawingSetPhysicsGuard
 
 
 class AdversarialCriticGate:
@@ -98,7 +98,7 @@ class FourTierVerificationPyramid:
 
     def __init__(self) -> None:
         self._sim = ClusterFabricSimulator()
-        self._physics = SenseToSiliconPhysicsGuard()
+        self._physics = DrawingSetPhysicsGuard()
         self._finops = GpuSpvFinOpsModel()
         self._critic = AdversarialCriticGate()
 
@@ -128,7 +128,7 @@ class FourTierVerificationPyramid:
                     slot_collisions += 1
         tier_c_pass = slot_collisions == 0 and len(schedule) <= topo.nic_slot_table_capacity
 
-        # Tier D: Sense-to-Silicon Physics (di/dt PDN droop + Thermal) & FinOps
+        # Tier D: Drawing Set Physics (di/dt PDN droop + Thermal) & FinOps
         physics = self._physics.evaluate(genome, outcome)
         finops = self._finops.evaluate(genome, outcome)
         tier_d_pass = bool(physics["physics_passed"])
@@ -152,7 +152,7 @@ class FourTierVerificationPyramid:
                     "tier_a_roofline": tier_a_pass,
                     "tier_b_cluster_sim": tier_b_pass,
                     "tier_c_slot_conflict_free": tier_c_pass,
-                    "tier_d_sense_to_silicon_physics": tier_d_pass,
+                    "tier_d_drawing_set_physics": tier_d_pass,
                 },
                 "slot_collisions": slot_collisions,
                 "physics": physics,

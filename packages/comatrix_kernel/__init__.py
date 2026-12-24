@@ -1,4 +1,4 @@
-"""Layer 1: Enterprise Governance Kernel (startup-factory + sense-to-silicon lineage)."""
+"""Layer 1: Enterprise Governance Kernel (startup-factory + drawing-set lineage)."""
 
 from .config import RuntimeConfig
 from .cutover import ProductionCutoverOrchestrator, REQUIRED_SPECIALISTS
