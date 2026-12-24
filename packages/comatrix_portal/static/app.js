@@ -205,7 +205,7 @@
 
       // Overhead Spine Switch bus bar
       var spineY = h * 0.17;
-      ctx.strokeStyle = coordinated ? p.rust : p.muted;
+      ctx.strokeStyle = coordinated ? p.ink : p.muted;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(w * 0.24, spineY);
@@ -222,6 +222,12 @@
       ctx.fillText('400G SPINE FABRIC', w * 0.50, spineY + 4);
       ctx.textAlign = 'left';
 
+      // The one rust mark: on the scheduled side, the switch port where packets arrive one after another.
+      if (coordinated) {
+        ctx.fillStyle = p.rust;
+        ctx.fillRect(w * 0.50 - 5, spineY + 10, 10, 6);
+      }
+
       // 8 isometric server racks placed squarely on the plinth grid (2 rows x 4 cols)
       for (var row = 0; row < 2; row++) {
         for (var col = 0; col < 4; col++) {
@@ -231,9 +237,10 @@
           var basePt = isoPt(plinthX, plinthY - 12, u, v);
           var congested = !coordinated && (idx === 1 || idx === 2 || idx === 5);
 
-          var topC = coordinated ? p.rustTop : (congested ? p.ink : p.steelTop);
-          var leftC = coordinated ? p.rustLeft : (congested ? p.muted : p.steelLeft);
-          var rightC = coordinated ? p.rustRight : (congested ? p.ink : p.steelRight);
+          // Racks are drawn in ink and paper faces on both sides; rust is kept for the one switch port in focus.
+          var topC = coordinated ? p.topFace : (congested ? p.ink : p.steelTop);
+          var leftC = coordinated ? p.leftFace : (congested ? p.muted : p.steelLeft);
+          var rightC = coordinated ? p.rightFace : (congested ? p.ink : p.steelRight);
           var rackH = coordinated ? 48 : (congested ? 66 : 36);
 
           var box = isoBox(ctx, basePt[0], basePt[1], 24, 18, rackH, topC, leftC, rightC, p.ink, true);
@@ -241,7 +248,7 @@
           var topMidY = (box.p0[1] + box.p2[1]) * 0.5;
 
           // Fiber uplink from rack top to overhead spine bus
-          ctx.strokeStyle = coordinated ? p.rust : (congested ? p.ink : p.rule);
+          ctx.strokeStyle = coordinated ? p.ink : (congested ? p.ink : p.rule);
           ctx.lineWidth = coordinated ? 1.3 : (congested ? 1.8 : 0.9);
           ctx.setLineDash(coordinated ? [] : [3, 3]);
           ctx.beginPath();
@@ -258,7 +265,7 @@
             }
           } else if (coordinated) {
             var pulseY = topMidY - (topMidY - (spineY + 10)) * state.flowPhase;
-            ctx.fillStyle = p.rust;
+            ctx.fillStyle = p.ink;
             ctx.beginPath();
             ctx.arc(topMidX, pulseY, 3.6, 0, Math.PI * 2);
             ctx.fill();
@@ -281,7 +288,7 @@
         ctx.textAlign = 'left';
         ctx.fillText('WITHOUT COMATRIX · INCAST TRAFFIC JAM (MAX Q 24+)', 18, 28);
       } else {
-        ctx.fillStyle = p.rust;
+        ctx.fillStyle = p.ink;
         ctx.textAlign = 'right';
         ctx.fillText('WITH COMATRIX · LOCKSTEP ARRIVAL (MAX Q <= 2)', w - 18, 28);
         ctx.textAlign = 'left';
@@ -297,11 +304,11 @@
     ctx.restore();
 
     // Vertical wipe divider + handle
-    ctx.strokeStyle = p.rust; ctx.lineWidth = 2;
+    ctx.strokeStyle = p.ink; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(splitX, 0); ctx.lineTo(splitX, h); ctx.stroke();
     ctx.fillStyle = p.card;
     ctx.beginPath(); ctx.arc(splitX, h * 0.52, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = p.rust; ctx.font = '700 11px monospace'; ctx.textAlign = 'center';
+    ctx.fillStyle = p.ink; ctx.font = '700 11px monospace'; ctx.textAlign = 'center';
     ctx.fillText('<>', splitX, h * 0.52 + 4); ctx.textAlign = 'left';
   }
 
