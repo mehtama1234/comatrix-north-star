@@ -5,27 +5,33 @@
 (function () {
   'use strict';
 
-  var LIGHT = {
-    paper: '#f3ede2', card: '#fbf7f0', sand: '#ece4d5', studio: '#ede6d8',
-    ink: '#2b2622', muted: '#5a5047', rust: '#9a4a22', steel: '#4a6572',
-    topFace: '#f7f1e6', leftFace: '#e4dac9', rightFace: '#d5c8b3',
-    rustTop: '#b55c2e', rustLeft: '#9a4a22', rustRight: '#783615',
-    steelTop: '#647f8c', steelLeft: '#4a6572', steelRight: '#384e59',
-    grid: 'rgba(43,38,34,0.075)', rule: 'rgba(43,38,34,0.28)',
-    shadow: 'rgba(43,38,34,0.14)', hatch: 'rgba(90,80,71,0.18)'
+  // Canvas colours come from the house-kit tokens (editorial.css maps them), read through a probe element so that
+  // light, dark and the reader's system setting all resolve to plain rgb() values the canvas understands.
+  var PAL_VARS = {
+    paper: '--paper', card: '--card', sand: '--sand', studio: '--hatch-ground',
+    ink: '--ink', muted: '--mute', rust: '--rust', steel: '--line-strong',
+    topFace: '--cv-top', leftFace: '--cv-left', rightFace: '--cv-right',
+    rustTop: '--cv-rust-top', rustLeft: '--cv-rust-left', rustRight: '--cv-rust-right',
+    steelTop: '--cv-steel-top', steelLeft: '--cv-steel-left', steelRight: '--cv-steel-right',
+    grid: '--cv-grid', rule: '--hair-2', shadow: '--cv-shadow', hatch: '--hair', onRust: '--cv-on-rust'
   };
-  var DARK = {
-    paper: '#1c1815', card: '#26211d', sand: '#322b25', studio: '#211c18',
-    ink: '#f3ede2', muted: '#c4b8a8', rust: '#d97742', steel: '#7693a1',
-    topFace: '#342d27', leftFace: '#28221e', rightFace: '#1e1916',
-    rustTop: '#e38856', rustLeft: '#d97742', rustRight: '#a85426',
-    steelTop: '#7693a1', steelLeft: '#577380', steelRight: '#3d535e',
-    grid: 'rgba(243,237,226,0.065)', rule: 'rgba(243,237,226,0.24)',
-    shadow: 'rgba(0,0,0,0.42)', hatch: 'rgba(196,184,168,0.18)'
-  };
+  var palCache = null, palKey = '';
 
   function pal() {
-    return document.documentElement.getAttribute('data-theme') === 'dark' ? DARK : LIGHT;
+    var key = (document.documentElement.getAttribute('data-theme') || '') +
+      (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'd' : 'l');
+    if (palCache && palKey === key) return palCache;
+    var probe = document.createElement('span');
+    probe.hidden = true;
+    document.body.appendChild(probe);
+    var out = {};
+    Object.keys(PAL_VARS).forEach(function (k) {
+      probe.style.color = 'var(' + PAL_VARS[k] + ')';
+      out[k] = getComputedStyle(probe).color;
+    });
+    probe.remove();
+    palCache = out; palKey = key;
+    return out;
   }
 
   var state = {
@@ -153,7 +159,7 @@
 
     // Architectural 1U server rack louvers on front/left face
     if (drawLouvers && hz >= 30) {
-      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.strokeStyle = pal().hatch;
       ctx.lineWidth = 0.8;
       for (var z = 8; z < hz - 6; z += 7) {
         var lA = isoPt(cx, cy - z, 3, wy);
@@ -300,7 +306,7 @@
   }
 
   function drawPlaneInterior(ctx, layerIdx, cx, topY, wx, wy, p, sel) {
-    var lineC = sel ? 'rgba(255,255,255,0.65)' : p.ink;
+    var lineC = sel ? p.onRust : p.ink;
     ctx.strokeStyle = lineC;
     ctx.lineWidth = 0.9;
 
@@ -342,7 +348,7 @@
           ctx.moveTo(q0[0], q0[1]); ctx.lineTo(q1[0], q1[1]);
           ctx.lineTo(q2[0], q2[1]); ctx.lineTo(q3[0], q3[1]);
           ctx.closePath();
-          ctx.fillStyle = sel ? 'rgba(255,255,255,0.22)' : p.sand;
+          ctx.fillStyle = sel ? p.rustTop : p.sand;
           ctx.fill(); ctx.stroke();
         }
       }
@@ -615,7 +621,7 @@
       ctx.strokeStyle = m.focal ? p.rust : p.ink;
       ctx.lineWidth = m.focal ? 1.8 : 1.1;
       ctx.strokeRect(mx, my, mw, mh);
-      ctx.fillStyle = m.focal ? '#ffffff' : p.ink;
+      ctx.fillStyle = m.focal ? p.onRust : p.ink;
       ctx.font = '600 11.5px "IBM Plex Sans Condensed", sans-serif';
       ctx.fillText(m.id + ' · ' + m.name, mx + 8, my + mh * 0.54);
     });

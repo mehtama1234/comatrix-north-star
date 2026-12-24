@@ -4,12 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CoMatrix — 10-Slide Executive Presentation</title>
+<link rel="stylesheet" href="/static/house-kit/fonts.css">
+<link rel="stylesheet" href="/static/house-kit/tokens.css">
+<link rel="stylesheet" href="/static/house-kit/components.css">
+<link rel="stylesheet" href="/static/house-kit/premium.css">
+<link rel="stylesheet" href="/static/house-kit/drawkit/drawkit.css">
 <link rel="stylesheet" href="/static/editorial.css">
 <style>
   body { background: var(--sd-paper); padding: 18px 24px 64px; }
-  .deck-bar { max-width: 1080px; margin: 0 auto 18px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: var(--sd-font-sans); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; flex-wrap: nowrap; }
-  .slide { aspect-ratio: 16 / 9; max-width: 1080px; width: 100%; margin: 0 auto 28px; background: var(--sd-card); border: 1.5px solid var(--sd-rule-strong); border-radius: 4px; padding: 40px 48px; display: grid; grid-template-rows: auto 1fr auto; gap: 16px; position: relative; page-break-after: always; }
-  .slide::before, .slide::after { content: ''; position: absolute; width: 12px; height: 12px; border-color: var(--sd-rust); border-style: solid; opacity: .75; }
+  .deck-bar { max-width: 1080px; margin: 0 auto 18px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: var(--sd-font-sans); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; flex-wrap: wrap; }
+  .deck-links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .slide { aspect-ratio: 16 / 9; max-width: 1080px; width: 100%; margin: 0 auto 28px; background: var(--sd-card); border: 1.5px solid var(--sd-rule-strong); border-radius: 4px; padding: 40px 48px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 16px; position: relative; page-break-after: always; }
+  .slide::before, .slide::after { content: ''; position: absolute; width: 12px; height: 12px; border-color: var(--sd-rule-strong); border-style: solid; }
   .slide::before { top: 10px; left: 10px; border-width: 1.5px 0 0 1.5px; }
   .slide::after { right: 10px; bottom: 10px; border-width: 0 1.5px 1.5px 0; }
   .slide-foot { display: flex; justify-content: space-between; border-top: 1px solid var(--sd-rule); padding-top: 10px; font-family: var(--sd-font-mono); font-size: 12px; color: var(--sd-muted); }
@@ -17,13 +23,13 @@
   .slide-cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-self: center; }
   svg.arch { width: 100%; height: auto; display: block; border: 1px solid var(--sd-rule); background: var(--sd-studio); }
   @media (max-width: 860px) { .slide { aspect-ratio: auto; padding: 22px; } .slide-grid, .slide-cols3 { grid-template-columns: 1fr; } .deck-bar { flex-wrap: wrap; } }
-  @media print { body { padding: 0; background: #fff; } .deck-bar { display: none; } .slide { margin: 0; border: 1px solid #999; } }
+  @media print { body { padding: 0; background: var(--card); } .deck-bar { display: none; } .slide { margin: 0; border: 1px solid var(--line-strong); } }
 </style>
 </head>
 <body>
 <div class="deck-bar">
   <span><strong>CoMatrix</strong> · 10-Slide Plain-English Presentation</span>
-  <div style="display:flex;gap:8px;flex-wrap:nowrap">
+  <div class="deck-links">
     <a class="tool-pill" href="/landing">Overview</a>
     <a class="tool-pill" href="/">Interactive Lab</a>
     <a class="tool-pill" href="/whitepaper">Whitepaper</a>
@@ -42,14 +48,14 @@
       <p class="lede" style="font-size:16px">CoMatrix schedules the exact microsecond each computer sends data and offsets when each rack restarts full-power math—removing network waiting while keeping rack electrical voltage steady.</p>
     </div>
     <svg class="arch" viewBox="0 0 420 240" role="img" aria-label="Training step time before and after scheduled packet delivery">
-      <text x="20" y="34" font-family="sans-serif" font-size="11.5" fill="#5a5047">STANDARD NETWORK (CHIPS SEND AT ONCE)</text>
-      <rect x="20" y="46" width="350" height="32" fill="#5a5047"/>
-      <text x="20" y="114" font-family="sans-serif" font-size="11.5" fill="#9a4a22" font-weight="700">COMATRIX (SCHEDULED SEND TIMES)</text>
-      <rect x="20" y="126" width="238" height="32" fill="#9a4a22"/>
-      <line x1="258" y1="42" x2="258" y2="86" stroke="#9a4a22" stroke-dasharray="4 3" stroke-width="1.5"/>
-      <line x1="258" y1="122" x2="258" y2="168" stroke="#9a4a22" stroke-dasharray="4 3" stroke-width="1.5"/>
-      <text x="20" y="188" font-family="monospace" font-size="12.5" fill="#9a4a22" font-weight="600">Simulated result: 25.8% to 35.0% faster steps</text>
-      <text x="20" y="218" font-family="monospace" font-size="11" fill="#5a5047">64 graphics chips · 8 racks · Computer simulation</text>
+      <text x="20" y="34" font-family="sans-serif" font-size="11.5" style="fill:var(--mute)">STANDARD NETWORK (CHIPS SEND AT ONCE)</text>
+      <rect x="20" y="46" width="350" height="32" style="fill:var(--mute)"/>
+      <text x="20" y="114" font-family="sans-serif" font-size="11.5" font-weight="700" style="fill:var(--rust)">COMATRIX (SCHEDULED SEND TIMES)</text>
+      <rect x="20" y="126" width="238" height="32" style="fill:var(--rust)"/>
+      <line x1="258" y1="42" x2="258" y2="86" stroke-dasharray="4 3" stroke-width="1.5" style="stroke:var(--rust)"/>
+      <line x1="258" y1="122" x2="258" y2="168" stroke-dasharray="4 3" stroke-width="1.5" style="stroke:var(--rust)"/>
+      <text x="20" y="188" font-family="monospace" font-size="12.5" font-weight="600" style="fill:var(--rust)">Simulated result: 25.8% to 35.0% faster steps</text>
+      <text x="20" y="218" font-family="monospace" font-size="11" style="fill:var(--mute)">64 graphics chips · 8 racks · Computer simulation</text>
     </svg>
   </div>
   <div class="slide-foot"><span>CoMatrix · Plain-English Briefing</span><span>01 / 10</span></div>
@@ -64,21 +70,21 @@
       <p class="lede" style="font-size:15.5px"><strong>No background needed:</strong> AI chips share math results in small data chunks (packets) through central network switches. Standard switches only ask senders to slow down <em>after</em> memory is full. Scheduling exact microsecond send times removes the collision completely.</p>
     </div>
     <svg class="arch" viewBox="0 0 420 240" role="img" aria-label="Packets colliding at time zero versus scheduled non-overlapping time slots">
-      <text x="16" y="24" font-family="monospace" font-size="10.5" fill="#5a5047">STANDARD: ALL 4 CHIPS SEND AT ONCE</text>
-      <rect x="20" y="34" width="44" height="12" fill="#5a5047"/><rect x="20" y="50" width="44" height="12" fill="#5a5047"/><rect x="20" y="66" width="44" height="12" fill="#5a5047"/><rect x="20" y="82" width="44" height="12" fill="#5a5047"/>
-      <rect x="112" y="38" width="286" height="54" fill="#ece4d5" stroke="#2b2622" stroke-dasharray="4 3"/>
-      <text x="124" y="60" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#2b2622">SWITCH MEMORY FILLS UP</text>
-      <text x="124" y="78" font-family="serif" font-size="12" fill="#5a5047">3 packets wait in line; all chips stall.</text>
+      <text x="16" y="24" font-family="monospace" font-size="10.5" style="fill:var(--mute)">STANDARD: ALL 4 CHIPS SEND AT ONCE</text>
+      <rect x="20" y="34" width="44" height="12" style="fill:var(--mute)"/><rect x="20" y="50" width="44" height="12" style="fill:var(--mute)"/><rect x="20" y="66" width="44" height="12" style="fill:var(--mute)"/><rect x="20" y="82" width="44" height="12" style="fill:var(--mute)"/>
+      <rect x="112" y="38" width="286" height="54" stroke-dasharray="4 3" style="fill:var(--sand);stroke:var(--ink)"/>
+      <text x="124" y="60" font-family="sans-serif" font-size="11.5" font-weight="700" style="fill:var(--ink)">SWITCH MEMORY FILLS UP</text>
+      <text x="124" y="78" font-family="serif" font-size="12" style="fill:var(--mute)">3 packets wait in line; all chips stall.</text>
 
-      <line x1="16" y1="112" x2="404" y2="112" stroke="#d5cab8"/>
-      <text x="16" y="132" font-family="monospace" font-size="10.5" fill="#9a4a22" font-weight="700">COMATRIX: NON-OVERLAPPING TIME SLOTS</text>
-      <rect x="20" y="144" width="44" height="12" fill="#9a4a22"/>
-      <rect x="70" y="160" width="44" height="12" fill="#9a4a22"/>
-      <rect x="120" y="176" width="44" height="12" fill="#9a4a22"/>
-      <rect x="170" y="192" width="44" height="12" fill="#9a4a22"/>
-      <text x="234" y="168" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#9a4a22">ZERO COLLISIONS</text>
-      <text x="234" y="186" font-family="serif" font-size="12" fill="#5a5047">Queues stay at 2 packets or fewer.</text>
-      <text x="234" y="204" font-family="serif" font-size="12" fill="#5a5047">Every chip starts on time.</text>
+      <line x1="16" y1="112" x2="404" y2="112" style="stroke:var(--line-strong)"/>
+      <text x="16" y="132" font-family="monospace" font-size="10.5" font-weight="700" style="fill:var(--rust)">COMATRIX: NON-OVERLAPPING TIME SLOTS</text>
+      <rect x="20" y="144" width="44" height="12" style="fill:var(--rust)"/>
+      <rect x="70" y="160" width="44" height="12" style="fill:var(--rust)"/>
+      <rect x="120" y="176" width="44" height="12" style="fill:var(--rust)"/>
+      <rect x="170" y="192" width="44" height="12" style="fill:var(--rust)"/>
+      <text x="234" y="168" font-family="sans-serif" font-size="11.5" font-weight="700" style="fill:var(--rust)">ZERO COLLISIONS</text>
+      <text x="234" y="186" font-family="serif" font-size="12" style="fill:var(--mute)">Queues stay at 2 packets or fewer.</text>
+      <text x="234" y="204" font-family="serif" font-size="12" style="fill:var(--mute)">Every chip starts on time.</text>
     </svg>
   </div>
   <div class="slide-foot"><span>Direct Physical Mechanism · Zero Analogies</span><span>02 / 10</span></div>
@@ -93,13 +99,13 @@
       <p class="lede" style="font-size:16px">Across a 10,240-chip network model, uncoordinated waiting climbs to <strong>1,222 microseconds</strong> per step. With scheduled send times, waiting stays flat at <strong>91 microseconds</strong> with 2 or fewer packets queued at any port.</p>
     </div>
     <svg class="arch" viewBox="0 0 420 240" role="img" aria-label="Waiting time from 64 to 10,240 chips">
-      <line x1="40" y1="200" x2="395" y2="200" stroke="#2b2622"/><line x1="40" y1="24" x2="40" y2="200" stroke="#2b2622"/>
-      <path d="M50 182 L135 168 L220 144 L305 98 L385 44" fill="none" stroke="#2b2622" stroke-width="2.2" stroke-dasharray="5 4"/>
-      <path d="M50 192 L135 190 L220 188 L305 186 L385 184" fill="none" stroke="#9a4a22" stroke-width="2.8"/>
-      <text x="235" y="42" font-family="monospace" font-size="11.5" fill="#2b2622">Uncoordinated: 1,222 us</text>
-      <text x="250" y="176" font-family="monospace" font-size="11.5" fill="#9a4a22">Scheduled: 91 us</text>
-      <text x="44" y="218" font-family="monospace" font-size="10.5" fill="#5a5047">64 chips</text>
-      <text x="322" y="218" font-family="monospace" font-size="10.5" fill="#5a5047">10,240 chips</text>
+      <line x1="40" y1="200" x2="395" y2="200" style="stroke:var(--ink)"/><line x1="40" y1="24" x2="40" y2="200" style="stroke:var(--ink)"/>
+      <path d="M50 182 L135 168 L220 144 L305 98 L385 44" fill="none" stroke-width="2.2" stroke-dasharray="5 4" style="stroke:var(--ink)"/>
+      <path d="M50 192 L135 190 L220 188 L305 186 L385 184" fill="none" stroke-width="2.8" style="stroke:var(--rust)"/>
+      <text x="235" y="42" font-family="monospace" font-size="11.5" style="fill:var(--ink)">Uncoordinated: 1,222 us</text>
+      <text x="250" y="176" font-family="monospace" font-size="11.5" style="fill:var(--rust)">Scheduled: 91 us</text>
+      <text x="44" y="218" font-family="monospace" font-size="10.5" style="fill:var(--mute)">64 chips</text>
+      <text x="322" y="218" font-family="monospace" font-size="10.5" style="fill:var(--mute)">10,240 chips</text>
     </svg>
   </div>
   <div class="slide-foot"><span>Multi-Rack Network Simulation · Simulated</span><span>03 / 10</span></div>
@@ -114,13 +120,13 @@
       <p class="lede" style="font-size:16px"><strong>Why voltage drops:</strong> Thick copper bars feed 48-volt power to each rack, and copper physically resists sudden jumps in current. Starting 4 rack groups 20 millionths of a second apart lifts the lowest rail reading from <strong>42.79 V (unsafe)</strong> to <strong>47.40 V (safe)</strong> in <code>ngspice</code>.</p>
     </div>
     <svg class="arch" viewBox="0 0 420 240" role="img" aria-label="48-volt rack power curve before and after staggering">
-      <line x1="20" y1="60" x2="400" y2="60" stroke="#2b2622"/>
-      <line x1="20" y1="145" x2="400" y2="145" stroke="#9a4a22" stroke-dasharray="5 4" stroke-width="1.5"/>
-      <text x="24" y="138" font-family="sans-serif" font-size="11" fill="#9a4a22">5% SAFE VOLTAGE LIMIT (45.6 V)</text>
-      <path d="M20 60 L95 60 L125 202 L175 76 L260 110 L400 62" fill="none" stroke="#5a5047" stroke-width="2" stroke-dasharray="4 3"/>
-      <path d="M20 60 L95 60 L165 82 L250 74 L400 61" fill="none" stroke="#9a4a22" stroke-width="2.8"/>
-      <text x="135" y="218" font-family="monospace" font-size="11.5" fill="#5a5047">All at once: 42.79 V (6.02% dip)</text>
-      <text x="195" y="102" font-family="monospace" font-size="11.5" fill="#9a4a22">Staggered: 47.40 V (1.28%)</text>
+      <line x1="20" y1="60" x2="400" y2="60" style="stroke:var(--ink)"/>
+      <line x1="20" y1="145" x2="400" y2="145" stroke-dasharray="5 4" stroke-width="1.5" style="stroke:var(--rust)"/>
+      <text x="24" y="138" font-family="sans-serif" font-size="11" style="fill:var(--rust)">5% SAFE VOLTAGE LIMIT (45.6 V)</text>
+      <path d="M20 60 L95 60 L125 202 L175 76 L260 110 L400 62" fill="none" stroke-width="2" stroke-dasharray="4 3" style="stroke:var(--mute)"/>
+      <path d="M20 60 L95 60 L165 82 L250 74 L400 61" fill="none" stroke-width="2.8" style="stroke:var(--rust)"/>
+      <text x="135" y="218" font-family="monospace" font-size="11.5" style="fill:var(--mute)">All at once: 42.79 V (6.02% dip)</text>
+      <text x="195" y="102" font-family="monospace" font-size="11.5" style="fill:var(--rust)">Staggered: 47.40 V (1.28%)</text>
     </svg>
   </div>
   <div class="slide-foot"><span>Circuit Simulation Verified in Automated CI (ngspice)</span><span>04 / 10</span></div>
@@ -146,12 +152,12 @@
       <p class="lede" style="font-size:15.5px">When powered on, the chip starts in read-only observation mode by default. If server clock synchronization drifts more than 250 billionths of a second, a hardware watchdog halts active pacing automatically.</p>
     </div>
     <svg class="arch" viewBox="0 0 420 240" role="img" aria-label="Five functional blocks of the 42 square millimeter network chip">
-      <rect x="20" y="18" width="380" height="196" fill="none" stroke="#2b2622" stroke-width="1.6"/>
-      <rect x="30" y="28" width="160" height="68" fill="#fbf7f0" stroke="#2b2622"/><text x="40" y="66" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#2b2622">1 · 800G Data Port</text>
-      <rect x="202" y="28" width="188" height="68" fill="#9a4a22" stroke="#2b2622"/><text x="212" y="66" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">2 · Precision Packet Timer</text>
-      <rect x="30" y="106" width="212" height="54" fill="#fbf7f0" stroke="#2b2622"/><text x="40" y="137" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#2b2622">3 · 16 MB Schedule Memory</text>
-      <rect x="252" y="106" width="138" height="54" fill="#9a4a22" stroke="#2b2622"/><text x="262" y="137" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">4 · Clock &amp; Power Guard</text>
-      <rect x="30" y="168" width="360" height="36" fill="#ece4d5" stroke="#2b2622"/><text x="40" y="190" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#2b2622">5 · High-Speed Optical Fiber Interface</text>
+      <rect x="20" y="18" width="380" height="196" fill="none" stroke-width="1.6" style="stroke:var(--ink)"/>
+      <rect x="30" y="28" width="160" height="68" style="fill:var(--card);stroke:var(--ink)"/><text x="40" y="66" font-family="sans-serif" font-size="11.5" font-weight="700" style="fill:var(--ink)">1 · 800G Data Port</text>
+      <rect x="202" y="28" width="188" height="68" style="fill:var(--rust);stroke:var(--ink)"/><text x="212" y="66" font-family="sans-serif" font-size="11.5" font-weight="700" style="fill:var(--card)">2 · Precision Packet Timer</text>
+      <rect x="30" y="106" width="212" height="54" style="fill:var(--card);stroke:var(--ink)"/><text x="40" y="137" font-family="sans-serif" font-size="11.5" font-weight="700" style="fill:var(--ink)">3 · 16 MB Schedule Memory</text>
+      <rect x="252" y="106" width="138" height="54" style="fill:var(--rust);stroke:var(--ink)"/><text x="262" y="137" font-family="sans-serif" font-size="11.5" font-weight="700" style="fill:var(--card)">4 · Clock &amp; Power Guard</text>
+      <rect x="30" y="168" width="360" height="36" style="fill:var(--sand);stroke:var(--ink)"/><text x="40" y="190" font-family="sans-serif" font-size="11.5" font-weight="700" style="fill:var(--ink)">5 · High-Speed Optical Fiber Interface</text>
     </svg>
   </div>
   <div class="slide-foot"><span>Chip Spec: comatrix-coord-nic · 750 MHz @ 0.9 V</span><span>06 / 10</span></div>
@@ -177,14 +183,14 @@
       <p class="lede" style="font-size:15.5px">Runs as a zero-dependency container with a persistent SQLite database, strict secret validation, health probes (<code>/livez</code>, <code>/readyz</code>, <code>/metrics</code>), 12 fault tests, and 4-engineer approval gates.</p>
     </div>
     <svg class="arch" viewBox="0 0 420 240" role="img" aria-label="Production rollout stages and automatic rollback loop">
-      <text x="16" y="24" font-family="monospace" font-size="10.5" fill="#5a5047">PRODUCTION ROLLOUT &amp; AUTOMATIC SAFETY STOP</text>
-      <rect x="20" y="42" width="175" height="46" rx="3" fill="#fbf7f0" stroke="#2b2622"/><text x="30" y="69" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#2b2622">1 · Read-Only Observe</text>
-      <rect x="225" y="42" width="175" height="46" rx="3" fill="#fbf7f0" stroke="#2b2622"/><text x="235" y="69" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#2b2622">2 · 10% → 50% Canary</text>
-      <rect x="225" y="114" width="175" height="46" rx="3" fill="#9a4a22" stroke="#2b2622"/><text x="235" y="141" font-family="sans-serif" font-size="11.5" font-weight="700" fill="#ffffff">3 · Full Active Pod</text>
-      <rect x="20" y="114" width="175" height="46" rx="3" fill="#ece4d5" stroke="#9a4a22" stroke-dasharray="4 3"/><text x="30" y="135" font-family="sans-serif" font-size="11" font-weight="700" fill="#9a4a22">AUTO ROLLBACK</text><text x="30" y="151" font-family="monospace" font-size="10" fill="#5a5047">Drift &gt;250ns / Dip &gt;5%</text>
-      <path d="M195 65H225M312 88V114M225 137H195M107 114V88" stroke="#2b2622" stroke-width="1.5"/>
-      <text x="20" y="190" font-family="monospace" font-size="11" fill="#2b2622">78/78 tests pass · SQLite WAL · Docker / K8s / Render</text>
-      <text x="20" y="212" font-family="monospace" font-size="10.5" fill="#5a5047">4 independent engineer sign-offs required before Step 2</text>
+      <text x="16" y="24" font-family="monospace" font-size="10.5" style="fill:var(--mute)">PRODUCTION ROLLOUT &amp; AUTOMATIC SAFETY STOP</text>
+      <rect x="20" y="42" width="175" height="46" rx="3" style="fill:var(--card);stroke:var(--ink)"/><text x="30" y="69" font-family="sans-serif" font-size="11.5" font-weight="700" style="fill:var(--ink)">1 · Read-Only Observe</text>
+      <rect x="225" y="42" width="175" height="46" rx="3" style="fill:var(--card);stroke:var(--ink)"/><text x="235" y="69" font-family="sans-serif" font-size="11.5" font-weight="700" style="fill:var(--ink)">2 · 10% → 50% Canary</text>
+      <rect x="225" y="114" width="175" height="46" rx="3" style="fill:var(--rust);stroke:var(--ink)"/><text x="235" y="141" font-family="sans-serif" font-size="11.5" font-weight="700" style="fill:var(--card)">3 · Full Active Pod</text>
+      <rect x="20" y="114" width="175" height="46" rx="3" stroke-dasharray="4 3" style="fill:var(--sand);stroke:var(--rust)"/><text x="30" y="135" font-family="sans-serif" font-size="11" font-weight="700" style="fill:var(--rust)">AUTO ROLLBACK</text><text x="30" y="151" font-family="monospace" font-size="10" style="fill:var(--mute)">Drift &gt;250ns / Dip &gt;5%</text>
+      <path d="M195 65H225M312 88V114M225 137H195M107 114V88" stroke-width="1.5" style="stroke:var(--ink)"/>
+      <text x="20" y="190" font-family="monospace" font-size="11" style="fill:var(--ink)">78/78 tests pass · SQLite WAL · Docker / K8s / Render</text>
+      <text x="20" y="212" font-family="monospace" font-size="10.5" style="fill:var(--mute)">4 independent engineer sign-offs required before Step 2</text>
     </svg>
   </div>
   <div class="slide-foot"><span>Production Operations Guide · docs/PRODUCTION_RUNBOOK.md</span><span>08 / 10</span></div>
