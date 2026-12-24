@@ -24,7 +24,7 @@ Large AI clusters are usually engineered by four separate teams whose design cho
 AI training and serving repeat predictable communication patterns. Instead of letting every chip transmit at once, `comatrix_engine` calculates non-overlapping send times so no two packets arrive at the same receiver port at the same microsecond. Switch queues stay at 2 packets or fewer, and simulated waiting across 10,240 chips drops from 1,222 microseconds to 91 microseconds.
 
 ### Principle 2 — Offset Rack Power Draw by 20 Microseconds
-Fixing network waiting makes all chips restart math simultaneously, which drops a 48-volt rack rail to 42.79 V (a 10.85% dip). `comatrix_physics` couples the network schedule to electrical circuit physics by staggering four groups of racks 20 millionths of a second apart. Verified in the `ngspice` circuit simulator, this keeps the 48-volt rail at 47.40 V (a 1.28% dip) without adding extra supercapacitor shelves.
+Fixing network waiting makes all chips restart math simultaneously, which drops a 48-volt rack rail to 42.79 V (a 10.85% dip). `comatrix_physics` couples the network schedule to electrical circuit physics by staggering four groups of racks 20 millionths of a second apart. Verified in the `ngspice` circuit simulator, this keeps the 48-volt rail at 47.40 V (a 1.24% dip) without adding extra supercapacitor shelves.
 
 ### Principle 3 — One Verified Schedule Across Three Hardware Stages
 - **Stage 1 (Today — Existing Linux Servers):** Software stamps departure times directly in Linux with no switch replacement, starting in read-only observation mode.
@@ -51,6 +51,6 @@ Every simulated result is hard-locked to `Simulated` (`eligible_for_measured = F
 
 ## 4. Concrete Milestones
 
-1. **Completed in Simulation:** 25.8%–35.0% faster simulated training steps, 34.8%–53.8% faster answering, 2 or fewer queued packets, 1.28% staggered voltage dip, 12/12 safety checks passed, 73/73 automated tests passing, and green Linux CI (`gcc`, `iverilog`, `yosys`, `ngspice`).
+1. **Completed in Simulation:** 25.8%–35.0% faster simulated training steps, 34.8%–53.8% faster answering, 2 or fewer queued packets, 1.24% staggered voltage dip, 12/12 safety checks passed, 73/73 automated tests passing, and green Linux CI (`gcc`, `iverilog`, `yosys`, `ngspice`).
 2. **Next Milestone — Physical Server Test:** Run the read-only hardware collector on 2 to 8 real Linux GPU servers with clock sync within 250 nanoseconds to record the first signed `Measured` hardware capture.
 3. **Production & Silicon Milestone:** Complete a 4-person approved canary rollout on a staging pod, then run the generated chip files through open-source foundry tools for physical silicon layout.

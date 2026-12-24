@@ -20,7 +20,7 @@ Hi [Name],
 
 In large GPU clusters, thousands of chips finish a round of math and send data across the network at the exact same instant. Standard Ethernet switches only send slow-down signals after switch buffers fill up, forcing every chip to wait for the slowest delayed message.
 
-We built **CoMatrix**, which schedules non-overlapping microsecond send times on existing Linux servers and offsets rack power restarts by 20 millionths of a second so 48-volt power bars stay steady. In our computer simulations (64 to 10,240 chips), waiting drops from 1,222 to 91 microseconds, training steps run 25.8% to 35.0% faster, and rack voltage dip stays at 1.28% (well inside the 5% safe limit).
+We built **CoMatrix**, which schedules non-overlapping microsecond send times on existing Linux servers and offsets rack power restarts by 20 millionths of a second so 48-volt power bars stay steady. In our computer simulations (64 to 10,240 chips), waiting drops from 1,222 to 91 microseconds, training steps run 25.8% to 35.0% faster, and rack voltage dip stays at 1.24% (well inside the 5% safe limit).
 
 **Proposed 30-Day Read-Only Pilot (Zero Risk to Live Jobs):**
 1. Share one anonymized workload trace — we send back a signed report estimating your exact time and hardware savings.
@@ -38,7 +38,7 @@ Hi [Name],
 
 When thousands of AI chips restart full-power math on the exact same microsecond, copper power bars resist the sudden jump in current and voltage drops below the 5% safe limit. Today, operators buy millions of dollars of extra supercapacitor battery shelves to absorb those surges.
 
-**CoMatrix** spreads rack restarts across four groups spaced 20 millionths of a second apart. Verified in the `ngspice` circuit simulator, this raises the lowest 48-volt busbar reading from 42.79 V (unsafe) to 47.40 V (1.28% dip, safe). In our 96-megawatt hall model, this avoids over $5M in extra rack power hardware and improves modeled loan debt coverage on a $250M cluster from 1.31x to 1.56x.
+**CoMatrix** spreads rack restarts across four groups spaced 20 millionths of a second apart. Verified in the `ngspice` circuit simulator, this raises the lowest 48-volt busbar reading from 42.79 V (unsafe) to 47.40 V (1.24% dip, safe). In our 96-megawatt hall model, this avoids over $5M in extra rack power hardware and improves modeled loan debt coverage on a $250M cluster from 1.31x to 1.56x.
 
 Attached: 10-slide briefing and signed verification archive. Happy to walk your engineering or credit team through the live circuit model.
 
