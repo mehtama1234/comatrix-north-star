@@ -24,7 +24,7 @@ Two physical problems happen as a result:
 | Max packets waiting at one port | 24 to 29 packets | 2 packets or fewer |
 | Training step time | Baseline | 25.8% to 35.0% faster |
 | Answering speed (tokens/second) | Baseline | 34.8% to 53.8% faster |
-| Lowest 48-volt rail voltage | 42.79 V (6.02% dip — unsafe) | 47.40 V (1.28% dip — safe) |
+| Lowest 48-volt rail voltage | 42.79 V (10.85% dip — unsafe) | 47.40 V (1.28% dip — safe) |
 | Automated safety & fault tests | — | 12 / 12 passed (73/73 total tests) |
 
 ---

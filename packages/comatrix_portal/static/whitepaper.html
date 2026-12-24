@@ -98,7 +98,7 @@
         <p>A modern 120-kilowatt server rack delivers electricity along 48-volt copper busbars. Every copper conductor has electrical inductance: it resists sudden changes in current. When all chips in a rack jump from idle to full load in 15 millionths of a second (a 1,750-amp step), the busbar voltage drops according to basic circuit physics:</p>
         <div class="eq-box">
           Voltage Drop = (Wire Inductance × Rate of Current Change) + (Wire Resistance × Current)<br>
-          All Racks Start Together (1 group):       42.79 V minimum (6.02% dip — UNSAFE, below 5% limit)<br>
+          All Racks Start Together (1 group):       42.79 V minimum (10.85% dip — UNSAFE, below 5% limit)<br>
           4 Rack Groups Spaced by 20 microseconds:  47.40 V minimum (1.28% dip — SAFE)
         </div>
         <p>We verify this circuit behavior automatically on every code change using the open-source <code>ngspice</code> circuit simulator. By spreading the power step across four groups separated by 20 millionths of a second, operators avoid buying millions of dollars of extra supercapacitor battery shelves while losing less than 0.1% of total training time.</p>
