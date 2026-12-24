@@ -54,6 +54,7 @@ from comatrix_silicon import (
 
 _STATIC_DIR = Path(__file__).resolve().parent / "static"
 _HOUSE_KIT_DIR = _STATIC_DIR / "house-kit"
+_FONTS_DIR = _STATIC_DIR / "fonts"
 # Only the house kit's page assets are served; its Python drawing library stays build-time only.
 _HOUSE_KIT_TYPES: dict[str, str] = {
     ".css": "text/css; charset=utf-8",
@@ -306,13 +307,13 @@ class TwoRoomPortalApp:
             )
 
     @staticmethod
-    def _house_kit_file(rel: str) -> tuple[str, bytes] | None:
-        """Resolve a house-kit asset path safely; None if missing, outside the kit, or not a page asset."""
+    def _house_kit_file(rel: str, base: Path = _HOUSE_KIT_DIR) -> tuple[str, bytes] | None:
+        """Resolve a page-asset path under base safely; None if missing, outside base, or not a page asset."""
         if not rel or "\\" in rel or rel.startswith("/"):
             return None
-        target = (_HOUSE_KIT_DIR / rel).resolve()
+        target = (base / rel).resolve()
         try:
-            target.relative_to(_HOUSE_KIT_DIR.resolve())
+            target.relative_to(base.resolve())
         except ValueError:
             return None
         ctype = _HOUSE_KIT_TYPES.get(target.suffix.lower())
@@ -337,8 +338,10 @@ class TwoRoomPortalApp:
             html = (_STATIC_DIR / fname).read_text(encoding="utf-8")
             return self._finalize(200, {"Content-Type": "text/html; charset=utf-8"}, html.encode("utf-8"), req_id)
 
-        if method == "GET" and path.startswith("/static/house-kit/"):
-            served = self._house_kit_file(path[len("/static/house-kit/"):])
+        if method == "GET" and (path.startswith("/static/house-kit/") or path.startswith("/static/fonts/")):
+            in_kit = path.startswith("/static/house-kit/")
+            rel = path[len("/static/house-kit/"):] if in_kit else path[len("/static/fonts/"):]
+            served = self._house_kit_file(rel, _HOUSE_KIT_DIR if in_kit else _FONTS_DIR)
             if served is None:
                 return self._finalize(404, {"Content-Type": "text/plain"}, b"not found", req_id)
             ctype, data = served
