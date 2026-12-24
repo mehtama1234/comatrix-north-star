@@ -8,7 +8,7 @@ Fixing the network wait by itself creates a second physical problem: when every 
 
 **CoMatrix** is one unified platform that solves both physical problems together:
 1. **Calculates non-overlapping microsecond send times** so packets do not collide at switch ports.
-2. **Spaces out when four groups of racks restart math by 20 millionths of a second** so rack voltage stays steady at 47.40 V (a 1.28% dip).
+2. **Spaces out when four groups of racks restart math by 20 millionths of a second** so rack voltage stays steady at 47.40 V (a 1.24% dip).
 3. **Generates the Linux software, C firmware, digital circuit files, and electrical circuit tests automatically** from the exact same verified schedule.
 4. **Enforces strict production safety** with a tamper-evident audit log, a 12-case fault test suite, 4-person human approval for rollouts, and hard separation between computer simulations (`Simulated`) and real physical rack captures (`Measured`).
 
@@ -40,7 +40,7 @@ Instead of writing every piece from scratch, the platform combines proven buildi
 3. Compute Non-Overlapping Packet Schedule (keeps switch queues at 2 packets or fewer)
         |
         v
-4. Check 48V/800V Rack Voltage & Heat (stagger 4 rack groups by 20 microseconds -> 1.28% dip)
+4. Check 48V/800V Rack Voltage & Heat (stagger 4 rack groups by 20 microseconds -> 1.24% dip)
         |
         v
 5. Run 12 Automatic Fault Tests + Compare Against Standard Network in Read-Only Mode

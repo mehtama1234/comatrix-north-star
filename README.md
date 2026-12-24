@@ -10,7 +10,7 @@ Two physical problems happen as a result:
 
 **CoMatrix** solves both physical problems together:
 - **Scheduled packet timing:** Assigns each chip a non-overlapping microsecond to send its data, keeping switch queues at 2 packets or fewer.
-- **Microsecond power staggering:** Offsets when four groups of server racks restart full-power math by 20 millionths of a second, keeping the 48-volt rail steady at 47.40 V (a 1.28% dip, well within the 5% safe limit).
+- **Microsecond power staggering:** Offsets when four groups of server racks restart full-power math by 20 millionths of a second, keeping the 48-volt rail steady at 47.40 V (a 1.24% dip, well within the 5% safe limit).
 - **Hardware generation from the same schedule:** Automatically produces the Linux timing code, C firmware, digital circuit files, and electrical circuit checks from the exact same verified schedule.
 - **Honest separation of simulated vs. measured results:** All current numbers are locked to `Simulated`. Promoting any result to `Measured` requires a cryptographically signed capture from real physical server racks.
 
@@ -24,7 +24,7 @@ Two physical problems happen as a result:
 | Max packets waiting at one port | 24 to 29 packets | 2 packets or fewer |
 | Training step time | Baseline | 25.8% to 35.0% faster |
 | Answering speed (tokens/second) | Baseline | 34.8% to 53.8% faster |
-| Lowest 48-volt rail voltage | 42.79 V (10.85% dip — unsafe) | 47.40 V (1.28% dip — safe) |
+| Lowest 48-volt rail voltage | 42.79 V (10.85% dip — unsafe) | 47.40 V (1.24% dip — safe) |
 | Automated safety & fault tests | — | 12 / 12 passed (73/73 total tests) |
 
 ---
