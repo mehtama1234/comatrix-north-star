@@ -543,7 +543,7 @@ class TwoRoomPortalApp:
                             shadow_parity_passed=True,
                             critic_passed=True,
                             ptp_offset_ns=float(req.get("ptp_offset_ns", 42.0)),
-                            pdn_droop_pct=float(req.get("pdn_droop_pct", 1.28)),
+                            pdn_droop_pct=float(req.get("pdn_droop_pct", 1.24)),
                         )
                     except (PermissionError, ValueError) as exc:
                         return self._finalize(

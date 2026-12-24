@@ -62,7 +62,7 @@ class ProductionCutoverOrchestrator:
         shadow_parity_passed: bool,
         critic_passed: bool,
         ptp_offset_ns: float = 42.0,
-        pdn_droop_pct: float = 1.28,
+        pdn_droop_pct: float = 1.24,
     ) -> dict[str, Any]:
         pod = self._pods[pod_id]
         if self._hitl.is_halted:
