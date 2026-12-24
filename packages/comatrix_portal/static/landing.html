@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CoMatrix — Scheduled Data Center Networking and Power</title>
 <link rel="stylesheet" href="/static/house-kit/fonts.css">
+<link rel="stylesheet" href="/static/fonts/fonts.css">
 <link rel="stylesheet" href="/static/house-kit/tokens.css">
 <link rel="stylesheet" href="/static/house-kit/components.css">
 <link rel="stylesheet" href="/static/house-kit/premium.css">
@@ -89,7 +90,7 @@
   <section aria-labelledby="basics-h">
     <div class="cm-sec-head">
       <p class="hk-kicker"><span>No engineering background needed</span></p>
-      <h2 id="basics-h">Four basics</h2>
+      <h2 id="basics-h">Four Basics</h2>
     </div>
     <div class="cm-grid-4">
       <div class="hk-panel cm-term"><b>1. Graphics Chip (GPU)</b><p>The processor that runs AI math. One large AI model is split across hundreds or thousands of these chips.</p></div>
@@ -102,10 +103,13 @@
   <section aria-labelledby="stall-h">
     <div class="cm-sec-head">
       <p class="hk-kicker"><span>Visual explanation</span><span>Why standard networks stall</span></p>
-      <h2 id="stall-h">Four chips sending to one receiver: <em>uncoordinated vs. scheduled</em></h2>
+      <h2 id="stall-h">Four Chips Sending to One Receiver: <em>Uncoordinated vs. Scheduled</em></h2>
     </div>
     <!--hk:fig slots 2--><figure class="hk-figure cm-figure cm-slots"><div class="cm-slots__pair"><div class="cm-lane cm-lane--jam"><p class="cm-lane__k">Standard network · all 4 chips send at time 0</p><ol class="cm-lane__rows" aria-label="Standard network · all 4 chips send at time 0"><li><span>Chip 1</span><i class="cm-pkt" data-t="1"></i></li><li><span>Chip 2</span><i class="cm-pkt" data-t="1"></i></li><li><span>Chip 3</span><i class="cm-pkt" data-t="1"></i></li><li><span>Chip 4</span><i class="cm-pkt" data-t="1"></i></li></ol><p class="cm-lane__note"><b>Switch memory fills up.</b> 3 packets sit waiting in line. All chips pause for the last one.</p></div><div class="cm-lane cm-lane--slots"><p class="cm-lane__k">CoMatrix · each chip gets its own microsecond</p><ol class="cm-lane__rows" aria-label="CoMatrix · each chip gets its own microsecond"><li><span>Chip 1</span><i class="cm-pkt" data-t="1"></i></li><li><span>Chip 2</span><i class="cm-pkt" data-t="2"></i></li><li><span>Chip 3</span><i class="cm-pkt" data-t="3"></i></li><li><span>Chip 4</span><i class="cm-pkt" data-t="4"></i></li></ol><p class="cm-lane__note"><b>No collision.</b> Each packet arrives right after the last.</p></div></div><p class="cm-slots__axis" aria-hidden="true"><span>time 0</span><span>later</span></p><figcaption class="hk-figplate"><b class="hk-figplate__n">FIG. 2</b><span class="hk-figplate__t">Four chips sending to one receiver: all at once, or one after another</span><span class="hk-pill hk-label" data-hk-label>Illustrative</span></figcaption></figure><!--/hk:fig-->
-    <p>In the simulation, a standard network backs up 24 to 29 packets and chips sit idle. With scheduled send times, 2 or fewer packets queue and steps run 25% to 35% faster.</p>
+    <ul class="cm-results">
+      <li>Result: 24–29 packets backed up · chips sit idle</li>
+      <li>Result: 2 or fewer packets queued · 25%–35% faster steps</li>
+    </ul>
   </section>
 
   <section aria-labelledby="why-h">
@@ -140,11 +144,10 @@
     <div class="hk-panel__head">
       <div>
         <p class="hk-kicker"><span>Live simulation results</span><span>64 graphics chips · 8 server racks</span></p>
-        <h2 id="wl-h" class="hk-panel__title">Results across three common AI workloads</h2>
+        <h2 id="wl-h" class="hk-panel__title">Results Across Three Common AI Workloads</h2>
       </div>
-      <span class="hk-pill">Simulated</span>
+      <span class="hk-pill">12 / 12 Safety Tests Passed</span>
     </div>
-    <p>12 of 12 safety tests passed in the simulation.</p>
     <div class="cm-tablebox" tabindex="0" role="region" aria-labelledby="wl-h">
       <table class="hk-table manifest-table">
         <thead>
@@ -167,7 +170,7 @@
   <section aria-labelledby="path-h">
     <div class="cm-sec-head">
       <p class="hk-kicker"><span>Step-by-step hardware path</span></p>
-      <h2 id="path-h">Start with software today, <em>add hardware speed later</em></h2>
+      <h2 id="path-h">Start with Software Today, <em>Add Hardware Speed Later</em></h2>
     </div>
     <div class="cm-grid-3">
       <div class="hk-panel">
@@ -192,19 +195,19 @@
     <div class="hk-panel__head">
       <div>
         <p class="hk-kicker"><span>Production platform &amp; rollout safety</span></p>
-        <h2 id="prod-h" class="hk-panel__title">How the platform runs inside a real data center</h2>
+        <h2 id="prod-h" class="hk-panel__title">How the Platform Runs Inside a Real Data Center</h2>
       </div>
-      <span class="hk-pill">Zero third-party runtime packages</span>
+      <span class="hk-pill">Zero Third-Party Runtime Packages</span>
     </div>
     <p>The control server runs inside Docker, Kubernetes, or Render with a persistent SQLite database, strict secret checks at startup, live health probes (<code>/livez</code>, <code>/readyz</code>, <code>/metrics</code>), and automatic rollback if server clock sync drifts past 250 nanoseconds or rack voltage dips past 5%.</p>
     <p class="hk-kicker"><span>Step-by-step production rollout</span><span>requires 4 independent engineer sign-offs</span></p>
     <ol class="hk-gates hk-gates--row">
-      <li><b>1 · Read-only observe</b><span>Compare schedules, 0 changes</span></li>
-      <li><b>2 · 10% canary racks</b><span>4 engineer approvals required</span></li>
-      <li><b>3 · 50% canary racks</b><span>Continuous clock &amp; power check</span></li>
-      <li><b>4 · Full active pod</b><span>Tamper-evident audit log</span></li>
+      <li><b>1 · Read-Only Observe</b><span>Compare schedules, 0 changes</span></li>
+      <li><b>2 · 10% Canary Racks</b><span>4 engineer approvals required</span></li>
+      <li><b>3 · 50% Canary Racks</b><span>Continuous clock &amp; power check</span></li>
+      <li><b>4 · Full Active Pod</b><span>Tamper-evident audit log</span></li>
     </ol>
-    <p>Automatic instant rollback to read-only if clock drift is over 250 ns or the voltage dip is over 5%.</p>
+    <p>Automatic instant rollback to read-only if clock drift &gt; 250 ns or voltage dip &gt; 5%.</p>
   </section>
 </div>
 </main>
