@@ -47,7 +47,6 @@
           cells.forEach(function (txt, idx) {
             var td = document.createElement("td");
             if (idx > 0) td.className = "mono";
-            if (idx === 1 || idx === 2) td.style.color = "var(--sd-rust)";
             td.textContent = txt;
             tr.appendChild(td);
           });

@@ -53,6 +53,13 @@ from comatrix_silicon import (
 )
 
 _STATIC_DIR = Path(__file__).resolve().parent / "static"
+_HOUSE_KIT_DIR = _STATIC_DIR / "house-kit"
+# Only the house kit's page assets are served; its Python drawing library stays build-time only.
+_HOUSE_KIT_TYPES: dict[str, str] = {
+    ".css": "text/css; charset=utf-8",
+    ".js": "application/javascript; charset=utf-8",
+    ".woff2": "font/woff2",
+}
 
 _SECURITY_HEADERS: dict[str, str] = {
     "X-Content-Type-Options": "nosniff",
@@ -298,6 +305,21 @@ class TwoRoomPortalApp:
                 req_id,
             )
 
+    @staticmethod
+    def _house_kit_file(rel: str) -> tuple[str, bytes] | None:
+        """Resolve a house-kit asset path safely; None if missing, outside the kit, or not a page asset."""
+        if not rel or "\\" in rel or rel.startswith("/"):
+            return None
+        target = (_HOUSE_KIT_DIR / rel).resolve()
+        try:
+            target.relative_to(_HOUSE_KIT_DIR.resolve())
+        except ValueError:
+            return None
+        ctype = _HOUSE_KIT_TYPES.get(target.suffix.lower())
+        if ctype is None or not target.is_file():
+            return None
+        return ctype, target.read_bytes()
+
     def _route(
         self,
         method: str,
@@ -314,6 +336,13 @@ class TwoRoomPortalApp:
             fname = path.lstrip("/") + ".html"
             html = (_STATIC_DIR / fname).read_text(encoding="utf-8")
             return self._finalize(200, {"Content-Type": "text/html; charset=utf-8"}, html.encode("utf-8"), req_id)
+
+        if method == "GET" and path.startswith("/static/house-kit/"):
+            served = self._house_kit_file(path[len("/static/house-kit/"):])
+            if served is None:
+                return self._finalize(404, {"Content-Type": "text/plain"}, b"not found", req_id)
+            ctype, data = served
+            return self._finalize(200, {"Content-Type": ctype, "Cache-Control": "public, max-age=3600"}, data, req_id)
 
         if method == "GET" and path == "/static/editorial.css":
             css = (_STATIC_DIR / "editorial.css").read_text(encoding="utf-8")
