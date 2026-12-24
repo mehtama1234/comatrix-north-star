@@ -30,8 +30,11 @@ from drawkit.scene import Scene, defs  # noqa: E402
 from comatrix_contracts import WorkloadPattern  # noqa: E402
 from comatrix_engine import run_hierarchical_10k_sweep  # noqa: E402
 
-# The evidence labels a portal figure may carry. "Simulated" matches the code's own airlock label; nothing here is Measured.
-LABELS = ("Simulated", "Illustrative", "Assumed", "Not known")
+# The evidence labels a figure of numbers may carry: exactly these five. "Simulated" matches the code's own airlock
+# label; nothing here is Measured, and a claim is never upgraded. A drawing that explains a mechanism carries
+# "Illustrative", which is for drawings only.
+LABELS = ("Measured", "Simulated", "Planning estimate", "Assumed", "Not known")
+DRAWING_LABELS = ("Illustrative",)
 
 PAGES = ("index.html", "landing.html", "whitepaper.html")
 
@@ -76,7 +79,7 @@ def system_drawing(n: int) -> str:
     return S.figure(
         "An isometric drawing: four rack groups send data through one network switch; the switch port where packets "
         "would wait is the one part in focus; a test on real racks is drawn dashed because it has not been run",
-        "Illustrative", n=n, caption="Where the waiting happens: one switch port, four rack groups", labels_ok=LABELS)
+        "Illustrative", n=n, caption="Where the waiting happens: one switch port, four rack groups", labels_ok=DRAWING_LABELS)
 
 
 RUNGS = (
@@ -121,7 +124,7 @@ def ladder_drawing(n: int) -> str:
         "An isometric drawing of five rising steps of evidence: benchmark, formula, computer simulation, a timed "
         "network-card board and a physical rack. Step 3, computer simulation, is in focus; steps 4 and 5 are dashed "
         "because they have not been run",
-        "Illustrative", n=n, caption="How sure are these numbers? This work stands on step 3", labels_ok=LABELS)
+        "Illustrative", n=n, caption="How sure are these numbers? This work stands on step 3", labels_ok=DRAWING_LABELS)
     rows = "".join(_rung_row(k, st, name, desc) for k, _s, _v, st, name, desc in RUNGS)
     return (fig + '<details class="hk-fold cm-data"><summary><span>What each step means</span></summary>'
             f'<div class="hk-fold__body"><ol class="hk-rows" aria-label="Evidence steps">{rows}</ol></div></details>')
@@ -157,7 +160,7 @@ def layers_drawing(n: int) -> str:
     fig = S.figure(
         "An isometric stack of six software layers, layer 0 at the bottom and layer 5 at the top. Higher layers may "
         "read from lower layers, never the reverse. Layer 2, the packet timetable planner, is in focus",
-        "Illustrative", n=n, caption="Six layers; each may read only from the layers below it", labels_ok=LABELS)
+        "Illustrative", n=n, caption="Six layers; each may read only from the layers below it", labels_ok=DRAWING_LABELS)
     rows = "".join(f'<li><span class="hk-disc" aria-hidden="true">{k}</span><div><b>Layer {k}: {escape(full)}</b>'
                    f'<span class="hk-mono">{escape(pkg)}</span></div></li>' for k, _s, full, pkg, _st in LAYERS)
     return (fig + '<details class="hk-fold cm-data"><summary><span>What each layer holds</span></summary>'

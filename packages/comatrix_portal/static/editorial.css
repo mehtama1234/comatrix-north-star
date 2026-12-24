@@ -690,3 +690,4 @@ dialog.cmdk::backdrop { background: color-mix(in srgb, var(--espresso) 55%, tran
 .cm-chart--narrow text { font-size: var(--t-body); }
 .brand { min-height: var(--hit); }
 .wipe-wrap input[type="range"] { min-height: var(--hit); }
+.cm-results { margin: var(--s2) 0 0; padding-left: var(--s3); font-family: var(--font-mono); font-size: var(--t-label); color: var(--mute); }

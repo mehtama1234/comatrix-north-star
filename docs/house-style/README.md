@@ -12,16 +12,16 @@ and word lists are not copied; run the guards from a checkout of the kit.
   Run it after changing a figure; `--check` (also a test) fails if a page is out of date.
 - The server serves `/static/house-kit/` for `.css`, `.js` and `.woff2` files only.
 
-## Evidence labels (proposed, not yet approved by the owner)
+## Evidence labels
 
-| Label | Means |
-|---|---|
-| Simulated | Worked out by this repository's computer simulation. Matches the code's own airlock label. |
-| Illustrative | A drawing or teaching example that explains a mechanism; not a result. |
-| Assumed | A figure taken as given, with no source in this repository. |
-| Not known | No source; the gap is shown as a gap. |
+A figure of numbers carries exactly one of five labels: **Measured**, **Simulated**, **Planning estimate**, **Assumed**,
+**Not known**. A drawing that explains a mechanism carries **Illustrative**, which is for drawings only. A claim is
+never upgraded: every simulation figure here stays Simulated, and nothing is labelled Measured.
 
-Nothing on a page is labelled Measured.
+## Fonts
+
+Source Serif 4 ships with the kit. The kit also names Inter (labels) and JetBrains Mono (figures), which it does not ship;
+both are self-hosted in `static/fonts/` (SIL Open Font License 1.1, licences beside the files), so nothing falls back.
 
 ## Three directions per key page, and the pick
 
