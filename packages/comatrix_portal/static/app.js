@@ -72,7 +72,7 @@
     {
       title: 'Layer 4 · 48V Power Rail & Liquid Cooling',
       plain: 'Feeds 120 kW per rack. Micro-staggering rack start times by 20 millionths of a second keeps electrical voltage steady and chips cool.',
-      tech: 'SenseToSiliconPhysicsGuard · 4-group di/dt stagger · Droop 1.24% (< 5% limit)'
+      tech: 'DrawingSetPhysicsGuard · 4-group di/dt stagger · Droop 1.24% (< 5% limit)'
     }
   ];
 

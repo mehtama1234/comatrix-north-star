@@ -8,7 +8,7 @@ This folder records the **27 key engineering decisions** behind the CoMatrix pla
 | --- | --- | --- | --- |
 | [ADR-0001](ADR-0001-strict-six-layer-dag-and-zero-dep-contracts.md) | Six one-way software layers and zero third-party runtime packages | Accepted | `scripts/check_layer_boundaries.py` |
 | [ADR-0002](ADR-0002-deterministic-lockstep-coordination-engine.md) | Non-overlapping microsecond packet scheduler | Accepted | `tests/test_coordination_engine.py` |
-| [ADR-0003](ADR-0003-sense-to-silicon-di-dt-thermal-power-co-pacing.md) | 20-microsecond rack power staggering to stop voltage dips | Accepted | `tests/test_physics_and_verification.py` |
+| [ADR-0003](ADR-0003-drawing-set-di-dt-thermal-power-co-pacing.md) | 20-microsecond rack power staggering to stop voltage dips | Accepted | `tests/test_physics_and_verification.py` |
 | [ADR-0004](ADR-0004-four-tier-verification-and-adversarial-critic.md) | Four-stage verification and automated fault testing | Accepted | `tests/test_physics_and_verification.py` |
 | [ADR-0005](ADR-0005-epistemic-airlock-and-two-room-nda-portal.md) | Strict `Simulated` vs. `Measured` separation and private customer room | Accepted | `tests/test_contracts_and_airlock.py` |
 | [ADR-0006](ADR-0006-hardware-offload-rtl-and-chip-factory-handoff.md) | Automatic C firmware, chip circuit files, and chip specification export | Accepted | `tests/test_silicon_emitters.py` |

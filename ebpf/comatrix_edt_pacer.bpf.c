@@ -3,7 +3,7 @@
  * Linux TC clsact eBPF Earliest Departure Time (EDT / SO_TXTIME) Deterministic Fabric Pacer
  *
  * Stamps monotonic nanosecond release timestamps directly into skb->tstamp based on
- * destination GPU slot reservation + Sense-to-Silicon rack di/dt phase staggering.
+ * destination GPU slot reservation + drawing-set rack di/dt phase staggering.
  * Requires Linux kernel >= 5.10 with FQ qdisc (tc qdisc add dev eth0 root fq).
  */
 #ifndef __COMATRIX_EDT_PACER_BPF_C__

@@ -77,7 +77,7 @@ def test_horizon_s_quantum_qec_fabric() -> None:
 
 def test_horizon_t_analog_cim_hybrid() -> None:
     r = AnalogCimHybridCoPacer().evaluate()
-    assert r["horizon"] == "T" and r["sense_to_silicon_parity"] is True
+    assert r["horizon"] == "T" and r["drawing_set_parity"] is True
 
 
 def test_horizon_u_smr_baseload() -> None:

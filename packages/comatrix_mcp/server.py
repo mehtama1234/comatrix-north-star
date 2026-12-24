@@ -34,7 +34,7 @@ class CoMatrixMCPServer:
         return [
             {"name": "simulate_cluster", "description": "Run Baseline ECMP vs CoMatrix cluster simulation."},
             {"name": "verify_genome", "description": "Run 4-Tier Verification Pyramid + 7-Attack Critic."},
-            {"name": "check_physics_guard", "description": "Evaluate Sense-to-Silicon di/dt PDN droop & thermal guard."},
+            {"name": "check_physics_guard", "description": "Evaluate drawing-set di/dt PDN droop & thermal guard."},
             {"name": "emit_hardware_bundle", "description": "Emit C99 NIC firmware, SystemVerilog RTL, and SSF venture spec."},
             {"name": "run_shadow_diff", "description": "Evaluate zero-regression shadow parity against baseline ECMP."},
             {"name": "request_hitl_cutover", "description": "Submit a physical cluster cutover request to HitlQueue."},
